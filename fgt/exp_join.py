@@ -34,6 +34,33 @@ if DS == 'ptb':
         S = lambda i: Site(mk(raw[i]['tr']), raw[i]['ytr'].to(DEV), mk(raw[i]['te']), raw[i]['yte'].to(DEV), device=raw[i]['device'], year=raw[i]['year'])
         return [S(i) for i in I], [S(i) for i in G]
     CIN = 12
+elif DS == 'pad':
+    # Sites as in fl/code/u1.py: 6 machine groups x 4 operating conditions; train on measurements <= 14, test >= 17.
+    import glob
+    B = {f.split('/')[-1][:-4]: dict(np.load(f)) for f in sorted(glob.glob(f'{R0}/data/cache/pad_raw/*.npz'))}
+    assert len(B) == 32, f'only {len(B)} bearings prepared'
+    cls = lambda b: 0 if b.startswith('K0') else 1 if b.startswith('KA') else 2
+    Hh = sorted(b for b in B if b.startswith('K0')); A_ = sorted(b for b in B if b.startswith('KA')); I_ = sorted(b for b in B if b.startswith('KI'))
+    groups = [[Hh[g]] + A_[g::6] + I_[g::6] for g in range(6)]; conds = sorted(set(B[Hh[0]]['cond'])); slow = [c for c in conds if c.startswith('N09')][0]
+    raw = []
+    for g in range(6):
+        for c in conds:
+            Xs, ys, ms = [], [], []
+            for b in groups[g]:
+                k = B[b]['cond'] == c; Xs.append(B[b]['X'][k]); ys += [cls(b)] * int(k.sum()); ms.append(B[b]['meas'][k])
+            Xs = torch.from_numpy(np.concatenate(Xs))[:, None]; ys = torch.tensor(ys); ms = np.concatenate(ms); tr = torch.from_numpy(ms <= 14); te = torch.from_numpy(ms >= 17)
+            raw.append(dict(Xtr=Xs[tr], ytr=ys[tr], Xte=Xs[te], yte=ys[te], g=g, cond=c))
+    del B; C, THR, MM = 3, 0.01, 8
+    def splits(seed):
+        perm = np.random.default_rng(seed).permutation(len(raw)); h = len(raw) // 2
+        return {'random_half': (list(perm[:h]), list(perm[h:])), 'new_machines': ([i for i, s in enumerate(raw) if s['g'] < 3], [i for i, s in enumerate(raw) if s['g'] >= 3]),
+                'slow_speed_joins': ([i for i, s in enumerate(raw) if s['cond'] != slow], [i for i, s in enumerate(raw) if s['cond'] == slow])}
+    def build(I, G):
+        Xi = torch.cat([raw[i]['Xtr'] for i in I]).float(); mu = Xi.mean(); sd = Xi.std() + 1e-6
+        mk = lambda x: ((x.float() - mu) / sd).to(DEV)
+        S = lambda i: Site(mk(raw[i]['Xtr']), raw[i]['ytr'].to(DEV), mk(raw[i]['Xte']), raw[i]['yte'].to(DEV), g=raw[i]['g'], cond=raw[i]['cond'])
+        return [S(i) for i in I], [S(i) for i in G]
+    CIN = 1
 else:
     raise SystemExit('dataset not wired yet: ' + DS)
 
