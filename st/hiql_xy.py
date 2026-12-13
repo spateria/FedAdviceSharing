@@ -1,0 +1,64 @@
+# HIQL with an oracle shared subgoal space: subgoals are raw states (x-y in pointmaze) instead of a learned phi([s; w]).
+# Value, low-actor and high-actor losses follow ogbench/impls/agents/hiql.py (commit 6eda274). Changes:
+#   1. No goal_rep network. Value V(s, g) and low actor pi_l(a | s, w) take raw goals; high actor pi_h(w | s, g) outputs a raw state.
+#   2. Optional teaching term: high-actor AWR on pooled (situation, goal, subgoal) triples from other agents,
+#      weighted by the sender's advantage weight and masked by the receiver's own reachability test V_r(s, w) >= thr.
+import jax, jax.numpy as jnp, flax, ml_collections
+from agents.hiql import HIQLAgent
+from utils.flax_utils import ModuleDict, TrainState, nonpytree_field
+from utils.networks import GCActor, GCValue
+import optax
+
+
+class HIQLXY(HIQLAgent):
+    def V(self, s, g, params=None):
+        v1, v2 = self.network.select('value')(s, g, params=params); return (v1 + v2) / 2
+
+    def low_actor_loss(self, batch, grad_params):
+        adv = self.V(batch['next_observations'], batch['low_actor_goals']) - self.V(batch['observations'], batch['low_actor_goals'])
+        exp_a = jnp.minimum(jnp.exp(adv * self.config['low_alpha']), 100.0)
+        dist = self.network.select('low_actor')(batch['observations'], batch['low_actor_goals'], params=grad_params)
+        lp = dist.log_prob(batch['actions']); loss = -(exp_a * lp).mean()
+        return loss, {'actor_loss': loss, 'adv': adv.mean(), 'bc_log_prob': lp.mean()}
+
+    def high_weights(self, s, g, w):
+        adv = self.V(w, g) - self.V(s, g); return jnp.minimum(jnp.exp(adv * self.config['high_alpha']), 100.0)
+
+    def high_actor_loss(self, batch, grad_params):
+        exp_a = self.high_weights(batch['observations'], batch['high_actor_goals'], batch['high_actor_targets'])
+        dist = self.network.select('high_actor')(batch['observations'], batch['high_actor_goals'], params=grad_params)
+        loss = -(exp_a * dist.log_prob(batch['high_actor_targets'])).mean(); info = {'actor_loss': loss}
+        if 'pool_s' in batch:
+            reach = (self.V(batch['pool_s'], batch['pool_w']) >= self.config['reach_thr']).astype(jnp.float32)
+            pdist = self.network.select('high_actor')(batch['pool_s'], batch['pool_g'], params=grad_params)
+            pl = -(batch['pool_wt'] * reach * pdist.log_prob(batch['pool_w'])).sum() / (reach.sum() + 1e-6)
+            loss = loss + self.config['pool_coef'] * pl; info.update(pool_loss=pl, pool_accept=reach.mean())
+        return loss, info
+
+    @jax.jit
+    def sample_actions(self, observations, goals=None, seed=None, temperature=1.0):
+        hs, ls = jax.random.split(seed)
+        w = self.network.select('high_actor')(observations, goals, temperature=temperature).sample(seed=hs)
+        a = self.network.select('low_actor')(observations, w, temperature=temperature).sample(seed=ls)
+        return jnp.clip(a, -1, 1)
+
+    @classmethod
+    def create(cls, seed, ex_observations, ex_actions, config):
+        rng = jax.random.PRNGKey(seed); rng, init_rng = jax.random.split(rng)
+        od, ad = ex_observations.shape[-1], ex_actions.shape[-1]
+        mk_v = lambda: GCValue(hidden_dims=config['value_hidden_dims'], layer_norm=config['layer_norm'], ensemble=True)
+        nets = dict(value=(mk_v(), (ex_observations, ex_observations)), target_value=(mk_v(), (ex_observations, ex_observations)),
+                    low_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=ad, state_dependent_std=False, const_std=config['const_std']), (ex_observations, ex_observations)),
+                    high_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=od, state_dependent_std=False, const_std=config['const_std']), (ex_observations, ex_observations)))
+        defs = {k: v[0] for k, v in nets.items()}; args = {k: v[1] for k, v in nets.items()}
+        net_def = ModuleDict(defs); params = net_def.init(init_rng, **args)['params']
+        network = TrainState.create(net_def, params, tx=optax.adam(learning_rate=config['lr']))
+        p = network.params; p['modules_target_value'] = p['modules_value']
+        return cls(rng, network=network, config=flax.core.FrozenDict(**config))
+
+
+def get_config():
+    from agents.hiql import get_config as base
+    c = base(); c.agent_name = 'hiql_xy'; c.reach_thr = -33.0; c.pool_coef = 1.0
+    c.high_alpha = 3.0; c.low_alpha = 3.0  # pointmaze-medium-navigate settings from impls/hyperparameters.sh
+    return c

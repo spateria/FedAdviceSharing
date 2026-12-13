@@ -1,0 +1,83 @@
+# Pilot (HANDOVER_subgoal_teaching.md section 7): point agents with different action mappings, oracle x-y subgoal space.
+# Arms: alone | teach (shared subgoal pool) | fedavg (average all networks, the policy-averaging baseline) | pooled (one agent, all data, same body: upper bound).
+# Each agent gets a disjoint random set of trajectories and its own signed-permutation action map M_j (data actions a_j = M_j a,
+# env receives M_j^T a_j). Every agent is evaluated on all 5 navigate tasks.
+# Usage (from impls/ on sys.path): python pilot.py <arm> <seed> [--steps N --eval_every N --n_traj N --episodes N --quick]
+import sys, os, json, time, argparse, subprocess, numpy as np
+IMPLS = os.path.expanduser('~/fl_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jax, jax.numpy as jnp
+from utils.env_utils import make_env_and_datasets
+from utils.datasets import Dataset, HGCDataset
+from hiql_xy import HIQLXY, get_config
+
+ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('seed', type=int)
+ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--n_traj', type=int, default=25)
+ap.add_argument('--steps', type=int, default=200000); ap.add_argument('--eval_every', type=int, default=50000); ap.add_argument('--episodes', type=int, default=10)
+ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool_per_agent', type=int, default=2048); ap.add_argument('--pool_batch', type=int, default=512)
+ap.add_argument('--out', default=os.path.expanduser('~/fl_work/subgoal_teaching/results/pilot'))
+A = ap.parse_args()
+MAPS = [np.eye(2), np.array([[0., -1.], [1., 0.]]), np.array([[-1., 0.], [0., 1.]]), np.array([[0., 1.], [1., 0.]])]  # identity, rotate 90, mirror x, swap
+commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
+os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}_s{A.seed}'
+log = dict(cmd=' '.join(sys.argv), ogbench_commit=commit, start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), maps=[m.tolist() for m in MAPS])
+print(log, flush=True)
+
+cfg = get_config(); env, train, _ = make_env_and_datasets(A.env)
+ends = np.nonzero(train['terminals'])[0]; starts = np.concatenate([[0], ends[:-1] + 1])
+rng = np.random.default_rng(A.seed); order = rng.permutation(len(ends))
+def subset(trajs, M):
+    idx = np.concatenate([np.arange(starts[t], ends[t] + 1) for t in trajs]); d = {k: np.asarray(v)[idx] for k, v in train.items()}
+    d['actions'] = (d['actions'] @ M.T).astype(np.float32); return HGCDataset(Dataset.create(**d), cfg)
+if A.arm == 'pooled':
+    agent_trajs = [order[:A.n_agents * A.n_traj]]; maps = [MAPS[0]]
+else:
+    agent_trajs = [order[j * A.n_traj:(j + 1) * A.n_traj] for j in range(A.n_agents)]; maps = MAPS[:A.n_agents]
+data = [subset(t, M) for t, M in zip(agent_trajs, maps)]
+ex = data[0].sample(1); agents = [HIQLXY.create(A.seed * 100 + j, ex['observations'], ex['actions'], cfg) for j in range(len(data))]
+np.random.seed(A.seed)
+
+hw = jax.jit(lambda ag, s, g, w: ag.high_weights(s, g, w))
+def make_pool():
+    """Each agent offers its highest-weighted (situation, goal, subgoal) triples from its own high-level batches."""
+    out = []
+    for j, (ag, d) in enumerate(zip(agents, data)):
+        b = d.sample(4 * A.pool_per_agent); wt = np.asarray(hw(ag, b['observations'], b['high_actor_goals'], b['high_actor_targets']))
+        k = np.argsort(-wt)[:A.pool_per_agent]
+        out.append(dict(s=b['observations'][k], g=b['high_actor_goals'][k], w=b['high_actor_targets'][k], wt=wt[k], src=np.full(len(k), j)))
+    return {key: np.concatenate([o[key] for o in out]) for key in out[0]}
+
+def evaluate(ag, M, n_ep):
+    actor = jax.jit(ag.sample_actions); key = jax.random.PRNGKey(np.random.randint(0, 2**31)); res = []
+    for task in range(1, 6):
+        succ = []
+        for _ in range(n_ep):
+            ob, info = env.reset(options=dict(task_id=task)); g = info['goal']; done = False
+            while not done:
+                key, sk = jax.random.split(key); a = np.asarray(actor(ob, g, seed=sk, temperature=0.0))
+                ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); done = term or trunc
+            succ.append(float(info['success']))
+        res.append(float(np.mean(succ)))
+    return res
+
+hist = []; pool = None; t0 = time.time()
+for step in range(1, A.steps + 1):
+    if A.arm == 'teach' and (pool is None or step % A.sync_every == 0): pool = make_pool()
+    if A.arm == 'fedavg' and step % A.sync_every == 0:
+        mean = jax.tree_util.tree_map(lambda *x: sum(x) / len(x), *[ag.network.params for ag in agents])
+        agents = [ag.replace(network=ag.network.replace(params=mean)) for ag in agents]
+    infos = []
+    for j, (ag, d) in enumerate(zip(agents, data)):
+        b = d.sample(cfg.batch_size)
+        if A.arm == 'teach':
+            k = np.flatnonzero(pool['src'] != j); k = k[np.random.randint(0, len(k), A.pool_batch)]
+            b.update(pool_s=pool['s'][k], pool_g=pool['g'][k], pool_w=pool['w'][k], pool_wt=pool['wt'][k])
+        agents[j], info = ag.update(b); infos.append(info)
+    if step % 5000 == 0:
+        extra = f" pool_accept {np.mean([float(i['high_actor/pool_accept']) for i in infos]):.2f}" if A.arm == 'teach' else ''
+        print(f'step {step} {time.time()-t0:.0f}s value_loss {np.mean([float(i["value/value_loss"]) for i in infos]):.3f}{extra}', flush=True)
+    if step % A.eval_every == 0 or step == A.steps:
+        te = time.time(); ev = [evaluate(jax.device_put(ag, jax.devices('cpu')[0]), M, A.episodes) for ag, M in zip(agents, maps)]
+        hist.append(dict(step=step, per_agent=ev, mean=[float(np.mean(e)) for e in ev], sec=time.time() - t0))
+        print(f'EVAL step {step} per-agent success {[round(float(np.mean(e)), 2) for e in ev]} (eval {time.time()-te:.0f}s)', flush=True)
+        json.dump(dict(log=log, hist=hist), open(f'{A.out}/{tag}.json', 'w'))
+print('DONE', flush=True)
