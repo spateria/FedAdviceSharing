@@ -1,0 +1,40 @@
+seed 0 random        nI 150 nG 150 sec 129 per-site churn over last 10 rounds (cv) 0.0000
+   noise_scratch  mean +0.0015  worse>2% 0.000  >5% 0.000  >10% 0.000  better>2% 0.000  p95 +0.005  worst +0.007
+   noise_cont     mean +0.0001  worse>2% 0.000  >5% 0.000  >10% 0.000  better>2% 0.000  p95 +0.003  worst +0.005
+   joinA_vs_noj   mean -0.0113  worse>2% 0.007  >5% 0.007  >10% 0.000  better>2% 0.207  p95 +0.000  worst +0.091
+   joinB_vs_noj   mean -0.0113  worse>2% 0.007  >5% 0.007  >10% 0.000  better>2% 0.233  p95 +0.002  worst +0.089
+   joinA_vs_M1    mean -0.0257  worse>2% 0.013  >5% 0.007  >10% 0.007  better>2% 0.613  p95 +0.004  worst +0.182
+   noj_vs_M1      mean -0.0147  worse>2% 0.007  >5% 0.007  >10% 0.000  better>2% 0.313  p95 +0.004  worst +0.083
+   scr_vs_M1      mean -0.0457  worse>2% 0.027  >5% 0.013  >10% 0.007  better>2% 0.787  p95 +0.009  worst +0.414
+   incumbent mean MSE {'M1': 0.3768, 'M1b': 0.3772, 'nojA': 0.3718, 'nojB': 0.3716, 'joinA': 0.3675, 'joinB': 0.3675, 'scr': 0.3599}
+   newcomer mean MSE {'M1': 0.4004, 'joinA': 0.3905, 'scr': 0.3826}
+seed 0 shape_cluster nI 160 nG 140 sec 129 per-site churn over last 10 rounds (cv) 0.0000
+   noise_scratch  mean -0.0013  worse>2% 0.000  >5% 0.000  >10% 0.000  better>2% 0.031  p95 +0.004  worst +0.006
+   noise_cont     mean +0.0001  worse>2% 0.000  >5% 0.000  >10% 0.000  better>2% 0.000  p95 +0.001  worst +0.002
+   joinA_vs_noj   mean +0.0011  worse>2% 0.394  >5% 0.050  >10% 0.000  better>2% 0.181  p95 +0.048  worst +0.080
+   joinB_vs_noj   mean +0.0007  worse>2% 0.388  >5% 0.037  >10% 0.000  better>2% 0.181  p95 +0.047  worst +0.079
+   joinA_vs_M1    mean -0.0155  worse>2% 0.200  >5% 0.019  >10% 0.000  better>2% 0.281  p95 +0.040  worst +0.096
+   noj_vs_M1      mean -0.0168  worse>2% 0.006  >5% 0.000  >10% 0.000  better>2% 0.325  p95 -0.002  worst +0.045
+   scr_vs_M1      mean -0.0189  worse>2% 0.181  >5% 0.025  >10% 0.013  better>2% 0.338  p95 +0.042  worst +0.149
+   incumbent mean MSE {'M1': 0.4217, 'M1b': 0.4217, 'nojA': 0.4162, 'nojB': 0.4162, 'joinA': 0.4212, 'joinB': 0.421, 'scr': 0.4196}
+   newcomer mean MSE {'M1': 0.3859, 'joinA': 0.3284, 'scr': 0.3185}
+seed 1 random        nI 150 nG 150 sec 132 per-site churn over last 10 rounds (cv) 0.0000
+   noise_scratch  mean -0.0001  worse>2% 0.000  >5% 0.000  >10% 0.000  better>2% 0.000  p95 +0.001  worst +0.002
+   noise_cont     mean -0.0001  worse>2% 0.000  >5% 0.000  >10% 0.000  better>2% 0.000  p95 +0.001  worst +0.002
+   joinA_vs_noj   mean -0.0124  worse>2% 0.013  >5% 0.007  >10% 0.000  better>2% 0.280  p95 +0.008  worst +0.083
+   joinB_vs_noj   mean -0.0125  worse>2% 0.013  >5% 0.007  >10% 0.000  better>2% 0.287  p95 +0.008  worst +0.079
+   joinA_vs_M1    mean -0.0266  worse>2% 0.027  >5% 0.007  >10% 0.007  better>2% 0.653  p95 +0.011  worst +0.176
+   noj_vs_M1      mean -0.0145  worse>2% 0.007  >5% 0.007  >10% 0.000  better>2% 0.340  p95 +0.004  worst +0.086
+   scr_vs_M1      mean -0.0475  worse>2% 0.047  >5% 0.027  >10% 0.007  better>2% 0.747  p95 +0.018  worst +0.401
+   incumbent mean MSE {'M1': 0.3982, 'M1b': 0.3982, 'nojA': 0.3932, 'nojB': 0.3932, 'joinA': 0.3894, 'joinB': 0.3893, 'scr': 0.3818}
+   newcomer mean MSE {'M1': 0.3786, 'joinA': 0.3683, 'scr': 0.3597}
+seed 1 shape_cluster nI 160 nG 140 sec 122 per-site churn over last 10 rounds (cv) 0.0000
+   noise_scratch  mean +0.0021  worse>2% 0.031  >5% 0.000  >10% 0.000  better>2% 0.000  p95 +0.014  worst +0.028
+   noise_cont     mean -0.0001  worse>2% 0.000  >5% 0.000  >10% 0.000  better>2% 0.000  p95 +0.002  worst +0.004
+   joinA_vs_noj   mean +0.0007  worse>2% 0.381  >5% 0.031  >10% 0.000  better>2% 0.181  p95 +0.045  worst +0.071
+   joinB_vs_noj   mean +0.0011  worse>2% 0.381  >5% 0.037  >10% 0.000  better>2% 0.181  p95 +0.045  worst +0.071
+   joinA_vs_M1    mean -0.0145  worse>2% 0.125  >5% 0.006  >10% 0.000  better>2% 0.256  p95 +0.034  worst +0.079
+   noj_vs_M1      mean -0.0151  worse>2% 0.006  >5% 0.006  >10% 0.000  better>2% 0.263  p95 -0.001  worst +0.058
+   scr_vs_M1      mean -0.0207  worse>2% 0.156  >5% 0.025  >10% 0.006  better>2% 0.362  p95 +0.037  worst +0.144
+   incumbent mean MSE {'M1': 0.423, 'M1b': 0.4234, 'nojA': 0.4177, 'nojB': 0.4177, 'joinA': 0.4223, 'joinB': 0.4225, 'scr': 0.42}
+   newcomer mean MSE {'M1': 0.3788, 'joinA': 0.328, 'scr': 0.3177}

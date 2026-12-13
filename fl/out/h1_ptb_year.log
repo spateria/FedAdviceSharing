@@ -1,0 +1,33 @@
+ptb_year stages ['84-89', '90-92', '93-95', '96-98', '99-01'] clients per stage [6, 6, 6, 6, 6] threshold 0.0
+seed 0 111s
+   source_only          target err 0.192 | source err 0.225 | per stage 0.225 0.217 0.213 0.209 0.192
+   direct               target err 0.182 | source err 0.224 | per stage 0.224 0.212 0.207 0.203 0.182
+   hop                  target err 0.277 | source err 0.235 | per stage 0.235 0.239 0.245 0.253 0.277
+   all_at_once          target err 0.264 | source err 0.239 | per stage 0.239 0.231 0.240 0.250 0.264
+   hop_source_stays     target err 0.190 | source err 0.224 | per stage 0.224 0.212 0.212 0.209 0.190
+   direct_source_stays  target err 0.181 | source err 0.225 | per stage 0.225 0.218 0.210 0.204 0.181
+   oracle_labels        target err 0.188 | source err 0.226 | per stage 0.226 0.214 0.208 0.205 0.188
+seed 1 110s
+   source_only          target err 0.178 | source err 0.215 | per stage 0.215 0.214 0.211 0.213 0.178
+   direct               target err 0.186 | source err 0.223 | per stage 0.223 0.216 0.206 0.209 0.186
+   hop                  target err 0.249 | source err 0.226 | per stage 0.226 0.234 0.241 0.248 0.249
+   all_at_once          target err 0.226 | source err 0.226 | per stage 0.226 0.230 0.232 0.246 0.226
+   hop_source_stays     target err 0.176 | source err 0.211 | per stage 0.211 0.210 0.202 0.209 0.176
+   direct_source_stays  target err 0.173 | source err 0.210 | per stage 0.210 0.212 0.206 0.210 0.173
+   oracle_labels        target err 0.180 | source err 0.215 | per stage 0.215 0.214 0.211 0.200 0.180
+seed 2 110s
+   source_only          target err 0.182 | source err 0.199 | per stage 0.199 0.211 0.211 0.213 0.182
+   direct               target err 0.166 | source err 0.215 | per stage 0.215 0.206 0.205 0.209 0.166
+   hop                  target err 0.230 | source err 0.233 | per stage 0.233 0.225 0.239 0.257 0.230
+   all_at_once          target err 0.212 | source err 0.228 | per stage 0.228 0.220 0.227 0.233 0.212
+   hop_source_stays     target err 0.170 | source err 0.198 | per stage 0.198 0.203 0.207 0.212 0.170
+   direct_source_stays  target err 0.177 | source err 0.203 | per stage 0.203 0.208 0.211 0.212 0.177
+   oracle_labels        target err 0.165 | source err 0.212 | per stage 0.212 0.207 0.213 0.207 0.165
+MEAN over seeds
+   source_only          target 0.184  source 0.213
+   direct               target 0.178  source 0.221
+   hop                  target 0.252  source 0.231
+   all_at_once          target 0.234  source 0.231
+   hop_source_stays     target 0.179  source 0.211
+   direct_source_stays  target 0.177  source 0.212
+   oracle_labels        target 0.178  source 0.218

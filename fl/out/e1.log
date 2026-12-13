@@ -1,0 +1,82 @@
+shape clusters [103, 212]
+seed 0 random        nI 157 nG 158 sec 106
+   noise              mean +0.0482  harmed>2% 0.611  >5% 0.433  >10% 0.210  improved>2% 0.057  worst +0.242
+   join_vs_nojoin     mean +0.0287  harmed>2% 0.548  >5% 0.261  >10% 0.051  improved>2% 0.051  worst +0.161
+   join2x_vs_nojoin   mean +0.0108  harmed>2% 0.229  >5% 0.070  >10% 0.006  improved>2% 0.006  worst +0.102
+   scratch_vs_nojoin  mean +0.0005  harmed>2% 0.000  >5% 0.000  >10% 0.000  improved>2% 0.006  worst +0.019
+   join_vs_M1         mean -0.0085  harmed>2% 0.045  >5% 0.000  >10% 0.000  improved>2% 0.121  worst +0.033
+   nojoin_vs_M1       mean -0.0351  harmed>2% 0.025  >5% 0.000  >10% 0.000  improved>2% 0.637  worst +0.035
+   incumbent mean MSE {'M1': 0.15109417334815878, 'noj': 0.1485829504005089, 'noj2': 0.1504191224504808, 'join': 0.14942248712537015, 'join2x': 0.14866816861092286, 'scratch': 0.1486564960781556}
+   newcomer mean MSE {'M1': 0.15713856059061718, 'join': 0.15448252812596747, 'scratch': 0.15376409491350215}
+seed 0 shape_cluster nI 212 nG 103 sec 101
+   noise              mean -0.0321  harmed>2% 0.071  >5% 0.005  >10% 0.000  improved>2% 0.689  worst +0.054
+   join_vs_nojoin     mean +0.0669  harmed>2% 0.882  >5% 0.651  >10% 0.203  improved>2% 0.042  worst +0.251
+   join2x_vs_nojoin   mean -0.0210  harmed>2% 0.052  >5% 0.014  >10% 0.000  improved>2% 0.495  worst +0.085
+   scratch_vs_nojoin  mean +0.0065  harmed>2% 0.226  >5% 0.033  >10% 0.005  improved>2% 0.099  worst +0.119
+   join_vs_M1         mean +0.0859  harmed>2% 0.802  >5% 0.689  >10% 0.377  improved>2% 0.118  worst +0.388
+   nojoin_vs_M1       mean +0.0168  harmed>2% 0.415  >5% 0.156  >10% 0.033  improved>2% 0.099  worst +0.157
+   incumbent mean MSE {'M1': 0.1097467792976015, 'noj': 0.10871198562518605, 'noj2': 0.10747439564504432, 'join': 0.11323667648863399, 'join2x': 0.10761908645618637, 'scratch': 0.10971797965818418}
+   newcomer mean MSE {'M1': 0.25271596008848435, 'join': 0.23806966848680478, 'scratch': 0.23726621251417668}
+seed 0 cross_domain  nI 157 nG 157 sec 101
+   noise              mean +0.0482  harmed>2% 0.611  >5% 0.433  >10% 0.210  improved>2% 0.057  worst +0.242
+   join_vs_nojoin     mean +0.1362  harmed>2% 0.917  >5% 0.885  >10% 0.643  improved>2% 0.064  worst +0.397
+   join2x_vs_nojoin   mean +0.1610  harmed>2% 0.917  >5% 0.885  >10% 0.694  improved>2% 0.064  worst +0.523
+   scratch_vs_nojoin  mean +0.1536  harmed>2% 0.930  >5% 0.904  >10% 0.732  improved>2% 0.057  worst +0.478
+   join_vs_M1         mean +0.0951  harmed>2% 0.892  >5% 0.694  >10% 0.395  improved>2% 0.070  worst +0.368
+   nojoin_vs_M1       mean -0.0351  harmed>2% 0.025  >5% 0.000  >10% 0.000  improved>2% 0.637  worst +0.035
+   incumbent mean MSE {'M1': 0.15109417334815878, 'noj': 0.1485829504005089, 'noj2': 0.1504191224504808, 'join': 0.16100305236970922, 'join2x': 0.16272055299561114, 'scratch': 0.16331288529334553}
+   newcomer mean MSE {'M1': 0.4843627059962719, 'join': 0.39149982306607967, 'scratch': 0.37735020205568354}
+seed 1 random        nI 157 nG 158 sec 103
+   noise              mean -0.0294  harmed>2% 0.089  >5% 0.000  >10% 0.000  improved>2% 0.529  worst +0.037
+   join_vs_nojoin     mean -0.0147  harmed>2% 0.051  >5% 0.000  >10% 0.000  improved>2% 0.389  worst +0.043
+   join2x_vs_nojoin   mean -0.0383  harmed>2% 0.076  >5% 0.013  >10% 0.000  improved>2% 0.618  worst +0.053
+   scratch_vs_nojoin  mean -0.0295  harmed>2% 0.096  >5% 0.045  >10% 0.000  improved>2% 0.554  worst +0.091
+   join_vs_M1         mean +0.0046  harmed>2% 0.236  >5% 0.070  >10% 0.025  improved>2% 0.172  worst +0.110
+   nojoin_vs_M1       mean +0.0208  harmed>2% 0.439  >5% 0.223  >10% 0.070  improved>2% 0.166  worst +0.215
+   incumbent mean MSE {'M1': 0.15789851306635103, 'noj': 0.15616755645461144, 'noj2': 0.15544976748431186, 'join': 0.15588758414860365, 'join2x': 0.154474513617101, 'scratch': 0.15593590342979521}
+   newcomer mean MSE {'M1': 0.14927218096327816, 'join': 0.14714052529763902, 'scratch': 0.14690650864857943}
+seed 1 shape_cluster nI 212 nG 103 sec 105
+   noise              mean -0.0054  harmed>2% 0.005  >5% 0.000  >10% 0.000  improved>2% 0.104  worst +0.023
+   join_vs_nojoin     mean +0.0138  harmed>2% 0.354  >5% 0.047  >10% 0.000  improved>2% 0.047  worst +0.092
+   join2x_vs_nojoin   mean +0.0442  harmed>2% 0.712  >5% 0.377  >10% 0.090  improved>2% 0.057  worst +0.229
+   scratch_vs_nojoin  mean +0.0028  harmed>2% 0.137  >5% 0.033  >10% 0.005  improved>2% 0.090  worst +0.114
+   join_vs_M1         mean +0.0019  harmed>2% 0.170  >5% 0.047  >10% 0.005  improved>2% 0.170  worst +0.105
+   nojoin_vs_M1       mean -0.0116  harmed>2% 0.057  >5% 0.009  >10% 0.000  improved>2% 0.297  worst +0.056
+   incumbent mean MSE {'M1': 0.11010033802463198, 'noj': 0.10766835859537406, 'noj2': 0.10785774494749757, 'join': 0.10871446859267242, 'join2x': 0.10984158857707989, 'scratch': 0.10845296563721209}
+   newcomer mean MSE {'M1': 0.2527211970577324, 'join': 0.23885986882316185, 'scratch': 0.2391979263222876}
+seed 1 cross_domain  nI 157 nG 157 sec 108
+   noise              mean -0.0294  harmed>2% 0.089  >5% 0.000  >10% 0.000  improved>2% 0.529  worst +0.037
+   join_vs_nojoin     mean +0.0937  harmed>2% 0.911  >5% 0.726  >10% 0.357  improved>2% 0.032  worst +0.358
+   join2x_vs_nojoin   mean +0.0956  harmed>2% 0.898  >5% 0.720  >10% 0.338  improved>2% 0.038  worst +0.381
+   scratch_vs_nojoin  mean +0.1116  harmed>2% 0.936  >5% 0.803  >10% 0.446  improved>2% 0.032  worst +0.431
+   join_vs_M1         mean +0.1166  harmed>2% 0.873  >5% 0.834  >10% 0.516  improved>2% 0.083  worst +0.397
+   nojoin_vs_M1       mean +0.0208  harmed>2% 0.439  >5% 0.223  >10% 0.070  improved>2% 0.166  worst +0.215
+   incumbent mean MSE {'M1': 0.15789851306635103, 'noj': 0.15616755645461144, 'noj2': 0.15544976748431186, 'join': 0.16812059601211243, 'join2x': 0.1683015444903237, 'scratch': 0.1705135284288294}
+   newcomer mean MSE {'M1': 0.48872688982137447, 'join': 0.3898389756584623, 'scratch': 0.37504716675467553}
+seed 2 random        nI 157 nG 158 sec 107
+   noise              mean +0.0147  harmed>2% 0.401  >5% 0.057  >10% 0.000  improved>2% 0.038  worst +0.094
+   join_vs_nojoin     mean -0.0144  harmed>2% 0.019  >5% 0.006  >10% 0.000  improved>2% 0.344  worst +0.093
+   join2x_vs_nojoin   mean +0.0045  harmed>2% 0.140  >5% 0.013  >10% 0.000  improved>2% 0.051  worst +0.072
+   scratch_vs_nojoin  mean +0.0112  harmed>2% 0.344  >5% 0.045  >10% 0.006  improved>2% 0.045  worst +0.100
+   join_vs_M1         mean -0.0495  harmed>2% 0.083  >5% 0.025  >10% 0.000  improved>2% 0.682  worst +0.067
+   nojoin_vs_M1       mean -0.0363  harmed>2% 0.051  >5% 0.000  >10% 0.000  improved>2% 0.618  worst +0.040
+   incumbent mean MSE {'M1': 0.14677495670365467, 'noj': 0.1443840246106302, 'noj2': 0.14458168426433662, 'join': 0.14452438565582085, 'join2x': 0.14456460795477982, 'scratch': 0.14478688364089198}
+   newcomer mean MSE {'M1': 0.16185741497887463, 'join': 0.1584640044271003, 'scratch': 0.1588803100387884}
+seed 2 shape_cluster nI 212 nG 103 sec 99
+   noise              mean +0.0180  harmed>2% 0.429  >5% 0.075  >10% 0.000  improved>2% 0.061  worst +0.091
+   join_vs_nojoin     mean +0.0216  harmed>2% 0.571  >5% 0.099  >10% 0.000  improved>2% 0.047  worst +0.096
+   join2x_vs_nojoin   mean +0.0075  harmed>2% 0.217  >5% 0.009  >10% 0.000  improved>2% 0.075  worst +0.059
+   scratch_vs_nojoin  mean +0.0631  harmed>2% 0.835  >5% 0.599  >10% 0.189  improved>2% 0.052  worst +0.252
+   join_vs_M1         mean -0.0042  harmed>2% 0.042  >5% 0.000  >10% 0.000  improved>2% 0.113  worst +0.035
+   nojoin_vs_M1       mean -0.0251  harmed>2% 0.009  >5% 0.000  >10% 0.000  improved>2% 0.656  worst +0.040
+   incumbent mean MSE {'M1': 0.10978362182120108, 'noj': 0.10778171513756772, 'noj2': 0.1082057881010872, 'join': 0.10902239600161337, 'join2x': 0.10798139464250713, 'scratch': 0.11085615161244038}
+   newcomer mean MSE {'M1': 0.2536520261150215, 'join': 0.24017095875935357, 'scratch': 0.2376661821205205}
+seed 2 cross_domain  nI 157 nG 157 sec 95
+   noise              mean +0.0147  harmed>2% 0.401  >5% 0.057  >10% 0.000  improved>2% 0.038  worst +0.094
+   join_vs_nojoin     mean +0.2383  harmed>2% 0.930  >5% 0.885  >10% 0.726  improved>2% 0.032  worst +11.011
+   join2x_vs_nojoin   mean +0.2263  harmed>2% 0.943  >5% 0.898  >10% 0.586  improved>2% 0.025  worst +16.310
+   scratch_vs_nojoin  mean +0.2523  harmed>2% 0.930  >5% 0.898  >10% 0.726  improved>2% 0.032  worst +15.987
+   join_vs_M1         mean +0.1933  harmed>2% 0.936  >5% 0.866  >10% 0.573  improved>2% 0.045  worst +11.019
+   nojoin_vs_M1       mean -0.0363  harmed>2% 0.051  >5% 0.000  >10% 0.000  improved>2% 0.618  worst +0.040
+   incumbent mean MSE {'M1': 0.14677495670365467, 'noj': 0.1443840246106302, 'noj2': 0.14458168426433662, 'join': 0.16025923745955822, 'join2x': 0.15880241241472162, 'scratch': 0.15912548253300843}
+   newcomer mean MSE {'M1': 0.4967234492254485, 'join': 0.3957312997359379, 'scratch': 0.3829076589458877}

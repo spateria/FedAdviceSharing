@@ -1,0 +1,27 @@
+seed 0 random nI 75 nG 76 205s
+   STAGE A  newcomer err: shared norm 0.245 | own norm, same model 0.328 | own norm everywhere 0.272   (existing sites err: shared norm 0.221, own norm 0.257)
+   nojB           existing: mean +0.10pt worse 0.08 worst +1.8pt | newcomer err 0.245 | update kept 1.00
+   entropy        existing: mean +1.26pt worse 0.51 worst +13.2pt | newcomer err 0.248 | update kept 1.00
+   entropy_guard  existing: mean +0.49pt worse 0.37 worst +6.5pt | newcomer err 0.255 | update kept 0.13
+   pseudo_guard   existing: mean +0.17pt worse 0.17 worst +3.2pt | newcomer err 0.251 | update kept 0.14
+   own-norm nojB          existing: mean +0.07pt worse 0.05 worst +2.1pt | newcomer err 0.272
+   own-norm labelled      existing: mean -0.05pt worse 0.17 worst +6.3pt | newcomer err 0.261
+   own-norm entropy_guard existing: mean -0.07pt worse 0.33 worst +4.9pt | newcomer err 0.275
+seed 0 older_join_younger nI 80 nG 71 186s
+   STAGE A  newcomer err: shared norm 0.254 | own norm, same model 0.333 | own norm everywhere 0.285   (existing sites err: shared norm 0.214, own norm 0.250)
+   nojB           existing: mean +0.06pt worse 0.00 worst +1.0pt | newcomer err 0.253 | update kept 1.00
+   entropy        existing: mean +0.97pt worse 0.53 worst +4.6pt | newcomer err 0.262 | update kept 1.00
+   entropy_guard  existing: mean +0.20pt worse 0.26 worst +3.9pt | newcomer err 0.257 | update kept 0.12
+   pseudo_guard   existing: mean +0.18pt worse 0.10 worst +2.2pt | newcomer err 0.255 | update kept 0.13
+   own-norm nojB          existing: mean +0.04pt worse 0.04 worst +1.8pt | newcomer err 0.284
+   own-norm labelled      existing: mean +0.10pt worse 0.14 worst +6.6pt | newcomer err 0.270
+   own-norm entropy_guard existing: mean -0.27pt worse 0.29 worst +6.5pt | newcomer err 0.292
+seed 1 random nI 75 nG 76 181s
+   STAGE A  newcomer err: shared norm 0.230 | own norm, same model 0.307 | own norm everywhere 0.265   (existing sites err: shared norm 0.231, own norm 0.264)
+   nojB           existing: mean -0.08pt worse 0.04 worst +2.4pt | newcomer err 0.227 | update kept 1.00
+   entropy        existing: mean +1.22pt worse 0.53 worst +8.7pt | newcomer err 0.237 | update kept 1.00
+   entropy_guard  existing: mean +0.67pt worse 0.36 worst +7.7pt | newcomer err 0.237 | update kept 0.11
+   pseudo_guard   existing: mean +0.35pt worse 0.24 worst +6.0pt | newcomer err 0.229 | update kept 0.12
+   own-norm nojB          existing: mean +0.00pt worse 0.07 worst +2.4pt | newcomer err 0.263
+   own-norm labelled      existing: mean -0.00pt worse 0.24 worst +4.2pt | newcomer err 0.251
+   own-norm entropy_guard existing: mean +0.18pt worse 0.40 worst +18.2pt | newcomer err 0.273

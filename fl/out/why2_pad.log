@@ -1,0 +1,7 @@
+pad 0 random_half move:+0.141 rep_share_of_move:+0.718 rho_lin_loss:+0.622 rho_lin_err:+0.559 rho_rep_err:+0.378 rho_head_err:+0.210 mean_lin_rep:-0.016 mean_lin_head:+0.006 harmed:+0.500
+pad 0 900rpm_joins move:+0.114 rep_share_of_move:+0.767 rho_lin_loss:+0.932 rho_lin_err:+0.950 rho_rep_err:+0.447 rho_head_err:+0.593 mean_lin_rep:-0.002 mean_lin_head:-0.002 harmed:+0.444
+pad 0 machines_join move:+0.203 rep_share_of_move:+0.647 rho_lin_loss:+0.322 rho_lin_err:+0.322 rho_rep_err:+0.322 rho_head_err:-0.308 mean_lin_rep:+0.000 mean_lin_head:-0.001 harmed:+0.667
+pad 1 random_half move:+0.130 rep_share_of_move:+0.753 rho_lin_loss:+0.811 rho_lin_err:+0.762 rho_rep_err:+0.615 rho_head_err:+0.336 mean_lin_rep:+0.004 mean_lin_head:-0.008 harmed:+0.500
+pad 1 900rpm_joins move:+0.120 rep_share_of_move:+0.793 rho_lin_loss:+0.959 rho_lin_err:+0.913 rho_rep_err:+0.709 rho_head_err:+0.422 mean_lin_rep:-0.004 mean_lin_head:+0.001 harmed:+0.444
+pad 1 machines_join move:+0.200 rep_share_of_move:+0.637 rho_lin_loss:+0.748 rho_lin_err:+0.715 rho_rep_err:+0.119 rho_head_err:+0.466 mean_lin_rep:-0.002 mean_lin_head:-0.001 harmed:+0.750
+MEAN {'move': 0.151, 'rep_share_of_move': 0.719, 'rho_lin_loss': 0.732, 'rho_lin_err': 0.704, 'rho_rep_err': 0.432, 'rho_head_err': 0.287, 'mean_lin_rep': -0.003, 'mean_lin_head': -0.001, 'harmed': 0.551}

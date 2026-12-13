@@ -1,0 +1,8 @@
+seed 0 existing 75 adversarial newcomers 18 | noise 0.08 | existing err 0.218
+  attack flip     none 0.53 (+1.3pt) | blend 0.16 (-0.1pt) | penalty 0.60 (+1.4pt) | median 0.37 (+0.9pt) | guard 0.11 (-0.2pt) | guard_clip 0.08 (+0.1pt) [68s]
+  attack reverse  none 0.97 (+21.5pt) | blend 0.95 (+13.5pt) | penalty 0.93 (+14.6pt) | median 0.49 (+1.4pt) | guard 0.17 (+0.2pt) | guard_clip 0.04 (+0.2pt) [111s]
+  attack noise    none 0.12 (+0.2pt) | blend 0.03 (+0.1pt) | penalty 0.12 (+0.3pt) | median 0.35 (+0.8pt) | guard 0.15 (+0.1pt) | guard_clip 0.03 (+0.1pt) [155s]
+seed 1 existing 75 adversarial newcomers 18 | noise 0.04 | existing err 0.228
+  attack flip     none 0.40 (+1.2pt) | blend 0.21 (-0.1pt) | penalty 0.44 (+1.3pt) | median 0.35 (+0.7pt) | guard 0.09 (-0.4pt) | guard_clip 0.07 (-0.2pt) [66s]
+  attack reverse  none 0.99 (+18.6pt) | blend 0.97 (+13.6pt) | penalty 0.99 (+15.8pt) | median 0.53 (+1.3pt) | guard 0.17 (+0.1pt) | guard_clip 0.04 (+0.0pt) [110s]
+  attack noise    none 0.04 (+0.0pt) | blend 0.00 (+0.0pt) | penalty 0.05 (+0.2pt) | median 0.39 (+0.7pt) | guard 0.01 (-0.0pt) | guard_clip 0.00 (-0.0pt) [152s]

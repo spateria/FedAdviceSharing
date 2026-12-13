@@ -1,0 +1,20 @@
+c24 0 recording_date harmed 0.147 (noise 0.040) -> after per-site bias refit 0.120 (noise 0.000) | label shift of group 0.018 | label_mix_vs_newcomers:-0.01 label_mix_vs_incumbents:+0.01 features_vs_incumbents:-0.22 features_vs_newcomers:-0.22 tension_with_federation:-0.18 gain_from_own_model:-0.25 gradient_conflict:+0.23 error_before_join:-0.28 predictions_changed_by_join:-0.18
+c24 0 random harmed 0.187 (noise 0.080) -> after per-site bias refit 0.160 (noise 0.013) | label shift of group 0.012 | label_mix_vs_newcomers:-0.05 label_mix_vs_incumbents:-0.05 features_vs_incumbents:-0.06 features_vs_newcomers:-0.09 tension_with_federation:+0.09 gain_from_own_model:+0.14 gradient_conflict:+0.37 error_before_join:+0.00 predictions_changed_by_join:+0.05
+c24 0 younger_join_older harmed 0.239 (noise 0.014) -> after per-site bias refit 0.155 (noise 0.000) | label shift of group 0.041 | label_mix_vs_newcomers:+0.12 label_mix_vs_incumbents:+0.09 features_vs_incumbents:+0.13 features_vs_newcomers:+0.11 tension_with_federation:-0.16 gain_from_own_model:-0.13 gradient_conflict:+0.38 error_before_join:-0.22 predictions_changed_by_join:+0.01
+c24 1 recording_date harmed 0.160 (noise 0.027) -> after per-site bias refit 0.107 (noise 0.000) | label shift of group 0.018 | label_mix_vs_newcomers:-0.02 label_mix_vs_incumbents:-0.04 features_vs_incumbents:-0.15 features_vs_newcomers:-0.14 tension_with_federation:-0.12 gain_from_own_model:-0.41 gradient_conflict:+0.39 error_before_join:-0.20 predictions_changed_by_join:-0.25
+c24 1 random harmed 0.213 (noise 0.040) -> after per-site bias refit 0.093 (noise 0.000) | label shift of group 0.015 | label_mix_vs_newcomers:+0.14 label_mix_vs_incumbents:+0.12 features_vs_incumbents:+0.17 features_vs_newcomers:+0.17 tension_with_federation:+0.20 gain_from_own_model:+0.03 gradient_conflict:+0.26 error_before_join:-0.04 predictions_changed_by_join:+0.08
+c24 1 younger_join_older harmed 0.155 (noise 0.042) -> after per-site bias refit 0.169 (noise 0.000) | label shift of group 0.041 | label_mix_vs_newcomers:+0.10 label_mix_vs_incumbents:+0.10 features_vs_incumbents:+0.28 features_vs_newcomers:+0.21 tension_with_federation:+0.05 gain_from_own_model:-0.11 gradient_conflict:+0.38 error_before_join:+0.02 predictions_changed_by_join:+0.13
+c24 2 recording_date harmed 0.120 (noise 0.000) -> after per-site bias refit 0.120 (noise 0.000) | label shift of group 0.018 | label_mix_vs_newcomers:-0.00 label_mix_vs_incumbents:+0.02 features_vs_incumbents:-0.08 features_vs_newcomers:-0.07 tension_with_federation:-0.13 gain_from_own_model:-0.25 gradient_conflict:+0.13 error_before_join:-0.21 predictions_changed_by_join:-0.24
+c24 2 random harmed 0.160 (noise 0.000) -> after per-site bias refit 0.093 (noise 0.027) | label shift of group 0.031 | label_mix_vs_newcomers:+0.18 label_mix_vs_incumbents:+0.18 features_vs_incumbents:+0.02 features_vs_newcomers:-0.03 tension_with_federation:+0.02 gain_from_own_model:+0.12 gradient_conflict:+0.25 error_before_join:-0.03 predictions_changed_by_join:+0.04
+c24 2 younger_join_older harmed 0.127 (noise 0.014) -> after per-site bias refit 0.169 (noise 0.000) | label shift of group 0.041 | label_mix_vs_newcomers:+0.16 label_mix_vs_incumbents:+0.14 features_vs_incumbents:+0.19 features_vs_newcomers:+0.15 tension_with_federation:-0.02 gain_from_own_model:+0.03 gradient_conflict:+0.40 error_before_join:-0.25 predictions_changed_by_join:-0.11
+MEAN rho
+  label_mix_vs_newcomers         +0.07
+  label_mix_vs_incumbents        +0.07
+  features_vs_incumbents         +0.03
+  features_vs_newcomers          +0.01
+  tension_with_federation        -0.03
+  gain_from_own_model            -0.09
+  gradient_conflict              +0.31
+  error_before_join              -0.13
+  predictions_changed_by_join    -0.05
+harmed 0.168 noise 0.029 | after bias refit 0.132 noise 0.004

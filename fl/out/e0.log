@@ -1,0 +1,12 @@
+electricity clients 300 sec 128
+  mean test MSE  local 0.1287  fedavg 0.1506  pooled 0.1495  fedavg+finetune 0.1370
+  median         local 0.0917  fedavg 0.0939  pooled 0.0935  fedavg+finetune 0.0910
+  fedavg vs local: share of clients worse by >2%: 0.517, >5%: 0.407, >10%: 0.270; better by >2%: 0.190
+  fedavg vs pooled gap: mean rel 0.0125
+  finetune vs local: worse >2%: 0.340, better >2%: 0.443
+traffic clients 300 sec 125
+  mean test MSE  local 0.3530  fedavg 0.3739  pooled 0.3721  fedavg+finetune 0.3554
+  median         local 0.3017  fedavg 0.3268  pooled 0.3203  fedavg+finetune 0.3056
+  fedavg vs local: share of clients worse by >2%: 0.693, >5%: 0.613, >10%: 0.390; better by >2%: 0.147
+  fedavg vs pooled gap: mean rel 0.0101
+  finetune vs local: worse >2%: 0.480, better >2%: 0.283

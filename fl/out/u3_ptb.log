@@ -1,0 +1,48 @@
+seed 0 two_new_devices_join nI 44 nG 11 65s | newcomer err before 0.183 | guard keeps 0.63 of update
+   nojB            existing worse 0.00 mean +0.06pt worst +1.6pt | newcomer err 0.181 gain kept 0.07
+   plain           existing worse 0.05 mean -0.76pt worst +2.9pt | newcomer err 0.153 gain kept 1.00
+   blend           existing worse 0.00 mean -0.21pt worst +1.9pt | newcomer err 0.168 gain kept 0.51
+   penalty_weak    existing worse 0.02 mean -0.52pt worst +2.1pt | newcomer err 0.163 gain kept 0.67
+   penalty_strong  existing worse 0.00 mean -0.46pt worst +1.9pt | newcomer err 0.175 gain kept 0.26
+   mask            existing worse 0.00 mean -0.03pt worst +1.4pt | newcomer err 0.182 gain kept 0.03
+   guard           existing worse 0.00 mean -0.23pt worst +2.0pt | newcomer err 0.168 gain kept 0.48
+seed 0 random_half nI 27 nG 28 89s | newcomer err before 0.196 | guard keeps 0.81 of update
+   nojB            existing worse 0.00 mean +0.11pt worst +1.4pt | newcomer err 0.197 gain kept -0.17
+   plain           existing worse 0.11 mean -0.59pt worst +4.1pt | newcomer err 0.189 gain kept 1.00
+   blend           existing worse 0.04 mean -0.84pt worst +4.1pt | newcomer err 0.191 gain kept 0.72
+   penalty_weak    existing worse 0.00 mean -0.73pt worst +2.0pt | newcomer err 0.193 gain kept 0.38
+   penalty_strong  existing worse 0.00 mean -0.32pt worst +1.4pt | newcomer err 0.194 gain kept 0.25
+   mask            existing worse 0.00 mean -0.02pt worst +1.4pt | newcomer err 0.198 gain kept -0.33
+   guard           existing worse 0.11 mean -0.72pt worst +3.4pt | newcomer err 0.190 gain kept 0.82
+seed 1 two_new_devices_join nI 44 nG 11 69s | newcomer err before 0.181 | guard keeps 0.61 of update
+   nojB            existing worse 0.00 mean -0.02pt worst +1.5pt | newcomer err 0.175 gain kept 0.21
+   plain           existing worse 0.11 mean -0.15pt worst +5.4pt | newcomer err 0.153 gain kept 1.00
+   blend           existing worse 0.07 mean +0.02pt worst +4.1pt | newcomer err 0.156 gain kept 0.89
+   penalty_weak    existing worse 0.09 mean +0.01pt worst +3.4pt | newcomer err 0.153 gain kept 1.01
+   penalty_strong  existing worse 0.14 mean +0.02pt worst +2.8pt | newcomer err 0.164 gain kept 0.62
+   mask            existing worse 0.02 mean +0.10pt worst +2.1pt | newcomer err 0.172 gain kept 0.32
+   guard           existing worse 0.02 mean -0.14pt worst +2.1pt | newcomer err 0.158 gain kept 0.84
+seed 1 random_half nI 27 nG 28 98s | newcomer err before 0.199 | guard keeps 0.79 of update
+   nojB            existing worse 0.00 mean +0.06pt worst +1.5pt | newcomer err 0.201 gain kept -0.18
+   plain           existing worse 0.07 mean -1.42pt worst +4.4pt | newcomer err 0.189 gain kept 1.00
+   blend           existing worse 0.00 mean -0.99pt worst +1.8pt | newcomer err 0.193 gain kept 0.69
+   penalty_weak    existing worse 0.07 mean -1.00pt worst +2.9pt | newcomer err 0.187 gain kept 1.22
+   penalty_strong  existing worse 0.04 mean -0.74pt worst +2.9pt | newcomer err 0.193 gain kept 0.67
+   mask            existing worse 0.04 mean +0.17pt worst +2.9pt | newcomer err 0.202 gain kept -0.24
+   guard           existing worse 0.04 mean -0.55pt worst +3.4pt | newcomer err 0.192 gain kept 0.78
+seed 2 two_new_devices_join nI 44 nG 11 69s | newcomer err before 0.164 | guard keeps 0.63 of update
+   nojB            existing worse 0.02 mean +0.16pt worst +2.8pt | newcomer err 0.168 gain kept -0.21
+   plain           existing worse 0.02 mean -0.56pt worst +2.9pt | newcomer err 0.145 gain kept 1.00
+   blend           existing worse 0.05 mean -0.36pt worst +2.4pt | newcomer err 0.154 gain kept 0.50
+   penalty_weak    existing worse 0.00 mean -0.80pt worst +1.6pt | newcomer err 0.151 gain kept 0.65
+   penalty_strong  existing worse 0.09 mean -0.79pt worst +3.3pt | newcomer err 0.156 gain kept 0.41
+   mask            existing worse 0.02 mean +0.10pt worst +3.0pt | newcomer err 0.169 gain kept -0.27
+   guard           existing worse 0.07 mean -0.44pt worst +2.7pt | newcomer err 0.160 gain kept 0.17
+seed 2 random_half nI 27 nG 28 88s | newcomer err before 0.209 | guard keeps 0.80 of update
+   nojB            existing worse 0.00 mean +0.02pt worst +1.1pt | newcomer err 0.212 gain kept -0.24
+   plain           existing worse 0.19 mean -0.90pt worst +4.9pt | newcomer err 0.198 gain kept 1.00
+   blend           existing worse 0.11 mean -0.50pt worst +4.2pt | newcomer err 0.205 gain kept 0.37
+   penalty_weak    existing worse 0.15 mean -0.62pt worst +4.2pt | newcomer err 0.201 gain kept 0.69
+   penalty_strong  existing worse 0.04 mean -0.24pt worst +3.4pt | newcomer err 0.209 gain kept -0.02
+   mask            existing worse 0.00 mean -0.15pt worst +1.1pt | newcomer err 0.211 gain kept -0.19
+   guard           existing worse 0.15 mean -0.40pt worst +5.9pt | newcomer err 0.200 gain kept 0.79

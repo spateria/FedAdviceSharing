@@ -1,0 +1,7 @@
+c24 0 recording_date move:+0.034 rep_share_of_move:+0.597 rho_lin_loss:+0.986 rho_lin_err:+0.653 rho_rep_err:+0.272 rho_head_err:+0.191 mean_lin_rep:-0.004 mean_lin_head:-0.002 harmed:+0.147
+c24 0 random move:+0.035 rep_share_of_move:+0.612 rho_lin_loss:+0.987 rho_lin_err:+0.610 rho_rep_err:+0.340 rho_head_err:+0.160 mean_lin_rep:-0.004 mean_lin_head:+0.000 harmed:+0.187
+c24 0 younger_join_older move:+0.041 rep_share_of_move:+0.618 rho_lin_loss:+0.986 rho_lin_err:+0.560 rho_rep_err:+0.167 rho_head_err:+0.329 mean_lin_rep:-0.003 mean_lin_head:-0.003 harmed:+0.239
+c24 1 recording_date move:+0.036 rep_share_of_move:+0.570 rho_lin_loss:+0.990 rho_lin_err:+0.738 rho_rep_err:+0.476 rho_head_err:+0.444 mean_lin_rep:-0.004 mean_lin_head:-0.004 harmed:+0.160
+c24 1 random move:+0.036 rep_share_of_move:+0.581 rho_lin_loss:+0.989 rho_lin_err:+0.652 rho_rep_err:+0.232 rho_head_err:+0.297 mean_lin_rep:-0.001 mean_lin_head:-0.004 harmed:+0.213
+c24 1 younger_join_older move:+0.040 rep_share_of_move:+0.592 rho_lin_loss:+0.977 rho_lin_err:+0.684 rho_rep_err:+0.169 rho_head_err:+0.181 mean_lin_rep:-0.003 mean_lin_head:-0.006 harmed:+0.155
+MEAN {'move': 0.037, 'rep_share_of_move': 0.595, 'rho_lin_loss': 0.986, 'rho_lin_err': 0.649, 'rho_rep_err': 0.276, 'rho_head_err': 0.267, 'mean_lin_rep': -0.003, 'mean_lin_head': -0.003, 'harmed': 0.184}

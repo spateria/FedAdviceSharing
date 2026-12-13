@@ -1,0 +1,4 @@
+HID 512 shape_cluster nI 212 nG 103 sec 121
+  incumbent mean MSE {'M1': 0.107, 'noj': 0.1064, 'join': 0.107}
+  join vs no-join: mean +0.0054  worse>2% 0.160  >5% 0.024  >10% 0.000  worst +0.092
+  newcomer mean MSE M1 0.2504 join 0.2368

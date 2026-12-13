@@ -1,0 +1,72 @@
+seed 0 random_half nI 12 nG 12 41s | newcomer err before 0.294 | guard keeps 0.54 of update
+   nojB            existing worse 0.00 mean +0.04pt worst +0.7pt | newcomer err 0.295 gain kept -0.00
+   plain           existing worse 0.50 mean +2.32pt worst +15.1pt | newcomer err 0.080 gain kept 1.00
+   blend           existing worse 0.17 mean +0.21pt worst +1.8pt | newcomer err 0.194 gain kept 0.46
+   penalty_weak    existing worse 0.50 mean +2.34pt worst +13.4pt | newcomer err 0.129 gain kept 0.77
+   penalty_strong  existing worse 0.42 mean +2.13pt worst +10.4pt | newcomer err 0.217 gain kept 0.36
+   mask            existing worse 0.00 mean -0.01pt worst +0.8pt | newcomer err 0.293 gain kept 0.00
+   guard           existing worse 0.25 mean +0.15pt worst +2.5pt | newcomer err 0.105 gain kept 0.88
+seed 0 new_machines nI 12 nG 12 41s | newcomer err before 0.480 | guard keeps 0.38 of update
+   nojB            existing worse 0.00 mean +0.01pt worst +0.2pt | newcomer err 0.481 gain kept -0.00
+   plain           existing worse 0.67 mean +5.65pt worst +16.9pt | newcomer err 0.123 gain kept 1.00
+   blend           existing worse 0.08 mean +0.12pt worst +1.4pt | newcomer err 0.399 gain kept 0.23
+   penalty_weak    existing worse 0.67 mean +4.59pt worst +13.6pt | newcomer err 0.193 gain kept 0.80
+   penalty_strong  existing worse 0.42 mean +1.82pt worst +8.3pt | newcomer err 0.401 gain kept 0.22
+   mask            existing worse 0.00 mean +0.05pt worst +0.3pt | newcomer err 0.465 gain kept 0.04
+   guard           existing worse 0.00 mean -0.09pt worst +0.9pt | newcomer err 0.219 gain kept 0.73
+seed 0 slow_speed_joins nI 18 nG 6 33s | newcomer err before 0.692 | guard keeps 0.63 of update
+   nojB            existing worse 0.11 mean +0.11pt worst +1.8pt | newcomer err 0.689 gain kept 0.01
+   plain           existing worse 0.44 mean +0.90pt worst +5.5pt | newcomer err 0.165 gain kept 1.00
+   blend           existing worse 0.28 mean +0.17pt worst +2.3pt | newcomer err 0.490 gain kept 0.38
+   penalty_weak    existing worse 0.39 mean +1.28pt worst +8.1pt | newcomer err 0.246 gain kept 0.85
+   penalty_strong  existing worse 0.50 mean +1.48pt worst +10.7pt | newcomer err 0.381 gain kept 0.59
+   mask            existing worse 0.17 mean +0.10pt worst +1.3pt | newcomer err 0.679 gain kept 0.03
+   guard           existing worse 0.11 mean -0.24pt worst +1.5pt | newcomer err 0.201 gain kept 0.93
+seed 1 random_half nI 12 nG 12 49s | newcomer err before 0.214 | guard keeps 0.54 of update
+   nojB            existing worse 0.08 mean +0.07pt worst +1.8pt | newcomer err 0.213 gain kept 0.01
+   plain           existing worse 0.50 mean +1.64pt worst +6.4pt | newcomer err 0.089 gain kept 1.00
+   blend           existing worse 0.17 mean +0.29pt worst +2.8pt | newcomer err 0.148 gain kept 0.52
+   penalty_weak    existing worse 0.33 mean +1.16pt worst +4.6pt | newcomer err 0.132 gain kept 0.66
+   penalty_strong  existing worse 0.33 mean +0.62pt worst +5.2pt | newcomer err 0.177 gain kept 0.29
+   mask            existing worse 0.00 mean -0.03pt worst +0.6pt | newcomer err 0.210 gain kept 0.04
+   guard           existing worse 0.25 mean +0.21pt worst +5.0pt | newcomer err 0.106 gain kept 0.86
+seed 1 new_machines nI 12 nG 12 46s | newcomer err before 0.472 | guard keeps 0.38 of update
+   nojB            existing worse 0.00 mean -0.02pt worst +0.2pt | newcomer err 0.473 gain kept -0.00
+   plain           existing worse 0.75 mean +6.11pt worst +19.2pt | newcomer err 0.109 gain kept 1.00
+   blend           existing worse 0.08 mean +0.15pt worst +1.2pt | newcomer err 0.369 gain kept 0.29
+   penalty_weak    existing worse 0.58 mean +4.94pt worst +13.7pt | newcomer err 0.175 gain kept 0.82
+   penalty_strong  existing worse 0.50 mean +2.14pt worst +8.4pt | newcomer err 0.382 gain kept 0.25
+   mask            existing worse 0.75 mean +2.72pt worst +10.4pt | newcomer err 0.444 gain kept 0.08
+   guard           existing worse 0.08 mean -0.13pt worst +1.3pt | newcomer err 0.211 gain kept 0.72
+seed 1 slow_speed_joins nI 18 nG 6 38s | newcomer err before 0.693 | guard keeps 0.63 of update
+   nojB            existing worse 0.11 mean -0.00pt worst +2.3pt | newcomer err 0.683 gain kept 0.02
+   plain           existing worse 0.44 mean +0.88pt worst +8.6pt | newcomer err 0.161 gain kept 1.00
+   blend           existing worse 0.17 mean +0.08pt worst +3.2pt | newcomer err 0.458 gain kept 0.44
+   penalty_weak    existing worse 0.61 mean +1.18pt worst +9.4pt | newcomer err 0.247 gain kept 0.84
+   penalty_strong  existing worse 0.50 mean +1.28pt worst +10.9pt | newcomer err 0.395 gain kept 0.56
+   mask            existing worse 0.06 mean +0.02pt worst +2.2pt | newcomer err 0.677 gain kept 0.03
+   guard           existing worse 0.11 mean -0.40pt worst +2.3pt | newcomer err 0.194 gain kept 0.94
+seed 2 random_half nI 12 nG 12 46s | newcomer err before 0.190 | guard keeps 0.53 of update
+   nojB            existing worse 0.00 mean -0.01pt worst +0.6pt | newcomer err 0.194 gain kept -0.03
+   plain           existing worse 0.67 mean +2.06pt worst +7.8pt | newcomer err 0.076 gain kept 1.00
+   blend           existing worse 0.25 mean +0.48pt worst +3.8pt | newcomer err 0.135 gain kept 0.49
+   penalty_weak    existing worse 0.67 mean +1.98pt worst +5.4pt | newcomer err 0.115 gain kept 0.66
+   penalty_strong  existing worse 0.50 mean +1.02pt worst +2.7pt | newcomer err 0.159 gain kept 0.27
+   mask            existing worse 0.00 mean +0.11pt worst +0.9pt | newcomer err 0.191 gain kept -0.01
+   guard           existing worse 0.25 mean +0.11pt worst +3.5pt | newcomer err 0.098 gain kept 0.81
+seed 2 new_machines nI 12 nG 12 47s | newcomer err before 0.476 | guard keeps 0.38 of update
+   nojB            existing worse 0.00 mean +0.00pt worst +0.2pt | newcomer err 0.477 gain kept -0.00
+   plain           existing worse 0.67 mean +5.75pt worst +19.9pt | newcomer err 0.122 gain kept 1.00
+   blend           existing worse 0.17 mean +0.28pt worst +2.3pt | newcomer err 0.388 gain kept 0.25
+   penalty_weak    existing worse 0.67 mean +4.89pt worst +14.1pt | newcomer err 0.187 gain kept 0.82
+   penalty_strong  existing worse 0.42 mean +2.25pt worst +7.7pt | newcomer err 0.385 gain kept 0.26
+   mask            existing worse 0.00 mean -0.02pt worst +0.2pt | newcomer err 0.459 gain kept 0.05
+   guard           existing worse 0.08 mean +0.06pt worst +2.8pt | newcomer err 0.215 gain kept 0.74
+seed 2 slow_speed_joins nI 18 nG 6 34s | newcomer err before 0.628 | guard keeps 0.62 of update
+   nojB            existing worse 0.00 mean -0.06pt worst +0.8pt | newcomer err 0.619 gain kept 0.02
+   plain           existing worse 0.56 mean +0.69pt worst +4.3pt | newcomer err 0.168 gain kept 1.00
+   blend           existing worse 0.11 mean -0.05pt worst +1.5pt | newcomer err 0.438 gain kept 0.41
+   penalty_weak    existing worse 0.28 mean +0.88pt worst +6.1pt | newcomer err 0.247 gain kept 0.83
+   penalty_strong  existing worse 0.39 mean +1.09pt worst +13.1pt | newcomer err 0.373 gain kept 0.55
+   mask            existing worse 0.17 mean -0.07pt worst +2.3pt | newcomer err 0.619 gain kept 0.02
+   guard           existing worse 0.11 mean -0.24pt worst +1.8pt | newcomer err 0.200 gain kept 0.93

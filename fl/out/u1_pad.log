@@ -1,0 +1,72 @@
+seed 0 random_half nI 12 nG 12 44s | newcomer err before 0.294
+   nojB      existing: mean +0.04pt worse 0.00 better 0.08 worst +0.7pt | newcomer err 0.295
+   labelled  existing: mean +2.32pt worse 0.50 better 0.00 worst +15.1pt | newcomer err 0.080
+   pseudoA   existing: mean +0.59pt worse 0.25 better 0.00 worst +4.8pt | newcomer err 0.293
+   pseudoB   existing: mean +0.57pt worse 0.17 better 0.00 worst +4.4pt | newcomer err 0.291
+   entropy   existing: mean +1.54pt worse 0.33 better 0.08 worst +9.0pt | newcomer err 0.290
+   gated     existing: mean +1.34pt worse 0.25 better 0.08 worst +8.4pt | newcomer err 0.290
+   pseudo-label rerun correlation 0.98
+seed 0 new_machines nI 12 nG 12 42s | newcomer err before 0.480
+   nojB      existing: mean +0.01pt worse 0.00 better 0.00 worst +0.2pt | newcomer err 0.481
+   labelled  existing: mean +5.65pt worse 0.67 better 0.00 worst +16.9pt | newcomer err 0.123
+   pseudoA   existing: mean +0.14pt worse 0.08 better 0.00 worst +1.2pt | newcomer err 0.463
+   pseudoB   existing: mean +0.15pt worse 0.08 better 0.00 worst +1.1pt | newcomer err 0.459
+   entropy   existing: mean +0.48pt worse 0.08 better 0.00 worst +3.5pt | newcomer err 0.457
+   gated     existing: mean +0.42pt worse 0.08 better 0.00 worst +3.1pt | newcomer err 0.457
+   pseudo-label rerun correlation 0.96
+seed 0 slow_speed_joins nI 18 nG 6 30s | newcomer err before 0.692
+   nojB      existing: mean +0.11pt worse 0.11 better 0.06 worst +1.8pt | newcomer err 0.689
+   labelled  existing: mean +0.90pt worse 0.44 better 0.11 worst +5.5pt | newcomer err 0.165
+   pseudoA   existing: mean +0.13pt worse 0.22 better 0.11 worst +2.6pt | newcomer err 0.691
+   pseudoB   existing: mean +0.09pt worse 0.17 better 0.11 worst +2.3pt | newcomer err 0.691
+   entropy   existing: mean +0.18pt worse 0.22 better 0.11 worst +3.3pt | newcomer err 0.692
+   gated     existing: mean +0.18pt worse 0.22 better 0.11 worst +3.4pt | newcomer err 0.692
+   pseudo-label rerun correlation 0.92
+seed 1 random_half nI 12 nG 12 44s | newcomer err before 0.214
+   nojB      existing: mean +0.09pt worse 0.08 better 0.00 worst +1.8pt | newcomer err 0.213
+   labelled  existing: mean +1.64pt worse 0.50 better 0.08 worst +6.4pt | newcomer err 0.089
+   pseudoA   existing: mean +0.37pt worse 0.17 better 0.08 worst +4.3pt | newcomer err 0.202
+   pseudoB   existing: mean +0.32pt worse 0.17 better 0.25 worst +5.8pt | newcomer err 0.204
+   entropy   existing: mean +0.73pt worse 0.25 better 0.08 worst +7.5pt | newcomer err 0.203
+   gated     existing: mean +0.71pt worse 0.25 better 0.08 worst +7.1pt | newcomer err 0.203
+   pseudo-label rerun correlation 0.95
+seed 1 new_machines nI 12 nG 12 42s | newcomer err before 0.472
+   nojB      existing: mean -0.02pt worse 0.00 better 0.00 worst +0.2pt | newcomer err 0.473
+   labelled  existing: mean +6.11pt worse 0.75 better 0.00 worst +19.2pt | newcomer err 0.109
+   pseudoA   existing: mean +0.33pt worse 0.08 better 0.00 worst +1.0pt | newcomer err 0.447
+   pseudoB   existing: mean +0.32pt worse 0.00 better 0.00 worst +1.0pt | newcomer err 0.454
+   entropy   existing: mean +0.69pt worse 0.25 better 0.00 worst +2.6pt | newcomer err 0.448
+   gated     existing: mean +0.65pt worse 0.25 better 0.00 worst +2.5pt | newcomer err 0.446
+   pseudo-label rerun correlation 0.96
+seed 1 slow_speed_joins nI 18 nG 6 30s | newcomer err before 0.693
+   nojB      existing: mean -0.00pt worse 0.11 better 0.22 worst +2.3pt | newcomer err 0.683
+   labelled  existing: mean +0.88pt worse 0.44 better 0.17 worst +8.6pt | newcomer err 0.161
+   pseudoA   existing: mean +0.21pt worse 0.06 better 0.06 worst +4.5pt | newcomer err 0.691
+   pseudoB   existing: mean +0.16pt worse 0.11 better 0.06 worst +2.2pt | newcomer err 0.691
+   entropy   existing: mean +0.32pt worse 0.11 better 0.00 worst +5.6pt | newcomer err 0.692
+   gated     existing: mean +0.32pt worse 0.11 better 0.06 worst +5.5pt | newcomer err 0.692
+   pseudo-label rerun correlation 0.58
+seed 2 random_half nI 12 nG 12 41s | newcomer err before 0.190
+   nojB      existing: mean -0.01pt worse 0.00 better 0.00 worst +0.6pt | newcomer err 0.194
+   labelled  existing: mean +2.05pt worse 0.67 better 0.17 worst +7.7pt | newcomer err 0.076
+   pseudoA   existing: mean +0.23pt worse 0.25 better 0.08 worst +1.5pt | newcomer err 0.171
+   pseudoB   existing: mean +0.22pt worse 0.17 better 0.08 worst +1.9pt | newcomer err 0.171
+   entropy   existing: mean +0.64pt worse 0.33 better 0.08 worst +3.1pt | newcomer err 0.166
+   gated     existing: mean +0.53pt worse 0.33 better 0.08 worst +3.0pt | newcomer err 0.167
+   pseudo-label rerun correlation 0.93
+seed 2 new_machines nI 12 nG 12 41s | newcomer err before 0.476
+   nojB      existing: mean +0.00pt worse 0.00 better 0.00 worst +0.2pt | newcomer err 0.477
+   labelled  existing: mean +5.75pt worse 0.67 better 0.00 worst +19.9pt | newcomer err 0.122
+   pseudoA   existing: mean +0.28pt worse 0.08 better 0.00 worst +1.4pt | newcomer err 0.458
+   pseudoB   existing: mean +0.25pt worse 0.08 better 0.00 worst +1.1pt | newcomer err 0.451
+   entropy   existing: mean +0.65pt worse 0.17 better 0.00 worst +3.4pt | newcomer err 0.448
+   gated     existing: mean +0.61pt worse 0.17 better 0.00 worst +3.2pt | newcomer err 0.448
+   pseudo-label rerun correlation 0.99
+seed 2 slow_speed_joins nI 18 nG 6 28s | newcomer err before 0.628
+   nojB      existing: mean -0.06pt worse 0.00 better 0.00 worst +0.8pt | newcomer err 0.619
+   labelled  existing: mean +0.69pt worse 0.56 better 0.11 worst +4.3pt | newcomer err 0.168
+   pseudoA   existing: mean +0.03pt worse 0.17 better 0.17 worst +3.8pt | newcomer err 0.675
+   pseudoB   existing: mean +0.11pt worse 0.11 better 0.11 worst +3.4pt | newcomer err 0.674
+   entropy   existing: mean +0.14pt worse 0.11 better 0.11 worst +4.7pt | newcomer err 0.687
+   gated     existing: mean +0.13pt worse 0.11 better 0.11 worst +4.6pt | newcomer err 0.687
+   pseudo-label rerun correlation 0.83
