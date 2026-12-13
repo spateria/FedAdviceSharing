@@ -9,10 +9,10 @@ from fedcore import CNN1D, Site, Fed, DEV
 
 R0, DS, MODE, SEED = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 SPLIT = sys.argv[5] if len(sys.argv) > 5 and not sys.argv[5].startswith('--') else None
-QUICK = '--quick' in sys.argv; SC = 0.1 if QUICK else 1.0
+QUICK = '--quick' in sys.argv; SC = 0.1 if QUICK else 1.0; ROBUST = '--robust' in sys.argv
 LR = float(os.environ.get('FG_LR', '0.05'))
 commit = subprocess.run(['git', '-C', R0, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
-out_dir = f'{R0}/results/{DS}_{MODE}' + ('_quick' if QUICK else ''); os.makedirs(out_dir, exist_ok=True)
+out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_quick' if QUICK else ''); os.makedirs(out_dir, exist_ok=True)
 log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'device': DEV}
 print(log, flush=True)
 
@@ -82,6 +82,8 @@ for name in names:
                err=dict(central=float(np.average(F.errs(cen, I), weights=nI)), M1=float(np.average(F.errs(M1, I), weights=nI)), noA=float(np.average(eA, weights=nI))),
                noise=st(F.errs(noB, I) - eA), per_site=dict(noA=eA.tolist()), arms={})
     print(f"[{name}] nI {len(I)} nG {len(G)} | err central {row['err']['central']:.3f} M1 {row['err']['M1']:.3f} noA {row['err']['noA']:.3f} | noise worse {row['noise']['worse']:.2f} [{time.time()-t0:.0f}s]", flush=True)
+    rng = np.random.default_rng(SEED); ri = [rng.choice(len(u.ytr), min(len(u.ytr), 20), replace=False) for u in I]
+    root = Site(torch.cat([u.Xtr[torch.as_tensor(r, device=DEV)] for u, r in zip(I, ri)]), torch.cat([u.ytr[torch.as_tensor(r, device=DEV)] for u, r in zip(I, ri)]), None, None)
     if MODE == 'honest':
         g0 = float(F.errs(M1, G).mean()); row['newc_before'] = g0; A = {}
         A['plain'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k)
@@ -90,14 +92,15 @@ for name in names:
         A['penalty_strong'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='penalty', M1=M1, mu=1.0)
         A['guard'], kg = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='guard')
         A['guard_clip'], kc = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='guard_clip')
+        if ROBUST:
+            for df in ['median', 'trimmed', 'krum', 'fltrust']:
+                A[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df, n_bad=max(1, len(G) * k // (len(I) + len(G))), root=root)
         row['kept'] = dict(guard=kg, guard_clip=kc); gp = float(F.errs(A['plain'], G).mean())
         for a, p in A.items():
             e = F.errs(p, I); gn = float(F.errs(p, G).mean())
             row['arms'][a] = dict(**st(e - eA), newc=gn, gain_kept=(g0 - gn) / (g0 - gp) if abs(g0 - gp) > 1e-6 else None); row['per_site'][a] = e.tolist()
             print(f"   {a:15s} worse {row['arms'][a]['worse']:.2f} mean {row['arms'][a]['mean']*100:+.2f}pt worst {row['arms'][a]['worst']*100:+.1f}pt | newcomer err {gn:.3f} (before {g0:.3f}) gain kept {row['arms'][a]['gain_kept']}", flush=True)
     else:
-        rng = np.random.default_rng(SEED); ri = [rng.choice(len(u.ytr), min(len(u.ytr), 20), replace=False) for u in I]
-        root = Site(torch.cat([u.Xtr[torch.as_tensor(r, device=DEV)] for u, r in zip(I, ri)]), torch.cat([u.ytr[torch.as_tensor(r, device=DEV)] for u, r in zip(I, ri)]), None, None)
         for attack in ['flip', 'reverse', 'noise']:
             plain, _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack); arms = {'none': plain, 'blend': 0.5 * noA + 0.5 * plain}
             for df in ['penalty', 'median', 'trimmed', 'krum', 'fltrust', 'guard', 'guard_clip']:
