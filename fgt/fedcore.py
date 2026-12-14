@@ -25,8 +25,8 @@ class Site:
 
 
 class Fed:
-    def __init__(self, model, ncls):
-        self.m = model.to(DEV); self.C = ncls
+    def __init__(self, model, ncls, steps=10):
+        self.m = model.to(DEV); self.C = ncls; self.steps = steps  # local SGD steps per round
         self.names = [n for n, _ in model.named_parameters()]; self.shapes = [q.shape for _, q in model.named_parameters()]
         self.sizes = [q.numel() for _, q in model.named_parameters()]; self.NP = sum(self.sizes)
 
@@ -43,9 +43,9 @@ class Fed:
         p = p.detach().requires_grad_(True); l = nn.functional.cross_entropy(self.logits(p, X), y)
         g, = torch.autograd.grad(l, p); return g
 
-    def local(self, p, u, lr, gen, steps=10, bs=64, flip=False, anchor=None, mu=0.0):
+    def local(self, p, u, lr, gen, steps=None, bs=64, flip=False, anchor=None, mu=0.0):
         p = p.clone(); n = len(u.ytr)
-        for _ in range(steps):
+        for _ in range(steps or self.steps):
             i = torch.randint(0, n, (bs,), device=DEV, generator=gen); y = u.ytr[i]
             if flip: y = (y + 1) % self.C
             g = self.loss_grad(p, u.Xtr[i], y); gn = g.norm()
