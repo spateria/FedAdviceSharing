@@ -5,7 +5,7 @@
 # Usage (from impls/ on sys.path): python pilot.py <arm> <seed> [--steps N --eval_every N --n_traj N --episodes N --quick]
 import sys, os, json, time, argparse, subprocess, numpy as np
 IMPLS = os.path.expanduser('~/fl_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import jax, jax.numpy as jnp
+import jax, jax.numpy as jnp, flax
 from utils.env_utils import make_env_and_datasets
 from utils.datasets import Dataset, HGCDataset
 from hiql_xy import HIQLXY, get_config
@@ -14,7 +14,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('seed', 
 ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--n_traj', type=int, default=25)
 ap.add_argument('--steps', type=int, default=200000); ap.add_argument('--eval_every', type=int, default=50000); ap.add_argument('--episodes', type=int, default=10)
 ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool_per_agent', type=int, default=2048); ap.add_argument('--pool_batch', type=int, default=512)
-ap.add_argument('--out', default=os.path.expanduser('~/fl_work/subgoal_teaching/results/pilot'))
+ap.add_argument('--save', action='store_true', help='save each agent\'s params at every eval'); ap.add_argument('--out', default=os.path.expanduser('~/fl_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args()
 MAPS = [np.eye(2), np.array([[0., -1.], [1., 0.]]), np.array([[-1., 0.], [0., 1.]]), np.array([[0., 1.], [1., 0.]])]  # identity, rotate 90, mirror x, swap
 commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
@@ -80,4 +80,6 @@ for step in range(1, A.steps + 1):
         hist.append(dict(step=step, per_agent=ev, mean=[float(np.mean(e)) for e in ev], sec=time.time() - t0))
         print(f'EVAL step {step} per-agent success {[round(float(np.mean(e)), 2) for e in ev]} (eval {time.time()-te:.0f}s)', flush=True)
         json.dump(dict(log=log, hist=hist), open(f'{A.out}/{tag}.json', 'w'))
+        if A.save:
+            for j, ag in enumerate(agents): open(f'{A.out}/{tag}_a{j}_step{step}.msgpack', 'wb').write(flax.serialization.to_bytes(ag.network.params))
 print('DONE', flush=True)
