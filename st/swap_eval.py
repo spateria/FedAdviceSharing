@@ -8,9 +8,9 @@ import jax, flax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
 ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', type=int); ap.add_argument('step', type=int)
-ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); A = ap.parse_args()
+ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); A = ap.parse_args()
 MAPS = [np.eye(2), np.array([[0., -1.], [1., 0.]]), np.array([[-1., 0.], [0., 1.]]), np.array([[0., 1.], [1., 0.]])]
-cfg = get_config(); env, train, _ = make_env_and_datasets(A.env)
+cfg = get_config(); cfg.rel_low = A.rel_low; env, train, _ = make_env_and_datasets(A.env)
 cpu = jax.devices('cpu')[0]
 tmpl = HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg)
 def load(f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())

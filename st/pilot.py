@@ -15,7 +15,7 @@ ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); ap.add_argumen
 ap.add_argument('--steps', type=int, default=200000); ap.add_argument('--eval_every', type=int, default=50000); ap.add_argument('--episodes', type=int, default=10)
 ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool_per_agent', type=int, default=2048); ap.add_argument('--pool_batch', type=int, default=512)
 ap.add_argument('--save', action='store_true', help='save each agent\'s params at every eval'); ap.add_argument('--split', default='random', choices=['random', 'region'], help='region: agent j only sees the parts of the source trajectories inside maze quadrant j (plus margin)')
-ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
+ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--out', default=os.path.expanduser('~/fl_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args()
 MAPS = [np.eye(2), np.array([[0., -1.], [1., 0.]]), np.array([[-1., 0.], [0., 1.]]), np.array([[0., 1.], [1., 0.]])]  # identity, rotate 90, mirror x, swap
@@ -25,7 +25,7 @@ log = dict(cmd=' '.join(sys.argv), ogbench_commit=commit, start=time.strftime('%
 print(log, flush=True)
 
 cfg = get_config(); env, train, _ = make_env_and_datasets(A.env)
-TEACH = A.arm.startswith('teach')
+TEACH = A.arm.startswith('teach'); cfg.rel_low = A.rel_low
 if A.arm == 'teach_nofilter': cfg.reach_thr = -1e9  # control: accept every pooled subgoal
 ends = np.nonzero(train['valids'] == 0)[0];  # compact format: terminals marks the last two states, valids==0 only the last
 starts = np.concatenate([[0], ends[:-1] + 1])

@@ -3,6 +3,8 @@
 #   1. No goal_rep network. Value V(s, g) and low actor pi_l(a | s, w) take raw goals; high actor pi_h(w | s, g) outputs a raw state.
 #   2. Optional teaching term: high-actor AWR on pooled (situation, goal, subgoal) triples from other agents,
 #      weighted by the sender's advantage weight and masked by the receiver's own reachability test V_r(s, w) >= thr.
+#   3. Optional rel_low: the low actor sees only body-local input: proprioception s[2:] and the relative subgoal w[:2] - s[:2],
+#      never the absolute x-y position. The subgoal space is then the only map-level abstraction.
 import jax, jax.numpy as jnp, flax, ml_collections
 from agents.hiql import HIQLAgent
 from utils.flax_utils import ModuleDict, TrainState, nonpytree_field
@@ -11,13 +13,17 @@ import optax
 
 
 class HIQLXY(HIQLAgent):
+    def low_in(self, s, w):
+        if self.config['rel_low']: return s[..., 2:], w[..., :2] - s[..., :2]
+        return s, w
+
     def V(self, s, g, params=None):
         v1, v2 = self.network.select('value')(s, g, params=params); return (v1 + v2) / 2
 
     def low_actor_loss(self, batch, grad_params):
         adv = self.V(batch['next_observations'], batch['low_actor_goals']) - self.V(batch['observations'], batch['low_actor_goals'])
         exp_a = jnp.minimum(jnp.exp(adv * self.config['low_alpha']), 100.0)
-        dist = self.network.select('low_actor')(batch['observations'], batch['low_actor_goals'], params=grad_params)
+        dist = self.network.select('low_actor')(*self.low_in(batch['observations'], batch['low_actor_goals']), params=grad_params)
         lp = dist.log_prob(batch['actions']); loss = -(exp_a * lp).mean()
         return loss, {'actor_loss': loss, 'adv': adv.mean(), 'bc_log_prob': lp.mean()}
 
@@ -39,16 +45,17 @@ class HIQLXY(HIQLAgent):
     def sample_actions(self, observations, goals=None, seed=None, temperature=1.0):
         hs, ls = jax.random.split(seed)
         w = self.network.select('high_actor')(observations, goals, temperature=temperature).sample(seed=hs)
-        a = self.network.select('low_actor')(observations, w, temperature=temperature).sample(seed=ls)
+        a = self.network.select('low_actor')(*self.low_in(observations, w), temperature=temperature).sample(seed=ls)
         return jnp.clip(a, -1, 1)
 
     @classmethod
     def create(cls, seed, ex_observations, ex_actions, config):
         rng = jax.random.PRNGKey(seed); rng, init_rng = jax.random.split(rng)
         od, ad = ex_observations.shape[-1], ex_actions.shape[-1]
+        low_ex = (ex_observations[..., 2:], ex_observations[..., :2]) if config['rel_low'] else (ex_observations, ex_observations)
         mk_v = lambda: GCValue(hidden_dims=config['value_hidden_dims'], layer_norm=config['layer_norm'], ensemble=True)
         nets = dict(value=(mk_v(), (ex_observations, ex_observations)), target_value=(mk_v(), (ex_observations, ex_observations)),
-                    low_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=ad, state_dependent_std=False, const_std=config['const_std']), (ex_observations, ex_observations)),
+                    low_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=ad, state_dependent_std=False, const_std=config['const_std']), low_ex),
                     high_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=od, state_dependent_std=False, const_std=config['const_std']), (ex_observations, ex_observations)))
         defs = {k: v[0] for k, v in nets.items()}; args = {k: v[1] for k, v in nets.items()}
         net_def = ModuleDict(defs); params = net_def.init(init_rng, **args)['params']
@@ -59,6 +66,6 @@ class HIQLXY(HIQLAgent):
 
 def get_config():
     from agents.hiql import get_config as base
-    c = base(); c.agent_name = 'hiql_xy'; c.reach_thr = -33.0; c.pool_coef = 1.0
+    c = base(); c.agent_name = 'hiql_xy'; c.reach_thr = -33.0; c.pool_coef = 1.0; c.rel_low = False
     c.high_alpha = 3.0; c.low_alpha = 3.0  # pointmaze-medium-navigate settings from impls/hyperparameters.sh
     return c
