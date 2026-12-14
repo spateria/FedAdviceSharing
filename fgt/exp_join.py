@@ -10,10 +10,10 @@ from fedcore import CNN1D, Site, Fed, DEV
 R0, DS, MODE, SEED = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 SPLIT = sys.argv[5] if len(sys.argv) > 5 and not sys.argv[5].startswith('--') else None
 QUICK = '--quick' in sys.argv; SC = 0.1 if QUICK else 1.0; ROBUST = '--robust' in sys.argv
-LR = float(os.environ.get('FG_LR', '0.05'))
+LR = float(os.environ.get('FG_LR', '0.05')); R1B = int(os.environ.get('FG_R1', '600')); TAG = os.environ.get('FG_TAG', '')  # tuned bearings: FG_LR=0.2 FG_R1=1500
 commit = subprocess.run(['git', '-C', R0, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
-out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_quick' if QUICK else ''); os.makedirs(out_dir, exist_ok=True)
-log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'device': DEV}
+out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_quick' if QUICK else '') + TAG; os.makedirs(out_dir, exist_ok=True)
+log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'R1': R1B, 'device': DEV}
 print(log, flush=True)
 
 if DS == 'ptb':
@@ -73,7 +73,7 @@ for name in names:
     Ii, Gi = sp[name]
     if MODE == 'adv': Gi = Gi[:max(2, len(Ii) // 4)]
     I, G = build(Ii, Gi); t0 = time.time(); k = min(MM, len(I))
-    R1, R2 = int(600 * SC), int(300 * SC); RJ = int(R2 * (len(I) + len(G)) / len(I)); lr2 = LR * 0.4
+    R1, R2 = int(R1B * SC), int(R1B // 2 * SC); RJ = int(R2 * (len(I) + len(G)) / len(I)); lr2 = LR * 0.4
     p0 = F.init(SEED); M1, _ = F.fed(p0, I, [], R1, 10 + SEED, LR, k)
     cen = F.central(p0, I, R1 * k * 10, 10 + SEED, LR)
     noA, _ = F.fed(M1, I, [], R2, 20 + SEED, lr2, k); noB, _ = F.fed(M1, I, [], R2, 21 + SEED, lr2, k)
