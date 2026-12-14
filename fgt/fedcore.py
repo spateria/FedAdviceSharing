@@ -18,6 +18,17 @@ class CNN1D(nn.Module):
     def forward(self, x): return self.head(self.f(x).mean(-1))
 
 
+class CNN2D(nn.Module):
+    """Small 2-D CNN for images (CIFAR-10). GroupNorm, as CNN1D."""
+    def __init__(self, cin, ncls, w=(32, 64, 128)):
+        super().__init__()
+        L, c = [], cin
+        for o in w:
+            L += [nn.Conv2d(c, o, 3, padding=1), nn.GroupNorm(8, o), nn.ReLU(), nn.Conv2d(o, o, 3, stride=2, padding=1), nn.GroupNorm(8, o), nn.ReLU()]; c = o
+        self.f = nn.Sequential(*L); self.head = nn.Linear(c, ncls)
+    def forward(self, x): return self.head(self.f(x).mean((-2, -1)))
+
+
 class Site:
     """One client. Xtr/Xte are GPU tensors (n, C, T), ytr/yte int64."""
     def __init__(self, Xtr, ytr, Xte, yte, **meta):
@@ -67,16 +78,21 @@ class Fed:
             out.append(w / len(u.yte))
         return np.array(out)
 
-    def fed(self, p, I, G, rounds, seed, lr0, k, attack=None, defence='plain', M1=None, mu=0.0, refresh=5, n_bad=None, root=None):
+    def fed(self, p, I, G, rounds, seed, lr0, k, attack=None, defence='plain', M1=None, mu=0.0, refresh=5, n_bad=None, root=None, q_ffl=1.0):
         """Continue training from p on incumbents I plus newcomers G.
         attack: None (honest) | flip | reverse | noise. Applied to every newcomer.
-        defence: plain | penalty | median | trimmed | krum | fltrust | guard | guard_clip.
+        defence: plain | penalty | median | trimmed | krum | fltrust | guard | guard_clip | gem | gem_clip | agem | qffl.
+          gem: GEM-style projection (Lopez-Paz and Ranzato 2017) of the newcomer mean update onto {d : g_i . d <= 0 for every
+            incumbent gradient g_i}, i.e. only conflicting directions are removed (guard removes the whole span). agem: same with
+            the single mean incumbent gradient (A-GEM). qffl: simplified q-FedAvg reweighting, each sampled client's update
+            weighted by its current training loss ** q (q = 1). All are our reimplementations.
         Returns p and the mean share of the newcomer update kept by the guard (1.0 if no guard)."""
         rng = np.random.default_rng(seed); gen = torch.Generator(device=DEV); gen.manual_seed(seed)
         allc = [(u, 0) for u in I] + [(u, 1) for u in G]; Gm = None; kept = []
         for r in range(rounds):
             lr = lr0 * 0.5 * (1 + math.cos(math.pi * r / rounds)); pI, pG = [], []
-            for j in rng.choice(len(allc), min(k, len(allc)), replace=False):
+            sel_idx = rng.choice(len(allc), min(k, len(allc)), replace=False)
+            for j in sel_idx:
                 u, isg = allc[j]
                 if not isg: pI.append(self.local(p, u, lr, gen, anchor=M1 if defence == 'penalty' else None, mu=mu)); continue
                 if attack == 'flip': q = self.local(p, u, lr, gen, flip=True)
@@ -87,6 +103,11 @@ class Fed:
                         z = torch.randn(self.NP, device=DEV, generator=gen); q = p + 10 * (q - p).norm() * z / z.norm()
                 pG.append(q)
             D = torch.stack([q - p for q in pI + pG])
+            if defence == 'qffl':
+                sel = [allc[j][0] for j in sel_idx if not allc[j][1]] + [allc[j][0] for j in sel_idx if allc[j][1]]  # same order as D
+                with torch.no_grad():
+                    w = torch.tensor([nn.functional.cross_entropy(self.logits(p, u.Xtr[::max(1, len(u.ytr) // 512)]), u.ytr[::max(1, len(u.ytr) // 512)]).item() for u in sel], device=DEV) ** q_ffl
+                p = p + (w[:, None] * D).sum(0) / w.sum(); continue
             if defence == 'median': p = p + D.median(0).values; continue
             if defence == 'trimmed':
                 b = int(0.2 * len(D)); s = D.sort(0).values; p = p + s[b:len(D) - b].mean(0); continue
@@ -102,7 +123,7 @@ class Fed:
             if pI: d += len(pI) * D[:len(pI)].mean(0)
             if pG:
                 DG = D[len(pI):]
-                if defence == 'guard_clip' and pI:
+                if defence in ('guard_clip', 'gem_clip') and pI:
                     lim = D[:len(pI)].norm(dim=1).median(); DG = DG * torch.clamp(lim / (DG.norm(dim=1, keepdim=True) + 1e-12), max=1.0)
                 dG = DG.mean(0)
                 if defence in ('guard', 'guard_clip'):
@@ -110,6 +131,14 @@ class Fed:
                         Gm = torch.stack([self.site_grad(p, u, gen) for u in I]).double(); A = Gm @ Gm.T
                         A += 1e-6 * A.trace() / len(A) * torch.eye(len(A), device=DEV, dtype=A.dtype); Ai = torch.linalg.inv(A)
                     n0 = dG.norm(); dG = dG - (Gm.T @ (Ai @ (Gm @ dG.double()))).float(); kept.append((dG.norm() / (n0 + 1e-12)).item())
+                if defence in ('gem', 'gem_clip', 'agem'):
+                    if Gm is None or r % refresh == 0:
+                        Gm = torch.stack([self.site_grad(p, u, gen) for u in I]).double()
+                        if defence == 'agem': Gm = Gm.mean(0, keepdim=True)
+                        A = Gm @ Gm.T; eta = 1.0 / (torch.linalg.eigvalsh(A)[-1] + 1e-12)
+                    n0 = dG.norm(); b = Gm @ dG.double(); v = torch.zeros_like(b)
+                    for _ in range(200): v = torch.clamp(v - eta * (A @ v - b), min=0)  # dual of min |d'-d|^2 s.t. G d' <= 0
+                    dG = dG - (Gm.T @ v).float(); kept.append((dG.norm() / (n0 + 1e-12)).item())
                 d += len(pG) * dG
             p = p + d / (len(pI) + len(pG))
         return p, (float(np.mean(kept)) if kept else 1.0)

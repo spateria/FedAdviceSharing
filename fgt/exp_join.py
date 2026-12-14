@@ -5,14 +5,14 @@
 # Usage: python -I exp_join.py <fed_growth_root> ptb honest|adv <seed> [split] [--quick]
 import sys, os, json, time, subprocess, numpy as np, pandas as pd, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fedcore import CNN1D, Site, Fed, DEV
+from fedcore import CNN1D, CNN2D, Site, Fed, DEV
 
 R0, DS, MODE, SEED = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 SPLIT = sys.argv[5] if len(sys.argv) > 5 and not sys.argv[5].startswith('--') else None
-QUICK = '--quick' in sys.argv; SC = 0.1 if QUICK else 1.0; ROBUST = '--robust' in sys.argv
+QUICK = '--quick' in sys.argv; SC = 0.1 if QUICK else 1.0; ROBUST = '--robust' in sys.argv; EXTRA = '--extra' in sys.argv  # --extra: + gem, gem_clip, agem, qffl
 LR = float(os.environ.get('FG_LR', '0.05')); R1B = int(os.environ.get('FG_R1', '600')); TAG = os.environ.get('FG_TAG', '')  # tuned bearings: FG_LR=0.2 FG_R1=1500
 commit = subprocess.run(['git', '-C', R0, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
-out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_quick' if QUICK else '') + TAG; os.makedirs(out_dir, exist_ok=True)
+out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_extra' if EXTRA else '') + ('_quick' if QUICK else '') + TAG; os.makedirs(out_dir, exist_ok=True)
 log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'R1': R1B, 'device': DEV}
 print(log, flush=True)
 
@@ -61,10 +61,40 @@ elif DS == 'pad':
         S = lambda i: Site(mk(raw[i]['Xtr']), raw[i]['ytr'].to(DEV), mk(raw[i]['Xte']), raw[i]['yte'].to(DEV), g=raw[i]['g'], cond=raw[i]['cond'])
         return [S(i) for i in I], [S(i) for i in G]
     CIN = 1
+elif DS == 'cifar':
+    # CIFAR-10 (binary version, parsed with numpy). 60 clients: 40 with Dirichlet(0.5) label mix, 20 with Dirichlet(0.05)
+    # (each holds one or two classes). Each client's test set is drawn from the CIFAR test split with its own label mix.
+    D0 = f'{R0}/data/raw/cifar10/cifar-10-batches-bin'
+    def rd(fs):
+        a = np.concatenate([np.fromfile(f'{D0}/{f}', np.uint8).reshape(-1, 3073) for f in fs]); return a[:, 1:].reshape(-1, 3, 32, 32), a[:, 0].astype(np.int64)
+    Xa, ya = rd([f'data_batch_{i}.bin' for i in range(1, 6)]); Xb, yb = rd(['test_batch.bin'])
+    g0 = np.random.default_rng(1234); NC, NTR, NTE = 60, 800, 300
+    pa = [np.flatnonzero(ya == c) for c in range(10)]; pb = [np.flatnonzero(yb == c) for c in range(10)]
+    for v in pa + pb: g0.shuffle(v)
+    ua, ub = [0] * 10, [0] * 10; raw = []
+    for i in range(NC):
+        mix = g0.dirichlet([0.5 if i < 40 else 0.05] * 10)
+        def take(pool, used, n):
+            cnt = g0.multinomial(n, mix); out = []
+            for c in range(10):
+                k = cnt[c]; out.append(pool[c][used[c] % len(pool[c]):][:k]); used[c] += k
+            return np.concatenate(out)
+        tr, te = take(pa, ua, NTR), take(pb, ub, NTE)
+        raw.append(dict(Xtr=torch.from_numpy(Xa[tr]), ytr=torch.from_numpy(ya[tr]), Xte=torch.from_numpy(Xb[te]), yte=torch.from_numpy(yb[te]), skewed=i >= 40))
+    C, THR, MM = 10, 0.02, 10
+    def splits(seed):
+        perm = np.random.default_rng(seed).permutation(len(raw)); h = len(raw) // 2
+        return {'skewed_join': (list(range(40)), list(range(40, 60))), 'random_half': (list(perm[:h]), list(perm[h:]))}
+    def build(I, G):
+        Xi = torch.cat([raw[i]['Xtr'] for i in I]).float(); mu = Xi.mean((0, 2, 3), keepdim=True); sd = Xi.std((0, 2, 3), keepdim=True) + 1e-6
+        mk = lambda x: ((x.float() - mu) / sd).to(DEV)
+        S = lambda i: Site(mk(raw[i]['Xtr']), raw[i]['ytr'].to(DEV), mk(raw[i]['Xte']), raw[i]['yte'].to(DEV), skewed=raw[i]['skewed'])
+        return [S(i) for i in I], [S(i) for i in G]
+    CIN = 3
 else:
     raise SystemExit('dataset not wired yet: ' + DS)
 
-F = Fed(CNN1D(CIN, C), C)
+F = Fed((CNN2D if DS == 'cifar' else CNN1D)(CIN, C), C)
 def st(d): return dict(worse=float((d > THR).mean()), mean=float(d.mean()), worst=float(d.max()))
 res = []
 sp = splits(SEED)
@@ -85,7 +115,7 @@ for name in names:
     rng = np.random.default_rng(SEED); ri = [rng.choice(len(u.ytr), min(len(u.ytr), 20), replace=False) for u in I]
     root = Site(torch.cat([u.Xtr[torch.as_tensor(r, device=DEV)] for u, r in zip(I, ri)]), torch.cat([u.ytr[torch.as_tensor(r, device=DEV)] for u, r in zip(I, ri)]), None, None)
     if MODE == 'honest':
-        g0 = float(F.errs(M1, G).mean()); row['newc_before'] = g0; A = {}
+        g0 = float(F.errs(M1, G).mean()); row['newc_before'] = g0; A = {}; row['kept'] = {}
         A['plain'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k)
         A['blend'] = 0.5 * noA + 0.5 * A['plain']
         A['penalty_weak'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='penalty', M1=M1, mu=0.1)
@@ -95,7 +125,10 @@ for name in names:
         if ROBUST:
             for df in ['median', 'trimmed', 'krum', 'fltrust']:
                 A[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df, n_bad=max(1, len(G) * k // (len(I) + len(G))), root=root)
-        row['kept'] = dict(guard=kg, guard_clip=kc); gp = float(F.errs(A['plain'], G).mean())
+        if EXTRA:
+            for df in ['gem', 'gem_clip', 'agem', 'qffl']:
+                A[df], row['kept'][df] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df)
+        row['kept'].update(guard=kg, guard_clip=kc); gp = float(F.errs(A['plain'], G).mean())
         for a, p in A.items():
             e = F.errs(p, I); gn = float(F.errs(p, G).mean())
             row['arms'][a] = dict(**st(e - eA), newc=gn, gain_kept=(g0 - gn) / (g0 - gp) if abs(g0 - gp) > 1e-6 else None); row['per_site'][a] = e.tolist()
@@ -103,7 +136,7 @@ for name in names:
     else:
         for attack in ['flip', 'reverse', 'noise']:
             plain, _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack); arms = {'none': plain, 'blend': 0.5 * noA + 0.5 * plain}
-            for df in ['penalty', 'median', 'trimmed', 'krum', 'fltrust', 'guard', 'guard_clip']:
+            for df in ['penalty', 'median', 'trimmed', 'krum', 'fltrust', 'guard', 'guard_clip'] + (['gem', 'gem_clip', 'agem', 'qffl'] if EXTRA else []):
                 arms[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack, defence=df, M1=M1, mu=0.1, root=root)
             for a, p in arms.items():
                 e = F.errs(p, I); row['arms'][f'{attack}|{a}'] = st(e - eA); row['per_site'][f'{attack}|{a}'] = e.tolist()
