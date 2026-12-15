@@ -3,7 +3,8 @@
 # own data: a fraction of the median displacement over the subgoal horizon), records edges between consecutive nodes with
 # the number of steps taken, and sends only nodes (centres), edges and step costs. The server merges node sets by the same
 # cover rule, so nodes from different agents closer than r collapse into one, and keeps the cheapest edge cost.
-# Readout: Dijkstra in step costs from the goal node; the subgoal is the node about H steps along the path (H = subgoal horizon).
+# Readout: Dijkstra in step costs (median steps per edge) from the goal node; the subgoal is the farthest node along the path within
+# `reach` of the current situation (reach = the agent's median displacement over the subgoal horizon, the displacement its controller was trained on).
 # Works for any shared channel (x-y in mazes, object state in scene), which the grid of subgoal_graph.py does not.
 import numpy as np, heapq
 
@@ -11,7 +12,7 @@ import numpy as np, heapq
 class AbstractGraph:
     def __init__(self, radius, mean_centres=True):
         self.r = float(radius); self.mean_centres = mean_centres  # mean_centres: node centre = running mean of its points, not the first point seen
-        self.C = np.zeros((0, 0), np.float32); self.count = []; self.edges = {}  # (i, j) -> [sum_steps, n]
+        self.C = np.zeros((0, 0), np.float32); self.count = []; self.edges = {}  # (i, j) -> list of step counts (local) or [cost, n] (merged)
 
     def assign(self, z, create=True):
         if len(self.C):
@@ -27,12 +28,12 @@ class AbstractGraph:
             k = self.assign(z); self.count[k] += 1
             if self.mean_centres: self.C[k] += (z - self.C[k]) / self.count[k]
             if prev is not None and k != prev:
-                e = self.edges.setdefault((min(prev, k), max(prev, k)), [0.0, 0]); e[0] += t - t_prev; e[1] += 1; t_prev = t
+                self.edges.setdefault((min(prev, k), max(prev, k)), []).append(t - t_prev); t_prev = t
             elif prev is None: t_prev = t
             prev = k
 
     def message(self, min_count=2):
-        return dict(nodes=self.C.tolist(), edges=[(i, j, s / n, n) for (i, j), (s, n) in self.edges.items() if n >= min_count])
+        return dict(nodes=self.C.tolist(), edges=[(i, j, float(np.median(c)), len(c)) for (i, j), c in self.edges.items() if len(c) >= min_count])
 
     @classmethod
     def merge(cls, msgs, radius):
@@ -45,8 +46,8 @@ class AbstractGraph:
                 e = g.edges.setdefault((min(a, b), max(a, b)), [np.inf, 0]); e[0] = min(e[0], cost); e[1] += n
         g.count = [1] * len(g.C); return g
 
-    def planner(self, horizon):
-        adj = {}  # edge costs must already be mean steps (merged graphs store min of means; call local_planner_costs() on an agent's own graph)
+    def planner(self, reach):
+        adj = {}  # edge cost = median steps (merged graphs: min over agents); call local_planner_costs() on an agent's own graph first
         for (i, j), (c, n) in self.edges.items():
             adj.setdefault(i, []).append((j, c)); adj.setdefault(j, []).append((i, c))
         cache = {}
@@ -64,17 +65,19 @@ class AbstractGraph:
             gk = self.assign(np.asarray(goal_z, np.float32), create=False); k = self.assign(np.asarray(z, np.float32), create=False); D = dist_from(gk)
             if k == gk: return np.asarray(goal_z, np.float32), True
             if k not in D: return np.asarray(goal_z, np.float32), False
-            cur, spent = k, 0.0
+            cur = k; path = []
             while cur != gk:
-                nxt, c = min(((v, c) for v, c in adj[cur] if v in D), key=lambda vc: D[vc[0]] + vc[1])
-                if spent + c > horizon and spent > 0: break
-                cur, spent = nxt, spent + c
-            return (np.asarray(goal_z, np.float32) if cur == gk else self.C[cur]), True
+                cur = min(((v, c) for v, c in adj[cur] if v in D), key=lambda vc: D[vc[0]] + vc[1])[0]; path.append(cur)
+            z = np.asarray(z, np.float32); pick = path[0]
+            for node in path:  # farthest node on the path still within reach of the current situation
+                if np.linalg.norm(self.C[node] - z) <= reach: pick = node
+                else: break
+            return (np.asarray(goal_z, np.float32) if pick == gk else self.C[pick]), True
         return plan
 
     def local_planner_costs(self):
         """Turn summed step costs into mean step costs (call on an agent's own graph before planning)."""
-        g = AbstractGraph(self.r); g.C = self.C.copy(); g.count = list(self.count); g.edges = {k: [s / n, n] for k, (s, n) in self.edges.items() if n > 0}; return g
+        g = AbstractGraph(self.r); g.C = self.C.copy(); g.count = list(self.count); g.edges = {k: [float(np.median(c)), len(c)] for k, c in self.edges.items() if len(c) > 0}; return g
 
 
 def horizon_radius(Z_runs, horizon, frac=0.5):

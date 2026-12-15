@@ -77,7 +77,7 @@ for j, (d, e, q, st) in enumerate(SPEC):
     B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{st}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
-        if arm.startswith('agraph'): plan = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged, agraph_samebody=asame[j])[arm].planner(A.horizon)
+        if arm.startswith('agraph'): plan = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged, agraph_samebody=asame[j])[arm].planner(radii[j] / A.radius_frac)  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
