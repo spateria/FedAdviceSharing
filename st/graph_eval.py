@@ -25,8 +25,12 @@ ap.add_argument('--merge_radius', default='mean', help='server merge radius for 
 ap.add_argument('--cost', default='min', help='server edge cost rule: min|hops|calib (see AbstractGraph.merge)')
 ap.add_argument('--n_traj_agents', default='', help='unequal data: source trajectories per agent, comma separated (default --n_traj for all)')
 ap.add_argument('--corrupt', default='', help='k:dx = agent k reports its nodes shifted by dx along x (a localisation fault); tests the naive union')
+ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
+ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg')
 A = ap.parse_args()
-cfg = get_config(); cfg.rel_low = A.rel_low; cpu = jax.devices('cpu')[0]
+if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim)
+else: cfg = get_config(); cfg.rel_low = A.rel_low
+cpu = jax.devices('cpu')[0]
 SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]
 BODY = {}
 def body(name):
@@ -40,14 +44,25 @@ def body(name):
 def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
 def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.network.replace(params=p)), cpu)
 
-graphs, agraphs, radii = [], [], []
-for d, e, q, _ in SPEC:
+def encoder(ag):
+    f = jax.jit(lambda ag, s: ag.phi(s))
+    return lambda X: np.concatenate([np.asarray(f(ag, np.asarray(X[i:i + 8192], np.float32))) for i in range(0, len(X), 8192)])
+graphs, agraphs, radii, AGENTS, node_xy = [], [], [], [], []
+for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']
-    runs = [B['xy'][r] for r in region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run)]
+    idx_runs = region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run); runs = [B['xy'][r] for r in idx_runs]
     for Z in runs: g.add_run(Z)
-    graphs.append(g); r = horizon_radius(runs, A.horizon, A.radius_frac); ag = AbstractGraph(r, mean_centres=not A.first_centres)
-    for Z in runs: ag.add_run(Z)
+    graphs.append(g); AGENTS.append(with_params(B['tmpl'], load(B['tmpl'], f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack')))
+    if A.rep_dim:  # the abstraction lives in this agent's own latent
+        enc = encoder(AGENTS[-1]); obs = np.asarray(B['train']['observations']); zruns = [enc(obs[r]) for r in idx_runs]
+    else: zruns = runs
+    r = horizon_radius(zruns, A.horizon, A.radius_frac); ag = AbstractGraph(r, mean_centres=not A.first_centres)
+    for Z in zruns: ag.add_run(Z)
     agraphs.append(ag); radii.append(r)
+    xy_sum = np.zeros((len(ag.C), 2)); xy_sq = np.zeros((len(ag.C), 2)); n = np.zeros(len(ag.C))  # diagnostic only: where each latent node sits in x-y (never used by the method)
+    for Z, XY in zip(zruns, runs):
+        for z, xy in zip(Z, XY): k = ag.assign(z, create=False); xy_sum[k] += xy; xy_sq[k] += xy ** 2; n[k] += 1
+    node_xy.append(dict(mean=xy_sum / np.maximum(n, 1)[:, None], std=np.sqrt(np.maximum(xy_sq / np.maximum(n, 1)[:, None] - (xy_sum / np.maximum(n, 1)[:, None]) ** 2, 0))))
 msgs = [g.message() for g in graphs]; merged = SubgoalGraph.merge(msgs, cell=A.cell, origin=-2.0)
 samebody = [SubgoalGraph.merge([m for m, sp in zip(msgs, SPEC) if sp[1] == e], cell=A.cell, origin=-2.0) for _, e, _, _ in SPEC]
 amsgs = [g.message(A.min_count) for g in agraphs]; scales = [A.horizon / (r / A.radius_frac) for r in radii]  # steps per unit of the shared channel, per agent
@@ -61,9 +76,21 @@ out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), arg
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
            agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r, scale=sc) for m, r, sc in zip(amsgs, radii, scales)], amerged=[dict(nodes=len(g.C), edges=len(g.edges)) for g in amerged_all])
 print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True); print('abstract graph sizes', out['agraph_sizes'], 'merged', out['amerged'], flush=True)
+# Fold diagnostics (x-y used only to judge the latent, never by the method): a local fold = one latent node covering x-y points spread > 2 units;
+# a merge fold = one merged node joining nodes of different agents whose x-y centres are > 4 units apart (the server glued places that are not the same place).
+out['local_fold_nodes'] = [int((nx['std'].max(1) > 2.0).sum()) for nx in node_xy]
+mf = []; G0 = amerged_all[0]
+for k in range(len(G0.C)):
+    members = [(j, nx['mean'][i]) for j, (ag, nx) in enumerate(zip(agraphs, node_xy)) for i in range(len(ag.C)) if G0.assign(ag.C[i], create=False) == k]
+    if len({j for j, _ in members}) >= 2:
+        pts = np.array([m for _, m in members]); mf.append(float(np.max(np.linalg.norm(pts[:, None] - pts[None], axis=-1))))
+out['merge_shared_nodes'] = len(mf); out['merge_fold_nodes'] = int(sum(d > 4.0 for d in mf)); out['merge_node_xy_spread'] = mf
+print('local fold nodes per agent', out['local_fold_nodes'], '| merged nodes shared by >=2 agents', out['merge_shared_nodes'], 'of which folds (>4 units apart)', out['merge_fold_nodes'], flush=True)
 
 @jax.jit
-def low_act(ag, ob, w, key): return jax.numpy.clip(ag.network.select('low_actor')(*ag.low_in(ob, w), temperature=0.0).sample(seed=key), -1, 1)
+def low_act(ag, ob, w, key):
+    inp = ag.low_in_z(ob, w) if A.rep_dim else ag.low_in(ob, w)  # rep: w is a latent node centre
+    return jax.numpy.clip(ag.network.select('low_actor')(*inp, temperature=0.0).sample(seed=key), -1, 1)
 @jax.jit
 def full_act(ag, ob, g, key): return ag.sample_actions(ob, g, seed=key, temperature=0.0)
 
@@ -85,10 +112,12 @@ def evaluate(env, ag, M, plan):
 
 arms = A.arms.split(',')
 for j, (d, e, q, st) in enumerate(SPEC):
-    B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{st}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
+    B = body(e); M = action_map(int(q), B['adim']); ag = AGENTS[j]; r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
+    if A.rep_dim: enc = encoder(ag); wrap = lambda plan: (lambda ob, g: plan(enc(ob[None])[0], enc(g[None])[0]))
+    else: wrap = lambda plan: plan
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
-        if arm.startswith('agraph'): plan = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j])[arm].planner(radii[j] / A.radius_frac)  # reach = this agent's median horizon displacement
+        if arm.startswith('agraph'): plan = wrap(dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j])[arm].planner(radii[j] / A.radius_frac))  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
