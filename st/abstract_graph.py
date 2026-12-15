@@ -9,8 +9,9 @@ import numpy as np, heapq
 
 
 class AbstractGraph:
-    def __init__(self, radius):
-        self.r = float(radius); self.C = np.zeros((0, 0), np.float32); self.count = []; self.edges = {}  # (i, j) -> [sum_steps, n]
+    def __init__(self, radius, mean_centres=True):
+        self.r = float(radius); self.mean_centres = mean_centres  # mean_centres: node centre = running mean of its points, not the first point seen
+        self.C = np.zeros((0, 0), np.float32); self.count = []; self.edges = {}  # (i, j) -> [sum_steps, n]
 
     def assign(self, z, create=True):
         if len(self.C):
@@ -24,6 +25,7 @@ class AbstractGraph:
         prev, t_prev = None, 0
         for t, z in enumerate(np.asarray(Z, np.float32)):
             k = self.assign(z); self.count[k] += 1
+            if self.mean_centres: self.C[k] += (z - self.C[k]) / self.count[k]
             if prev is not None and k != prev:
                 e = self.edges.setdefault((min(prev, k), max(prev, k)), [0.0, 0]); e[0] += t - t_prev; e[1] += 1; t_prev = t
             elif prev is None: t_prev = t

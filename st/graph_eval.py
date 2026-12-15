@@ -18,7 +18,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', 
 ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0')
 ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--cell', type=float, default=2.0); ap.add_argument('--ahead', type=int, default=2); ap.add_argument('--min_count', type=int, default=2)
-ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25)
+ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25); ap.add_argument('--first_centres', action='store_true', help='abstract graph: node centre = first point seen (old behaviour) instead of the running mean')
 ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default='')
 ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env'); A = ap.parse_args()
 cfg = get_config(); cfg.rel_low = A.rel_low; cpu = jax.devices('cpu')[0]
@@ -39,7 +39,7 @@ graphs, agraphs, radii = [], [], []
 for d, e, q, _ in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); runs = [B['xy'][r] for r in region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), A.margin, A.min_run)]
     for Z in runs: g.add_run(Z)
-    graphs.append(g); r = horizon_radius(runs, A.horizon, A.radius_frac); ag = AbstractGraph(r)
+    graphs.append(g); r = horizon_radius(runs, A.horizon, A.radius_frac); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in runs: ag.add_run(Z)
     agraphs.append(ag); radii.append(r)
 msgs = [g.message() for g in graphs]; merged = SubgoalGraph.merge(msgs, cell=A.cell, origin=-2.0)
