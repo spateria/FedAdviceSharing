@@ -3,7 +3,7 @@
 #   graph_local = planner on the graph built from agent j's own quadrant only (ablation: no sharing);
 #   graph_merged = planner on the server-merged graph of all agents (the mechanism).
 #   graph_samebody = planner on the merged graph of the agents with the same body only (mixed fleets: is the other body's map knowledge needed?).
-# Mixed fleets: --agents dir:env:quadrant,... (each agent's alone params come from its dir; graphs are built from its own body's data in its quadrant).
+# Mixed fleets: --agents dir:env:quadrant[:step],... (each agent's alone params come from its dir; graphs are built from its own body's data in its quadrant).
 # Usage: python graph_eval.py <run_dir> <seed> <step> [--rel_low --cell 2 --ahead 2 --min_count 2 --episodes 10 --arms a,b --agents ...]
 import sys, os, json, time, argparse, numpy as np
 IMPLS = os.path.expanduser('~/fl_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,7 +19,7 @@ ap.add_argument('--cell', type=float, default=2.0); ap.add_argument('--ahead', t
 ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default='')
 ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env'); A = ap.parse_args()
 cfg = get_config(); cfg.rel_low = A.rel_low; cpu = jax.devices('cpu')[0]
-SPEC = [a.split(':') for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q)] for q in range(A.n_agents)]
+SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]
 BODY = {}
 def body(name):
     """Per environment: env, dataset, trajectory bounds, the seed's source trajectories, a parameter template."""
@@ -33,12 +33,12 @@ def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, ope
 def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.network.replace(params=p)), cpu)
 
 graphs = []
-for d, e, q in SPEC:
+for d, e, q, _ in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count)
     for r in region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), A.margin, A.min_run): g.add_run(B['xy'][r])
     graphs.append(g)
 msgs = [g.message() for g in graphs]; merged = SubgoalGraph.merge(msgs, cell=A.cell, origin=-2.0)
-samebody = [SubgoalGraph.merge([m for m, sp in zip(msgs, SPEC) if sp[1] == e], cell=A.cell, origin=-2.0) for _, e, _ in SPEC]
+samebody = [SubgoalGraph.merge([m for m, sp in zip(msgs, SPEC) if sp[1] == e], cell=A.cell, origin=-2.0) for _, e, _, _ in SPEC]
 out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)))
 print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True)
@@ -65,8 +65,8 @@ def evaluate(env, ag, M, plan):
     return res, nopath
 
 arms = A.arms.split(',')
-for j, (d, e, q) in enumerate(SPEC):
-    B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{A.step}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q))
+for j, (d, e, q, st) in enumerate(SPEC):
+    B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{st}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
         t0 = time.time(); r[arm], r[arm + '_nopath_steps'] = evaluate(B['env'], ag, M, plan)
