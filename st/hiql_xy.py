@@ -21,6 +21,8 @@ class HIQLXY(HIQLAgent):
         v1, v2 = self.network.select('value')(s, g, params=params); return (v1 + v2) / 2
 
     def low_actor_loss(self, batch, grad_params):
+        if 'own_observations' in batch:  # share_states arm: the low actor only sees the agent's own transitions (the ones with actions)
+            batch = {k[4:]: v for k, v in batch.items() if k.startswith('own_')}
         adv = self.V(batch['next_observations'], batch['low_actor_goals']) - self.V(batch['observations'], batch['low_actor_goals'])
         exp_a = jnp.minimum(jnp.exp(adv * self.config['low_alpha']), 100.0)
         dist = self.network.select('low_actor')(*self.low_in(batch['observations'], batch['low_actor_goals']), params=grad_params)

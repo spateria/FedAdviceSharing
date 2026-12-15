@@ -1,5 +1,6 @@
 # Pilot (HANDOVER_subgoal_teaching.md section 7): point agents with different action mappings, oracle x-y subgoal space.
-# Arms: alone | teach (shared subgoal pool) | fedavg (average all networks, the policy-averaging baseline) | pooled (one agent, all data, same body: upper bound).
+# Arms: alone | teach (shared subgoal pool) | teach_nofilter | fedavg (average all networks, the policy-averaging baseline) | pooled (one agent, all data, same body: upper bound)
+#       | share_states (region split only: every agent's x-y runs train value and high actor, own runs train the low actor; the state-only sharing baseline).
 # Each agent gets a disjoint random set of trajectories and its own signed-permutation action map M_j (data actions a_j = M_j a,
 # env receives M_j^T a_j). Every agent is evaluated on all 5 navigate tasks.
 # Usage (from impls/ on sys.path): python pilot.py <arm> <seed> [--steps N --eval_every N --n_traj N --episodes N --quick]
@@ -9,6 +10,7 @@ import jax, jax.numpy as jnp, flax
 from utils.env_utils import make_env_and_datasets
 from utils.datasets import Dataset, HGCDataset
 from hiql_xy import HIQLXY, get_config
+from regions import traj_bounds, region_runs
 
 ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('seed', type=int)
 ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--n_traj', type=int, default=25)
@@ -27,31 +29,28 @@ print(log, flush=True)
 cfg = get_config(); env, train, _ = make_env_and_datasets(A.env)
 TEACH = A.arm.startswith('teach'); cfg.rel_low = A.rel_low
 if A.arm == 'teach_nofilter': cfg.reach_thr = -1e9  # control: accept every pooled subgoal
-ends = np.nonzero(train['valids'] == 0)[0];  # compact format: terminals marks the last two states, valids==0 only the last
-starts = np.concatenate([[0], ends[:-1] + 1])
+starts, ends = traj_bounds(train)
 rng = np.random.default_rng(A.seed); order = rng.permutation(len(ends))
 def subset(trajs, M):
     idx = np.concatenate([np.arange(starts[t], ends[t] + 1) for t in trajs]); d = {k: np.asarray(v)[idx] for k, v in train.items()}
     d['actions'] = (d['actions'] @ M.T).astype(np.float32); return HGCDataset(Dataset.create(**d), cfg)
 def subset_idx(idx, M):
     d = {k: np.asarray(v)[idx] for k, v in train.items()}; d['actions'] = (d['actions'] @ M.T).astype(np.float32); return d
-def region_idx(trajs, j):
-    """Contiguous runs (>= min_run steps) of the source trajectories that stay inside quadrant j (x, y split at 10) widened by margin."""
-    xy = np.asarray(train['observations']); m = A.margin; left, low = j % 2 == 0, j < 2
-    lo = np.array([-1e3 if left else 10. - m, -1e3 if low else 10. - m]); hi = np.array([10. + m if left else 1e3, 10. + m if low else 1e3])
-    runs = []
-    for t in trajs:
-        a = np.arange(starts[t], ends[t] + 1); ins = np.all((xy[a] >= lo) & (xy[a] <= hi), 1)
-        edges = np.flatnonzero(np.diff(np.r_[0, ins.astype(int), 0]))
-        runs += [a[b:e] for b, e in zip(edges[::2], edges[1::2]) if e - b >= A.min_run]
-    return runs
-def build(runs, M):
+def region_idx(trajs, j): return region_runs(train, starts, ends, trajs, j, A.margin, A.min_run)
+def build(runs, M, n_own=None):
+    """n_own: only the first n_own runs carry actions (state-only sharing); the rest get zero actions and are never used by the low actor."""
     idx = np.concatenate(runs); d = subset_idx(idx, M); last = np.cumsum([len(r) for r in runs]) - 1
+    if n_own is not None: d['actions'][sum(len(r) for r in runs[:n_own]):] = 0.
     d['terminals'] = np.zeros(len(idx), np.float32); d['terminals'][last] = 1; d['terminals'][last - 1] = 1; d['valids'] = np.ones(len(idx), np.float32); d['valids'][last] = 0
     return HGCDataset(Dataset.create(**d), cfg)
 if A.split == 'region':  # n_traj = number of source trajectories shared by all agents
     src = order[:A.n_traj]; full = [np.arange(starts[t], ends[t] + 1) for t in src]
     if A.arm == 'pooled': data = [build(full, MAPS[0])]; maps = [MAPS[0]]
+    elif A.arm == 'share_states':  # state-only trajectory sharing: value and high actor see every agent's x-y runs, low actor only own runs (with actions)
+        maps = MAPS[:A.n_agents]; runs = [region_idx(src, j) for j in range(A.n_agents)]
+        own = [build(runs[j], M) for j, M in enumerate(maps)]
+        data = [build(runs[j] + [r for k in range(A.n_agents) if k != j for r in runs[k]], M, n_own=len(runs[j])) for j, M in enumerate(maps)]
+        log['own_transitions'] = [int(d.size) for d in own]
     else:
         maps = MAPS[:A.n_agents]; data = [build(region_idx(src, j), M) for j, M in enumerate(maps)]
     log['transitions'] = [int(d.size) for d in data]; print('transitions per agent', log['transitions'], flush=True)
@@ -95,6 +94,8 @@ for step in range(1, A.steps + 1):
     infos = []
     for j, (ag, d) in enumerate(zip(agents, data)):
         b = d.sample(cfg.batch_size)
+        if A.arm == 'share_states':
+            bo = own[j].sample(cfg.batch_size); b.update(own_observations=bo['observations'], own_next_observations=bo['next_observations'], own_actions=bo['actions'], own_low_actor_goals=bo['low_actor_goals'])
         if TEACH:
             k = np.flatnonzero(pool['src'] != j); k = k[np.random.randint(0, len(k), A.pool_batch)]
             b.update(pool_s=pool['s'][k], pool_g=pool['g'][k], pool_w=pool['w'][k], pool_wt=pool['wt'][k])
