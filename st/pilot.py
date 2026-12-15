@@ -1,5 +1,5 @@
 # Pilot (HANDOVER_subgoal_teaching.md section 7): point agents with different action mappings, oracle x-y subgoal space.
-# Arms: alone | teach (shared subgoal pool) | teach_nofilter | fedavg (average all networks, the policy-averaging baseline) | pooled (one agent, all data, same body: upper bound)
+# Arms: alone | teach (shared subgoal pool) | teach_nofilter | fedavg (average all networks, the policy-averaging baseline) | fedavg_high (average the high-level policy only; PAvg-style) | qavg (average the value only; QAvg-style, Jin et al. 2022) | pooled (one agent, all data, same body: upper bound)
 #       | share_states (region split only: every agent's x-y runs train value and high actor, own runs train the low actor; the state-only sharing baseline).
 # Each agent gets a disjoint random set of trajectories and its own signed-permutation action map M_j (data actions a_j = M_j a,
 # env receives M_j^T a_j). Every agent is evaluated on all 5 navigate tasks.
@@ -85,12 +85,14 @@ def evaluate(ag, M, n_ep):
         res.append(float(np.mean(succ)))
     return res
 
+AVG = dict(fedavg=None, fedavg_high=('modules_high_actor',), qavg=('modules_value', 'modules_target_value'))  # which parameter modules the server averages
 hist = []; pool = None; t0 = time.time()
 for step in range(1, A.steps + 1):
     if TEACH and (pool is None or step % A.sync_every == 0): pool = make_pool()
-    if A.arm == 'fedavg' and step % A.sync_every == 0:
+    if A.arm in AVG and step % A.sync_every == 0:  # federated averaging every sync_every steps: all modules (fedavg), the high-level policy only (fedavg_high, PAvg-style), or the value only (qavg, QAvg-style)
         mean = jax.tree_util.tree_map(lambda *x: sum(x) / len(x), *[ag.network.params for ag in agents])
-        agents = [ag.replace(network=ag.network.replace(params=mean)) for ag in agents]
+        keep = AVG[A.arm]
+        agents = [ag.replace(network=ag.network.replace(params={k: (mean[k] if keep is None or k in keep else v) for k, v in ag.network.params.items()})) for ag in agents]
     infos = []
     for j, (ag, d) in enumerate(zip(agents, data)):
         b = d.sample(cfg.batch_size)
