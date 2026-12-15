@@ -7,7 +7,7 @@ def traj_bounds(train):
 
 def region_runs(train, starts, ends, trajs, j, margin=2.0, min_run=20):
     """Contiguous runs (>= min_run steps) of the source trajectories that stay inside quadrant j (x, y split at 10) widened by margin."""
-    xy = np.asarray(train['observations']); m = margin; left, low = j % 2 == 0, j < 2
+    xy = np.asarray(train['observations'])[:, :2]; m = margin; left, low = j % 2 == 0, j < 2
     lo = np.array([-1e3 if left else 10. - m, -1e3 if low else 10. - m]); hi = np.array([10. + m if left else 1e3, 10. + m if low else 1e3])
     runs = []
     for t in trajs:
@@ -15,3 +15,11 @@ def region_runs(train, starts, ends, trajs, j, margin=2.0, min_run=20):
         edges = np.flatnonzero(np.diff(np.r_[0, ins.astype(int), 0]))
         runs += [a[b:e] for b, e in zip(edges[::2], edges[1::2]) if e - b >= min_run]
     return runs
+
+MAPS2 = [np.eye(2), np.array([[0., -1.], [1., 0.]]), np.array([[-1., 0.], [0., 1.]]), np.array([[0., 1.], [1., 0.]])]  # identity, rotate 90, mirror x, swap
+
+def action_map(q, adim):
+    """Body of the agent in quadrant q: a signed permutation of the action axes (q = 0 is the identity). 2-d: the fixed maps of the pilot."""
+    if adim == 2: return MAPS2[q]
+    if q == 0: return np.eye(adim)
+    r = np.random.default_rng(1000 + q); return np.eye(adim)[r.permutation(adim)] * r.choice([-1., 1.], adim)[:, None]

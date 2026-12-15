@@ -2,35 +2,44 @@
 # Arms per agent j (own low actor always): own_high = its own trained high actor (reference, same as the alone eval);
 #   graph_local = planner on the graph built from agent j's own quadrant only (ablation: no sharing);
 #   graph_merged = planner on the server-merged graph of all agents (the mechanism).
-# Usage: python graph_eval.py <run_dir> <seed> <step> [--rel_low --cell 2 --ahead 2 --min_count 2 --episodes 10 --arms a,b]
+#   graph_samebody = planner on the merged graph of the agents with the same body only (mixed fleets: is the other body's map knowledge needed?).
+# Mixed fleets: --agents dir:env:quadrant,... (each agent's alone params come from its dir; graphs are built from its own body's data in its quadrant).
+# Usage: python graph_eval.py <run_dir> <seed> <step> [--rel_low --cell 2 --ahead 2 --min_count 2 --episodes 10 --arms a,b --agents ...]
 import sys, os, json, time, argparse, numpy as np
 IMPLS = os.path.expanduser('~/fl_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, flax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs
+from regions import traj_bounds, region_runs, action_map
 from subgoal_graph import SubgoalGraph
 ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', type=int); ap.add_argument('step', type=int)
 ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0')
 ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--cell', type=float, default=2.0); ap.add_argument('--ahead', type=int, default=2); ap.add_argument('--min_count', type=int, default=2)
-ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default=''); A = ap.parse_args()
-MAPS = [np.eye(2), np.array([[0., -1.], [1., 0.]]), np.array([[-1., 0.], [0., 1.]]), np.array([[0., 1.], [1., 0.]])]
-cfg = get_config(); cfg.rel_low = A.rel_low; env, train, _ = make_env_and_datasets(A.env); cpu = jax.devices('cpu')[0]
-tmpl = HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg)
-def load(f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
-def with_params(p): return jax.device_put(tmpl.replace(network=tmpl.network.replace(params=p)), cpu)
+ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default='')
+ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env'); A = ap.parse_args()
+cfg = get_config(); cfg.rel_low = A.rel_low; cpu = jax.devices('cpu')[0]
+SPEC = [a.split(':') for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q)] for q in range(A.n_agents)]
+BODY = {}
+def body(name):
+    """Per environment: env, dataset, trajectory bounds, the seed's source trajectories, a parameter template."""
+    if name not in BODY:
+        env, train, _ = make_env_and_datasets(name); starts, ends = traj_bounds(train)
+        src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]  # same split as pilot.py
+        BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=np.asarray(train['observations'])[:, :2],
+                          tmpl=HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg), adim=train['actions'].shape[-1])
+    return BODY[name]
+def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
+def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.network.replace(params=p)), cpu)
 
-# Same split as pilot.py: seed -> source trajectories -> per-agent quadrant runs.
-starts, ends = traj_bounds(train); order = np.random.default_rng(A.seed).permutation(len(ends)); src = order[:A.n_traj]
-xy = np.asarray(train['observations'])
 graphs = []
-for j in range(A.n_agents):
-    g = SubgoalGraph(A.cell, -2.0, A.min_count)
-    for r in region_runs(train, starts, ends, src, j, A.margin, A.min_run): g.add_run(xy[r])
+for d, e, q in SPEC:
+    B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count)
+    for r in region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), A.margin, A.min_run): g.add_run(B['xy'][r])
     graphs.append(g)
 msgs = [g.message() for g in graphs]; merged = SubgoalGraph.merge(msgs, cell=A.cell, origin=-2.0)
-out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), agents=[],
+samebody = [SubgoalGraph.merge([m for m, sp in zip(msgs, SPEC) if sp[1] == e], cell=A.cell, origin=-2.0) for _, e, _ in SPEC]
+out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)))
 print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True)
 
@@ -39,7 +48,7 @@ def low_act(ag, ob, w, key): return jax.numpy.clip(ag.network.select('low_actor'
 @jax.jit
 def full_act(ag, ob, g, key): return ag.sample_actions(ob, g, seed=key, temperature=0.0)
 
-def evaluate(ag, M, plan):
+def evaluate(env, ag, M, plan):
     key = jax.random.PRNGKey(A.seed); res = []; nopath = 0
     for task in range(1, 6):
         succ = []
@@ -56,11 +65,11 @@ def evaluate(ag, M, plan):
     return res, nopath
 
 arms = A.arms.split(',')
-for j, M in enumerate(MAPS[:A.n_agents]):
-    ag = with_params(load(f'{A.dir}/alone_s{A.seed}_a{j}_step{A.step}.msgpack')); r = dict(agent=j)
+for j, (d, e, q) in enumerate(SPEC):
+    B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{A.step}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q))
     for arm in arms:
-        plan = None if arm == 'own_high' else (graphs[j] if arm == 'graph_local' else merged).planner(A.ahead)
-        t0 = time.time(); r[arm], r[arm + '_nopath_steps'] = evaluate(ag, M, plan)
+        G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
+        t0 = time.time(); r[arm], r[arm + '_nopath_steps'] = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
     json.dump(out, open(f'{A.dir}/graph{A.tag}_s{A.seed}_step{A.step}.json', 'w'))

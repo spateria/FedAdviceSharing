@@ -10,23 +10,23 @@ import jax, jax.numpy as jnp, flax
 from utils.env_utils import make_env_and_datasets
 from utils.datasets import Dataset, HGCDataset
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs
+from regions import traj_bounds, region_runs, action_map
 
 ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('seed', type=int)
 ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--n_traj', type=int, default=25)
 ap.add_argument('--steps', type=int, default=200000); ap.add_argument('--eval_every', type=int, default=50000); ap.add_argument('--episodes', type=int, default=10)
 ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool_per_agent', type=int, default=2048); ap.add_argument('--pool_batch', type=int, default=512)
 ap.add_argument('--save', action='store_true', help='save each agent\'s params at every eval'); ap.add_argument('--split', default='random', choices=['random', 'region'], help='region: agent j only sees the parts of the source trajectories inside maze quadrant j (plus margin)')
-ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
+ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--quadrants', default='', help='region split: which quadrants this run trains, e.g. 2,3 (default all n_agents); agent files are named by quadrant'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--out', default=os.path.expanduser('~/fl_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args()
-MAPS = [np.eye(2), np.array([[0., -1.], [1., 0.]]), np.array([[-1., 0.], [0., 1.]]), np.array([[0., 1.], [1., 0.]])]  # identity, rotate 90, mirror x, swap
 commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}_s{A.seed}'
-log = dict(cmd=' '.join(sys.argv), ogbench_commit=commit, start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), maps=[m.tolist() for m in MAPS])
-print(log, flush=True)
-
 cfg = get_config(); env, train, _ = make_env_and_datasets(A.env)
+QS = [int(q) for q in A.quadrants.split(',')] if A.quadrants else list(range(A.n_agents)); ADIM = train['actions'].shape[-1]
+MAPS = [action_map(q, ADIM) for q in range(A.n_agents)]
+log = dict(cmd=' '.join(sys.argv), ogbench_commit=commit, start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), quadrants=QS, maps=[m.tolist() for m in MAPS])
+print(log, flush=True)
 TEACH = A.arm.startswith('teach'); cfg.rel_low = A.rel_low
 if A.arm == 'teach_nofilter': cfg.reach_thr = -1e9  # control: accept every pooled subgoal
 starts, ends = traj_bounds(train)
@@ -52,7 +52,7 @@ if A.split == 'region':  # n_traj = number of source trajectories shared by all 
         data = [build(runs[j] + [r for k in range(A.n_agents) if k != j for r in runs[k]], M, n_own=len(runs[j])) for j, M in enumerate(maps)]
         log['own_transitions'] = [int(d.size) for d in own]
     else:
-        maps = MAPS[:A.n_agents]; data = [build(region_idx(src, j), M) for j, M in enumerate(maps)]
+        maps = [MAPS[q] for q in QS]; data = [build(region_idx(src, q), M) for q, M in zip(QS, maps)]
     log['transitions'] = [int(d.size) for d in data]; print('transitions per agent', log['transitions'], flush=True)
 elif A.arm == 'pooled':
     agent_trajs = [order[:A.n_agents * A.n_traj]]; maps = [MAPS[0]]
@@ -109,5 +109,5 @@ for step in range(1, A.steps + 1):
         print(f'EVAL step {step} per-agent success {[round(float(np.mean(e)), 2) for e in ev]} (eval {time.time()-te:.0f}s)', flush=True)
         json.dump(dict(log=log, hist=hist), open(f'{A.out}/{tag}.json', 'w'))
         if A.save:
-            for j, ag in enumerate(agents): open(f'{A.out}/{tag}_a{j}_step{step}.msgpack', 'wb').write(flax.serialization.to_bytes(ag.network.params))
+            for j, ag in enumerate(agents): open(f'{A.out}/{tag}_a{QS[j] if A.split == "region" and A.arm != "pooled" else j}_step{step}.msgpack', 'wb').write(flax.serialization.to_bytes(ag.network.params))
 print('DONE', flush=True)
