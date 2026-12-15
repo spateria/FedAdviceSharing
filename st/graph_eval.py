@@ -26,9 +26,9 @@ ap.add_argument('--cost', default='min', help='server edge cost rule: min|hops|c
 ap.add_argument('--n_traj_agents', default='', help='unequal data: source trajectories per agent, comma separated (default --n_traj for all)')
 ap.add_argument('--corrupt', default='', help='k:dx = agent k reports its nodes shifted by dx along x (a localisation fault); tests the naive union')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
-ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg')
+ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
 A = ap.parse_args()
-if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim)
+if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric)
 else: cfg = get_config(); cfg.rel_low = A.rel_low
 cpu = jax.devices('cpu')[0]
 SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]

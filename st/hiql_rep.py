@@ -7,22 +7,39 @@ import jax, jax.numpy as jnp, flax
 from hiql_xy import HIQLXY, get_config as xy_config
 from utils.flax_utils import ModuleDict, TrainState
 from utils.networks import MLP, GCActor, GCValue
-import optax
+import optax, flax.linen as nn
+
+
+class Scalar(nn.Module):
+    @nn.compact
+    def __call__(self): return self.param('s', lambda k: jnp.asarray(2.0, jnp.float32))
 
 
 class HIQLRep(HIQLXY):
     def phi(self, s, params=None): return self.network.select('phi')(s, params=params)
 
     def V(self, s, g, params=None):
-        v1, v2 = self.network.select('value')(s, self.phi(g), params=params); return (v1 + v2) / 2
+        v1, v2 = self.value_heads(s, self.phi(g, params=params), params=params); return (v1 + v2) / 2
+
+    def value_heads(self, s, zg, params=None):
+        """metric: V(s, g) = -scale * ||phi(s) - phi(g)|| (both heads equal), so the latent must be an isometry to temporal distance
+        (GAS / TMD style). Otherwise the MLP value ensemble of HIQL on (s, phi(g))."""
+        if self.config['metric']:
+            d = jnp.linalg.norm(self.phi(s, params=params) - zg + 1e-6, axis=-1); v = -jax.nn.softplus(self.network.select('vscale')(params=params)) * d
+            return v, v
+        return self.network.select('value')(s, zg, params=params)
+
+    def target_heads(self, s, zg):
+        if self.config['metric']: return self.value_heads(s, zg)  # no target copy for the metric value (phi is the value)
+        return self.network.select('target_value')(s, zg)
 
     def value_loss(self, batch, grad_params):  # IVL loss of agents/hiql.py with goals encoded by phi; phi gets its gradient here only
         zg_t = jax.lax.stop_gradient(self.phi(batch['value_goals'])); zg = self.phi(batch['value_goals'], params=grad_params)
-        n1, n2 = self.network.select('target_value')(batch['next_observations'], zg_t); nmin = jnp.minimum(n1, n2)
+        n1, n2 = self.target_heads(batch['next_observations'], zg_t); nmin = jnp.minimum(n1, n2)
         q = batch['rewards'] + self.config['discount'] * batch['masks'] * nmin
-        t1, t2 = self.network.select('target_value')(batch['observations'], zg_t); adv = q - (t1 + t2) / 2
+        t1, t2 = self.target_heads(batch['observations'], zg_t); adv = q - (t1 + t2) / 2
         q1 = batch['rewards'] + self.config['discount'] * batch['masks'] * n1; q2 = batch['rewards'] + self.config['discount'] * batch['masks'] * n2
-        v1, v2 = self.network.select('value')(batch['observations'], zg, params=grad_params)
+        v1, v2 = self.value_heads(batch['observations'], zg, params=grad_params)
         loss = self.expectile_loss(adv, q1 - v1, self.config['expectile']).mean() + self.expectile_loss(adv, q2 - v2, self.config['expectile']).mean()
         return loss, {'value_loss': loss, 'v_mean': ((v1 + v2) / 2).mean()}
 
@@ -49,7 +66,7 @@ class HIQLRep(HIQLXY):
         ex_z = jnp.zeros(ex_observations.shape[:-1] + (d,), jnp.float32)
         mk_v = lambda: GCValue(hidden_dims=config['value_hidden_dims'], layer_norm=config['layer_norm'], ensemble=True)
         nets = dict(phi=(MLP((*config['phi_hidden_dims'], d), layer_norm=config['layer_norm']), (ex_observations,)),
-                    value=(mk_v(), (ex_observations, ex_z)), target_value=(mk_v(), (ex_observations, ex_z)),
+                    value=(mk_v(), (ex_observations, ex_z)), target_value=(mk_v(), (ex_observations, ex_z)), vscale=(Scalar(), ()),
                     low_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=ad, state_dependent_std=False, const_std=config['const_std']), (ex_observations[..., 2:], ex_z)),
                     high_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=d, state_dependent_std=False, const_std=config['const_std']), (ex_z, ex_z)))
         net_def = ModuleDict({k: v[0] for k, v in nets.items()}); params = net_def.init(init_rng, **{k: v[1] for k, v in nets.items()})['params']
@@ -58,5 +75,5 @@ class HIQLRep(HIQLXY):
         return cls(rng, network=network, config=flax.core.FrozenDict(**config))
 
 
-def get_config(rep_dim=2):
-    c = xy_config(); c.agent_name = 'hiql_rep'; c.rel_low = True; c.rep_dim = rep_dim; c.phi_hidden_dims = (256, 256); return c
+def get_config(rep_dim=2, metric=False):
+    c = xy_config(); c.agent_name = 'hiql_rep'; c.rel_low = True; c.rep_dim = rep_dim; c.phi_hidden_dims = (256, 256); c.metric = metric; return c
