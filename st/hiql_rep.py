@@ -1,0 +1,62 @@
+# HIQL with a LEARNED situation space and no shared coordinate frame (owner decision 2026-12-16: test alignment without a given frame).
+# Each agent learns phi_j: observation -> R^d from its own data only, through the value V(s, phi(g)) (HIQL's parameterisation, but phi of the
+# goal alone, so a node of the abstraction is phi of one situation). The low actor is body-local: pi_l(a | s[2:], phi(w) - phi(s)).
+# The high actor lives in the latent: pi_h(phi(w) | phi(s), phi(g)). Nothing here uses x-y as a shared channel; x-y enters only as the raw
+# observation of the point body. The server may average phi (arm rep_avg in pilot.py) and nothing else; or nothing (arm rep).
+import jax, jax.numpy as jnp, flax
+from hiql_xy import HIQLXY, get_config as xy_config
+from utils.flax_utils import ModuleDict, TrainState
+from utils.networks import MLP, GCActor, GCValue
+import optax
+
+
+class HIQLRep(HIQLXY):
+    def phi(self, s, params=None): return self.network.select('phi')(s, params=params)
+
+    def V(self, s, g, params=None):
+        v1, v2 = self.network.select('value')(s, self.phi(g), params=params); return (v1 + v2) / 2
+
+    def value_loss(self, batch, grad_params):  # IVL loss of agents/hiql.py with goals encoded by phi; phi gets its gradient here only
+        zg_t = jax.lax.stop_gradient(self.phi(batch['value_goals'])); zg = self.phi(batch['value_goals'], params=grad_params)
+        n1, n2 = self.network.select('target_value')(batch['next_observations'], zg_t); nmin = jnp.minimum(n1, n2)
+        q = batch['rewards'] + self.config['discount'] * batch['masks'] * nmin
+        t1, t2 = self.network.select('target_value')(batch['observations'], zg_t); adv = q - (t1 + t2) / 2
+        q1 = batch['rewards'] + self.config['discount'] * batch['masks'] * n1; q2 = batch['rewards'] + self.config['discount'] * batch['masks'] * n2
+        v1, v2 = self.network.select('value')(batch['observations'], zg, params=grad_params)
+        loss = self.expectile_loss(adv, q1 - v1, self.config['expectile']).mean() + self.expectile_loss(adv, q2 - v2, self.config['expectile']).mean()
+        return loss, {'value_loss': loss, 'v_mean': ((v1 + v2) / 2).mean()}
+
+    def low_in(self, s, w):  # w is a raw subgoal state here; low_in_z takes a latent subgoal (graph readout)
+        return s[..., 2:], jax.lax.stop_gradient(self.phi(w) - self.phi(s))
+    def low_in_z(self, s, zw): return s[..., 2:], zw - self.phi(s)
+
+    def high_actor_loss(self, batch, grad_params):
+        exp_a = self.high_weights(batch['observations'], batch['high_actor_goals'], batch['high_actor_targets'])
+        zs, zg, zw = [jax.lax.stop_gradient(self.phi(batch[k])) for k in ('observations', 'high_actor_goals', 'high_actor_targets')]
+        dist = self.network.select('high_actor')(zs, zg, params=grad_params); loss = -(exp_a * dist.log_prob(zw)).mean()
+        return loss, {'actor_loss': loss}
+
+    @jax.jit
+    def sample_actions(self, observations, goals=None, seed=None, temperature=1.0):
+        hs, ls = jax.random.split(seed); zs = self.phi(observations)
+        zw = self.network.select('high_actor')(zs, self.phi(goals), temperature=temperature).sample(seed=hs)
+        a = self.network.select('low_actor')(observations[..., 2:], zw - zs, temperature=temperature).sample(seed=ls)
+        return jnp.clip(a, -1, 1)
+
+    @classmethod
+    def create(cls, seed, ex_observations, ex_actions, config):
+        rng = jax.random.PRNGKey(seed); rng, init_rng = jax.random.split(rng); ad = ex_actions.shape[-1]; d = config['rep_dim']
+        ex_z = jnp.zeros(ex_observations.shape[:-1] + (d,), jnp.float32)
+        mk_v = lambda: GCValue(hidden_dims=config['value_hidden_dims'], layer_norm=config['layer_norm'], ensemble=True)
+        nets = dict(phi=(MLP((*config['phi_hidden_dims'], d), layer_norm=config['layer_norm']), (ex_observations,)),
+                    value=(mk_v(), (ex_observations, ex_z)), target_value=(mk_v(), (ex_observations, ex_z)),
+                    low_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=ad, state_dependent_std=False, const_std=config['const_std']), (ex_observations[..., 2:], ex_z)),
+                    high_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=d, state_dependent_std=False, const_std=config['const_std']), (ex_z, ex_z)))
+        net_def = ModuleDict({k: v[0] for k, v in nets.items()}); params = net_def.init(init_rng, **{k: v[1] for k, v in nets.items()})['params']
+        network = TrainState.create(net_def, params, tx=optax.adam(learning_rate=config['lr']))
+        p = network.params; p['modules_target_value'] = p['modules_value']
+        return cls(rng, network=network, config=flax.core.FrozenDict(**config))
+
+
+def get_config(rep_dim=2):
+    c = xy_config(); c.agent_name = 'hiql_rep'; c.rel_low = True; c.rep_dim = rep_dim; c.phi_hidden_dims = (256, 256); return c

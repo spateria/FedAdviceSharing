@@ -18,11 +18,14 @@ ap.add_argument('--steps', type=int, default=200000); ap.add_argument('--eval_ev
 ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool_per_agent', type=int, default=2048); ap.add_argument('--pool_batch', type=int, default=512)
 ap.add_argument('--save', action='store_true', help='save each agent\'s params at every eval'); ap.add_argument('--split', default='random', choices=['random', 'region'], help='region: agent j only sees the parts of the source trajectories inside maze quadrant j (plus margin)')
 ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--high_xy', action='store_true', help='high-level policy over the shared channel only (x-y in, x-y out); the shared-high-level baseline (Hejna 2020, Devin 2017) when combined with fedavg_high'); ap.add_argument('--quadrants', default='', help='region split: which quadrants this run trains, e.g. 2,3 (default all n_agents); agent files are named by quadrant'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
+ap.add_argument('--rep_dim', type=int, default=0, help='>0: learned situation space of this dimension, no shared frame (st/hiql_rep.py); arms rep (private phi) and rep_avg (server averages phi only)')
 ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args()
 commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}{"_xy" if A.high_xy else ""}_s{A.seed}'
-cfg = get_config(); env, train, _ = make_env_and_datasets(A.env)
+if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim)
+else: cfg = get_config()
+env, train, _ = make_env_and_datasets(A.env)
 QS = [int(q) for q in A.quadrants.split(',')] if A.quadrants else list(range(A.n_agents)); ADIM = train['actions'].shape[-1]
 MAPS = [action_map(q, ADIM) for q in range(A.n_agents)]
 log = dict(cmd=' '.join(sys.argv), ogbench_commit=commit, start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), quadrants=QS, maps=[m.tolist() for m in MAPS])
@@ -85,14 +88,14 @@ def evaluate(ag, M, n_ep):
         res.append(float(np.mean(succ)))
     return res
 
-AVG = dict(fedavg=None, fedavg_high=('modules_high_actor',), qavg=('modules_value', 'modules_target_value'))  # which parameter modules the server averages
+AVG = dict(fedavg=None, fedavg_high=('modules_high_actor',), qavg=('modules_value', 'modules_target_value'), rep_avg=('modules_phi',))  # which parameter modules the server averages
+def server_average(agents):
+    mean = jax.tree_util.tree_map(lambda *x: sum(x) / len(x), *[ag.network.params for ag in agents]); keep = AVG[A.arm]
+    return [ag.replace(network=ag.network.replace(params={k: (mean[k] if keep is None or k in keep else v) for k, v in ag.network.params.items()})) for ag in agents]
 hist = []; pool = None; t0 = time.time()
 for step in range(1, A.steps + 1):
     if TEACH and (pool is None or step % A.sync_every == 0): pool = make_pool()
-    if A.arm in AVG and step % A.sync_every == 0:  # federated averaging every sync_every steps: all modules (fedavg), the high-level policy only (fedavg_high, PAvg-style), or the value only (qavg, QAvg-style)
-        mean = jax.tree_util.tree_map(lambda *x: sum(x) / len(x), *[ag.network.params for ag in agents])
-        keep = AVG[A.arm]
-        agents = [ag.replace(network=ag.network.replace(params={k: (mean[k] if keep is None or k in keep else v) for k, v in ag.network.params.items()})) for ag in agents]
+    if A.arm in AVG and step % A.sync_every == 0: agents = server_average(agents)  # federated averaging every sync_every steps: all modules (fedavg), the high-level policy only (fedavg_high, PAvg-style), the value only (qavg, QAvg-style), or the situation encoder only (rep_avg)
     infos = []
     for j, (ag, d) in enumerate(zip(agents, data)):
         b = d.sample(cfg.batch_size)
@@ -106,6 +109,7 @@ for step in range(1, A.steps + 1):
         extra = f" pool_accept {np.mean([float(i['high_actor/pool_accept']) for i in infos]):.2f}" if TEACH else ''
         print(f'step {step} {time.time()-t0:.0f}s value_loss {np.mean([float(i["value/value_loss"]) for i in infos]):.3f}{extra}', flush=True)
     if step % A.eval_every == 0 or step == A.steps:
+        if A.arm == 'rep_avg': agents = server_average(agents)  # so the saved phi is identical across agents
         te = time.time(); ev = [evaluate(jax.device_put(ag, jax.devices('cpu')[0]), M, A.episodes) for ag, M in zip(agents, maps)]
         hist.append(dict(step=step, per_agent=ev, mean=[float(np.mean(e)) for e in ev], sec=time.time() - t0))
         print(f'EVAL step {step} per-agent success {[round(float(np.mean(e)), 2) for e in ev]} (eval {time.time()-te:.0f}s)', flush=True)
