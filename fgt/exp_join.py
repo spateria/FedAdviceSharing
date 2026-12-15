@@ -12,11 +12,11 @@ SPLIT = sys.argv[5] if len(sys.argv) > 5 and not sys.argv[5].startswith('--') el
 QUICK = '--quick' in sys.argv; SC = 0.1 if QUICK else 1.0; ROBUST = '--robust' in sys.argv; EXTRA = '--extra' in sys.argv  # --extra: + gem, gem_clip, agem, qffl
 LR = float(os.environ.get('FG_LR', '0.05')); R1B = int(os.environ.get('FG_R1', '600')); TAG = os.environ.get('FG_TAG', '')  # tuned bearings: FG_LR=0.2 FG_R1=1500
 ARMS = os.environ.get('FG_ARMS', '').split(',') if os.environ.get('FG_ARMS') else None  # restrict to these arms (plain always runs); e.g. FG_ARMS=guard_clip,gem_clip,vgate
-VTAU = float(os.environ.get('FG_VTAU', '0.0'))
+VTAU = float(os.environ.get('FG_VTAU', '0.0')); VREL = float(os.environ.get('FG_VREL', '0.0'))
 def want(a): return ARMS is None or a in ARMS
 commit = subprocess.run(['git', '-C', R0, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_extra' if EXTRA else '') + ('_quick' if QUICK else '') + TAG + ('_arms' if ARMS else ''); os.makedirs(out_dir, exist_ok=True)
-log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'R1': R1B, 'device': DEV, 'arms': ARMS, 'vtau': VTAU}
+log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'R1': R1B, 'device': DEV, 'arms': ARMS, 'vtau': VTAU, 'vrel': VREL}
 print(log, flush=True)
 
 if DS == 'ptb':
@@ -136,7 +136,8 @@ for name in names:
         if EXTRA:
             for df in ['gem', 'gem_clip', 'agem', 'qffl']:
                 if want(df): A[df], row['kept'][df] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df)
-        if want('vgate'): A['vgate'], row['kept']['vgate'] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='vgate', vtau=VTAU)  # kept = mean admitted weight alpha
+        for df in ['vgate', 'gem_vgate']:  # kept = mean admitted weight alpha
+            if want(df): A[df], row['kept'][df] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df, vtau=VTAU, vrel=VREL)
         gp = float(F.errs(A['plain'], G).mean())
         for a, p in A.items():
             e = F.errs(p, I); gn = float(F.errs(p, G).mean())
@@ -145,8 +146,8 @@ for name in names:
     else:
         for attack in ['flip', 'reverse', 'noise']:
             plain, _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack); arms = {'none': plain, 'blend': 0.5 * noA + 0.5 * plain}
-            for df in ['penalty', 'median', 'trimmed', 'krum', 'fltrust', 'guard', 'guard_clip'] + (['gem', 'gem_clip', 'agem', 'qffl'] if EXTRA else []) + (['vgate'] if ARMS and 'vgate' in ARMS else []):
-                if want(df): arms[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack, defence=df, M1=M1, mu=0.1, root=root, vtau=VTAU)
+            for df in ['penalty', 'median', 'trimmed', 'krum', 'fltrust', 'guard', 'guard_clip'] + (['gem', 'gem_clip', 'agem', 'qffl'] if EXTRA else []) + [a for a in ('vgate', 'gem_vgate') if ARMS and a in ARMS]:
+                if want(df): arms[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack, defence=df, M1=M1, mu=0.1, root=root, vtau=VTAU, vrel=VREL)
             for a, p in arms.items():
                 e = F.errs(p, I); row['arms'][f'{attack}|{a}'] = st(e - eA); row['per_site'][f'{attack}|{a}'] = e.tolist()
             print(f"  {attack:8s} " + ' | '.join(f"{a} {row['arms'][attack+'|'+a]['worse']:.2f} ({row['arms'][attack+'|'+a]['mean']*100:+.1f}pt)" for a in arms) + f" [{time.time()-t0:.0f}s]", flush=True)
