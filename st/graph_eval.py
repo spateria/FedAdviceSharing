@@ -49,28 +49,28 @@ def low_act(ag, ob, w, key): return jax.numpy.clip(ag.network.select('low_actor'
 def full_act(ag, ob, g, key): return ag.sample_actions(ob, g, seed=key, temperature=0.0)
 
 def evaluate(env, ag, M, plan):
-    key = jax.random.PRNGKey(A.seed); res = []; nopath = 0
+    key = jax.random.PRNGKey(A.seed); res = []; nopath = 0; lens = []
     for task in range(1, 6):
-        succ = []
+        succ = []; ln = []
         for _ in range(A.episodes):
-            ob, info = env.reset(options=dict(task_id=task)); g = info['goal']; done = False
+            ob, info = env.reset(options=dict(task_id=task)); g = info['goal']; done = False; n = 0
             while not done:
-                key, sk = jax.random.split(key)
+                key, sk = jax.random.split(key); n += 1
                 if plan is None: a = full_act(ag, ob, g, sk)
                 else:
                     w, ok = plan(ob, g); nopath += (not ok); a = low_act(ag, ob, np.asarray(w, np.float32), sk)
                 ob, _, term, trunc, info = env.step(np.clip(M.T @ np.asarray(a), -1, 1)); done = term or trunc
-            succ.append(float(info['success']))
-        res.append(float(np.mean(succ)))
-    return res, nopath
+            succ.append(float(info['success'])); ln.append(n)
+        res.append(float(np.mean(succ))); lens.append(float(np.mean(ln)))
+    return res, (nopath, lens)
 
 arms = A.arms.split(',')
 for j, (d, e, q, st) in enumerate(SPEC):
     B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{st}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
-        t0 = time.time(); r[arm], r[arm + '_nopath_steps'] = evaluate(B['env'], ag, M, plan)
-        print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
+        t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
+        print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
     json.dump(out, open(f'{A.dir}/graph{A.tag}_s{A.seed}_step{A.step}.json', 'w'))
 print('DONE', flush=True)
