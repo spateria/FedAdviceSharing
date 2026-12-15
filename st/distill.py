@@ -15,7 +15,7 @@ ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low'
 ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--radius_frac', type=float, default=0.5); ap.add_argument('--horizon', type=int, default=25); ap.add_argument('--min_count', type=int, default=2)
 ap.add_argument('--steps', type=int, default=5000); ap.add_argument('--batch', type=int, default=1024); ap.add_argument('--lr', type=float, default=3e-4); ap.add_argument('--n_targets', type=int, default=100000)
-ap.add_argument('--agents', default=''); ap.add_argument('--tag', default=''); A = ap.parse_args()
+ap.add_argument('--agents', default=''); ap.add_argument('--tag', default=''); ap.add_argument('--s_from', default='nodes', choices=['own', 'nodes']); ap.add_argument('--s_jitter', type=float, default=0.5); A = ap.parse_args()
 cfg = get_config(); cfg.rel_low = A.rel_low; cpu = jax.devices('cpu')[0]
 SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]
 BODY = {}
@@ -52,6 +52,9 @@ for j, (d, e, q, st) in enumerate(SPEC):
     B = body(e); M = action_map(int(q), B['adim']); params = load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{st}.msgpack')
     ag = B['tmpl'].replace(network=B['tmpl'].network.replace(params=params, tx=optax.adam(A.lr), opt_state=optax.adam(A.lr).init(params)))
     rng = np.random.default_rng(A.seed * 10 + j); S = np.concatenate(runs_all[j]); S = S[rng.integers(0, len(S), A.n_targets)]
+    if A.s_from == 'nodes':  # v2: situations from the whole merged graph (node centres + jitter inside the node radius), body part from own data; v1 used own-quadrant situations only and failed on tasks that start elsewhere
+        ang = rng.uniform(0, 2 * np.pi, A.n_targets); rad = merged.r * A.s_jitter * np.sqrt(rng.uniform(0, 1, A.n_targets))
+        S[:, :2] = nodes[rng.integers(0, len(nodes), A.n_targets)] + np.stack([rad * np.cos(ang), rad * np.sin(ang)], 1)
     G_xy = nodes[rng.integers(0, len(nodes), A.n_targets)]; plan = merged.planner(radii[j] / A.radius_frac)
     W = S.copy(); G = S.copy(); G[:, :2] = G_xy
     for i in range(A.n_targets): W[i, :2] = plan(S[i, :2], G_xy[i])[0][:2]
