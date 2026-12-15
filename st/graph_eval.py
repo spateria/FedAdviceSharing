@@ -4,6 +4,7 @@
 #   graph_merged = planner on the server-merged graph of all agents (the mechanism).
 #   graph_samebody = planner on the merged graph of the agents with the same body only (mixed fleets: is the other body's map knowledge needed?).
 # Mixed fleets: --agents dir:env:quadrant[:step],... (each agent's alone params come from its dir; graphs are built from its own body's data in its quadrant).
+# Learned abstraction (abstract_graph.py): arms agraph_local, agraph_merged, agraph_samebody; --radius_frac, --horizon.
 # Usage: python graph_eval.py <run_dir> <seed> <step> [--rel_low --cell 2 --ahead 2 --min_count 2 --episodes 10 --arms a,b --agents ...]
 import sys, os, json, time, argparse, numpy as np
 IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,10 +13,12 @@ from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
 from regions import traj_bounds, region_runs, action_map
 from subgoal_graph import SubgoalGraph
+from abstract_graph import AbstractGraph, horizon_radius
 ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', type=int); ap.add_argument('step', type=int)
 ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0')
 ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--cell', type=float, default=2.0); ap.add_argument('--ahead', type=int, default=2); ap.add_argument('--min_count', type=int, default=2)
+ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25)
 ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default='')
 ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env'); A = ap.parse_args()
 cfg = get_config(); cfg.rel_low = A.rel_low; cpu = jax.devices('cpu')[0]
@@ -32,16 +35,21 @@ def body(name):
 def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
 def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.network.replace(params=p)), cpu)
 
-graphs = []
+graphs, agraphs, radii = [], [], []
 for d, e, q, _ in SPEC:
-    B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count)
-    for r in region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), A.margin, A.min_run): g.add_run(B['xy'][r])
-    graphs.append(g)
+    B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); runs = [B['xy'][r] for r in region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), A.margin, A.min_run)]
+    for Z in runs: g.add_run(Z)
+    graphs.append(g); r = horizon_radius(runs, A.horizon, A.radius_frac); ag = AbstractGraph(r)
+    for Z in runs: ag.add_run(Z)
+    agraphs.append(ag); radii.append(r)
 msgs = [g.message() for g in graphs]; merged = SubgoalGraph.merge(msgs, cell=A.cell, origin=-2.0)
 samebody = [SubgoalGraph.merge([m for m, sp in zip(msgs, SPEC) if sp[1] == e], cell=A.cell, origin=-2.0) for _, e, _, _ in SPEC]
+amsgs = [g.message(A.min_count) for g in agraphs]; amerged = AbstractGraph.merge(amsgs, float(np.mean(radii)))
+asame = [AbstractGraph.merge([m for m, sp in zip(amsgs, SPEC) if sp[1] == e], float(np.mean([r for r, sp in zip(radii, SPEC) if sp[1] == e]))) for _, e, _, _ in SPEC]
 out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
-           graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)))
-print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True)
+           graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
+           agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r) for m, r in zip(amsgs, radii)], amerged=dict(nodes=len(amerged.C), edges=len(amerged.edges)))
+print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True); print('abstract graph sizes', out['agraph_sizes'], 'merged', out['amerged'], flush=True)
 
 @jax.jit
 def low_act(ag, ob, w, key): return jax.numpy.clip(ag.network.select('low_actor')(*ag.low_in(ob, w), temperature=0.0).sample(seed=key), -1, 1)
@@ -69,6 +77,7 @@ for j, (d, e, q, st) in enumerate(SPEC):
     B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{st}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
+        if arm.startswith('agraph'): plan = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged, agraph_samebody=asame[j])[arm].planner(A.horizon)
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
