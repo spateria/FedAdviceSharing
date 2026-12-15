@@ -62,7 +62,8 @@ class AbstractGraph:
                 cache[gk] = D
             return cache[gk]
         def plan(z, goal_z):
-            gk = self.assign(np.asarray(goal_z, np.float32), create=False); k = self.assign(np.asarray(z, np.float32), create=False); D = dist_from(gk)
+            m = self.C.shape[1]; z = np.asarray(z, np.float32)[:m]; goal_z = np.asarray(goal_z, np.float32)[:m]  # channel = leading dims of the observation
+            gk = self.assign(goal_z, create=False); k = self.assign(z, create=False); D = dist_from(gk)
             if k == gk: return np.asarray(goal_z, np.float32), True
             if k not in D: return np.asarray(goal_z, np.float32), False
             cur = k; path = []
