@@ -20,7 +20,12 @@ ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents'
 ap.add_argument('--cell', type=float, default=2.0); ap.add_argument('--ahead', type=int, default=2); ap.add_argument('--min_count', type=int, default=2)
 ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25); ap.add_argument('--first_centres', action='store_true', help='abstract graph: node centre = first point seen (old behaviour) instead of the running mean')
 ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default='')
-ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env'); A = ap.parse_args()
+ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env')
+ap.add_argument('--merge_radius', default='mean', help='server merge radius for the learned abstraction: mean|min|max of the agents\' radii, or own = a merged graph per receiver at its own radius')
+ap.add_argument('--cost', default='min', help='server edge cost rule: min|hops|calib (see AbstractGraph.merge)')
+ap.add_argument('--n_traj_agents', default='', help='unequal data: source trajectories per agent, comma separated (default --n_traj for all)')
+ap.add_argument('--corrupt', default='', help='k:dx = agent k reports its nodes shifted by dx along x (a localisation fault); tests the naive union')
+A = ap.parse_args()
 cfg = get_config(); cfg.rel_low = A.rel_low; cpu = jax.devices('cpu')[0]
 SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]
 BODY = {}
@@ -37,18 +42,24 @@ def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.networ
 
 graphs, agraphs, radii = [], [], []
 for d, e, q, _ in SPEC:
-    B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); runs = [B['xy'][r] for r in region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), A.margin, A.min_run)]
+    B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']
+    runs = [B['xy'][r] for r in region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run)]
     for Z in runs: g.add_run(Z)
     graphs.append(g); r = horizon_radius(runs, A.horizon, A.radius_frac); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in runs: ag.add_run(Z)
     agraphs.append(ag); radii.append(r)
 msgs = [g.message() for g in graphs]; merged = SubgoalGraph.merge(msgs, cell=A.cell, origin=-2.0)
 samebody = [SubgoalGraph.merge([m for m, sp in zip(msgs, SPEC) if sp[1] == e], cell=A.cell, origin=-2.0) for _, e, _, _ in SPEC]
-amsgs = [g.message(A.min_count) for g in agraphs]; amerged = AbstractGraph.merge(amsgs, float(np.mean(radii)))
-asame = [AbstractGraph.merge([m for m, sp in zip(amsgs, SPEC) if sp[1] == e], float(np.mean([r for r, sp in zip(radii, SPEC) if sp[1] == e]))) for _, e, _, _ in SPEC]
+amsgs = [g.message(A.min_count) for g in agraphs]; scales = [A.horizon / (r / A.radius_frac) for r in radii]  # steps per unit of the shared channel, per agent
+if A.corrupt:
+    ck, cdx = A.corrupt.split(':'); amsgs[int(ck)]['nodes'] = [[c[0] + float(cdx)] + list(c[1:]) for c in amsgs[int(ck)]['nodes']]
+R = dict(mean=np.mean, min=np.min, max=np.max)
+amerged_all = [AbstractGraph.merge(amsgs, float(R[A.merge_radius](radii)) if A.merge_radius != 'own' else radii[j], cost=A.cost, scales=scales) for j in range(len(SPEC))]
+amerged = amerged_all[0]
+asame = [AbstractGraph.merge([m for m, sp in zip(amsgs, SPEC) if sp[1] == e], float(np.mean([r for r, sp in zip(radii, SPEC) if sp[1] == e])), cost=A.cost, scales=[sc for sc, sp in zip(scales, SPEC) if sp[1] == e]) for _, e, _, _ in SPEC]
 out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
-           agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r) for m, r in zip(amsgs, radii)], amerged=dict(nodes=len(amerged.C), edges=len(amerged.edges)))
+           agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r, scale=sc) for m, r, sc in zip(amsgs, radii, scales)], amerged=[dict(nodes=len(g.C), edges=len(g.edges)) for g in amerged_all])
 print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True); print('abstract graph sizes', out['agraph_sizes'], 'merged', out['amerged'], flush=True)
 
 @jax.jit
@@ -77,7 +88,7 @@ for j, (d, e, q, st) in enumerate(SPEC):
     B = body(e); M = action_map(int(q), B['adim']); ag = with_params(B['tmpl'], load(B['tmpl'], f'{d}/alone_s{A.seed}_a{q}_step{st}.msgpack')); r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
-        if arm.startswith('agraph'): plan = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged, agraph_samebody=asame[j])[arm].planner(radii[j] / A.radius_frac)  # reach = this agent's median horizon displacement
+        if arm.startswith('agraph'): plan = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j])[arm].planner(radii[j] / A.radius_frac)  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)

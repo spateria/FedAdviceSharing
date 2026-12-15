@@ -36,14 +36,18 @@ class AbstractGraph:
         return dict(nodes=self.C.tolist(), edges=[(i, j, float(np.median(c)), len(c)) for (i, j), c in self.edges.items() if len(c) >= min_count])
 
     @classmethod
-    def merge(cls, msgs, radius):
+    def merge(cls, msgs, radius, cost='min', scales=None):
+        """Server merge. cost: 'min' = cheapest reported step cost (default); 'hops' = 1 per edge (ignores reported costs);
+        'calib' = step cost divided by the sender's scale (steps per unit of the shared channel), so bodies with different speeds are comparable, then min."""
         g = cls(radius)
-        for m in msgs:
+        for mi, m in enumerate(msgs):
             idx = [g.assign(np.asarray(c, np.float32)) for c in m['nodes']]
-            for i, j, cost, n in m['edges']:
+            for i, j, c, n in m['edges']:
                 a, b = idx[i], idx[j]
                 if a == b: continue
-                e = g.edges.setdefault((min(a, b), max(a, b)), [np.inf, 0]); e[0] = min(e[0], cost); e[1] += n
+                if cost == 'hops': c = 1.0
+                elif cost == 'calib': c = c / scales[mi]
+                e = g.edges.setdefault((min(a, b), max(a, b)), [np.inf, 0]); e[0] = min(e[0], c); e[1] += n
         g.count = [1] * len(g.C); return g
 
     def planner(self, reach):
