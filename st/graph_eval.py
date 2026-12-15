@@ -6,7 +6,7 @@
 # Mixed fleets: --agents dir:env:quadrant[:step],... (each agent's alone params come from its dir; graphs are built from its own body's data in its quadrant).
 # Usage: python graph_eval.py <run_dir> <seed> <step> [--rel_low --cell 2 --ahead 2 --min_count 2 --episodes 10 --arms a,b --agents ...]
 import sys, os, json, time, argparse, numpy as np
-IMPLS = os.path.expanduser('~/fl_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, flax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Times the reference HIQL on pointmaze-medium-navigate-v0 (command from impls/hyperparameters.sh line 12), 20k steps.
-cd ~/fl_work/subgoal_teaching/ext/ogbench/impls
+cd ~/next_work/subgoal_teaching/ext/ogbench/impls
 export CUDA_VISIBLE_DEVICES=2 XLA_PYTHON_CLIENT_PREALLOCATE=false WANDB_MODE=offline MUJOCO_GL=egl
 echo "start $(date -Is) commit $(git rev-parse --short HEAD)"
 /usr/bin/time -v ~/anaconda3/envs/fst/bin/python main.py --env_name=pointmaze-medium-navigate-v0 --eval_episodes=10 --agent=agents/hiql.py \

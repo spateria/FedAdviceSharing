@@ -5,7 +5,7 @@
 # env receives M_j^T a_j). Every agent is evaluated on all 5 navigate tasks.
 # Usage (from impls/ on sys.path): python pilot.py <arm> <seed> [--steps N --eval_every N --n_traj N --episodes N --quick]
 import sys, os, json, time, argparse, subprocess, numpy as np
-IMPLS = os.path.expanduser('~/fl_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, jax.numpy as jnp, flax
 from utils.env_utils import make_env_and_datasets
 from utils.datasets import Dataset, HGCDataset
@@ -18,7 +18,7 @@ ap.add_argument('--steps', type=int, default=200000); ap.add_argument('--eval_ev
 ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool_per_agent', type=int, default=2048); ap.add_argument('--pool_batch', type=int, default=512)
 ap.add_argument('--save', action='store_true', help='save each agent\'s params at every eval'); ap.add_argument('--split', default='random', choices=['random', 'region'], help='region: agent j only sees the parts of the source trajectories inside maze quadrant j (plus margin)')
 ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--quadrants', default='', help='region split: which quadrants this run trains, e.g. 2,3 (default all n_agents); agent files are named by quadrant'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
-ap.add_argument('--out', default=os.path.expanduser('~/fl_work/subgoal_teaching/results/pilot'))
+ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args()
 commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}_s{A.seed}'
