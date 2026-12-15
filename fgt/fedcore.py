@@ -78,10 +78,14 @@ class Fed:
             out.append(w / len(u.yte))
         return np.array(out)
 
-    def fed(self, p, I, G, rounds, seed, lr0, k, attack=None, defence='plain', M1=None, mu=0.0, refresh=5, n_bad=None, root=None, q_ffl=1.0):
+    def fed(self, p, I, G, rounds, seed, lr0, k, attack=None, defence='plain', M1=None, mu=0.0, refresh=5, n_bad=None, root=None, q_ffl=1.0, vtau=0.0, alphas=(1.0, 0.5, 0.25)):
         """Continue training from p on incumbents I plus newcomers G.
         attack: None (honest) | flip | reverse | noise. Applied to every newcomer.
-        defence: plain | penalty | median | trimmed | krum | fltrust | guard | guard_clip | gem | gem_clip | agem | qffl.
+        defence: plain | penalty | median | trimmed | krum | fltrust | guard | guard_clip | gem | gem_clip | agem | qffl | vgate.
+          vgate (ours): clip the newcomer updates as guard_clip, then admit the newcomer mean at the largest weight alpha in
+            {1, 1/2, 1/4, 0} such that no incumbent's loss on its fixed check batch (256 of its own training samples, same batch
+            for every candidate) rises by more than vtau over the incumbents-only step. An outcome test on every incumbent,
+            not a gradient projection. Assumes every incumbent can score a few candidate models per round (cross-silo).
           gem: GEM-style projection (Lopez-Paz and Ranzato 2017) of the newcomer mean update onto {d : g_i . d <= 0 for every
             incumbent gradient g_i}, i.e. only conflicting directions are removed (guard removes the whole span). agem: same with
             the single mean incumbent gradient (A-GEM). qffl: simplified q-FedAvg reweighting, each sampled client's update
@@ -89,6 +93,10 @@ class Fed:
         Returns p and the mean share of the newcomer update kept by the guard (1.0 if no guard)."""
         rng = np.random.default_rng(seed); gen = torch.Generator(device=DEV); gen.manual_seed(seed)
         allc = [(u, 0) for u in I] + [(u, 1) for u in G]; Gm = None; kept = []
+        if defence == 'vgate':
+            vb = [torch.randperm(len(u.ytr), device=DEV, generator=gen)[:256] for u in I]
+            def check(q):
+                with torch.no_grad(): return torch.stack([nn.functional.cross_entropy(self.logits(q, u.Xtr[i]), u.ytr[i]) for u, i in zip(I, vb)])
         for r in range(rounds):
             lr = lr0 * 0.5 * (1 + math.cos(math.pi * r / rounds)); pI, pG = [], []
             sel_idx = rng.choice(len(allc), min(k, len(allc)), replace=False)
@@ -119,6 +127,13 @@ class Fed:
                 cs = torch.relu(nn.functional.cosine_similarity(D, g0[None], dim=1))
                 Dn = D * (g0.norm() / (D.norm(dim=1, keepdim=True) + 1e-12))
                 p = p + (cs[:, None] * Dn).sum(0) / (cs.sum() + 1e-12); continue
+            if defence == 'vgate' and pI and pG:
+                DG = D[len(pI):]; lim = D[:len(pI)].norm(dim=1).median(); DG = DG * torch.clamp(lim / (DG.norm(dim=1, keepdim=True) + 1e-12), max=1.0)
+                dI, dG, n = D[:len(pI)].mean(0), DG.mean(0), len(pI) + len(pG); base = p + len(pI) * dI / n; L0 = check(base); p = base; a_used = 0.0
+                for a in alphas:
+                    cand = p + a * len(pG) * dG / n
+                    if (check(cand) - L0).max() <= vtau: p = cand; a_used = a; break
+                kept.append(a_used); continue
             d = torch.zeros_like(p)
             if pI: d += len(pI) * D[:len(pI)].mean(0)
             if pG:

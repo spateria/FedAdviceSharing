@@ -11,9 +11,12 @@ R0, DS, MODE, SEED = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 SPLIT = sys.argv[5] if len(sys.argv) > 5 and not sys.argv[5].startswith('--') else None
 QUICK = '--quick' in sys.argv; SC = 0.1 if QUICK else 1.0; ROBUST = '--robust' in sys.argv; EXTRA = '--extra' in sys.argv  # --extra: + gem, gem_clip, agem, qffl
 LR = float(os.environ.get('FG_LR', '0.05')); R1B = int(os.environ.get('FG_R1', '600')); TAG = os.environ.get('FG_TAG', '')  # tuned bearings: FG_LR=0.2 FG_R1=1500
+ARMS = os.environ.get('FG_ARMS', '').split(',') if os.environ.get('FG_ARMS') else None  # restrict to these arms (plain always runs); e.g. FG_ARMS=guard_clip,gem_clip,vgate
+VTAU = float(os.environ.get('FG_VTAU', '0.0'))
+def want(a): return ARMS is None or a in ARMS
 commit = subprocess.run(['git', '-C', R0, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
-out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_extra' if EXTRA else '') + ('_quick' if QUICK else '') + TAG; os.makedirs(out_dir, exist_ok=True)
-log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'R1': R1B, 'device': DEV}
+out_dir = f'{R0}/results/{DS}_{MODE}' + ('_robust' if ROBUST else '') + ('_extra' if EXTRA else '') + ('_quick' if QUICK else '') + TAG + ('_arms' if ARMS else ''); os.makedirs(out_dir, exist_ok=True)
+log = {'cmd': ' '.join(sys.argv), 'commit': commit, 'seed': SEED, 'start': time.strftime('%Y-%m-%dT%H:%M:%S'), 'lr': LR, 'R1': R1B, 'device': DEV, 'arms': ARMS, 'vtau': VTAU}
 print(log, flush=True)
 
 if DS == 'ptb':
@@ -104,9 +107,14 @@ for name in names:
     if MODE == 'adv': Gi = Gi[:max(2, len(Ii) // 4)]
     I, G = build(Ii, Gi); t0 = time.time(); k = min(MM, len(I))
     R1, R2 = int(R1B * SC), int(R1B // 2 * SC); RJ = int(R2 * (len(I) + len(G)) / len(I)); lr2 = LR * 0.4
-    p0 = F.init(SEED); M1, _ = F.fed(p0, I, [], R1, 10 + SEED, LR, k)
-    cen = F.central(p0, I, R1 * k * 10, 10 + SEED, LR)
-    noA, _ = F.fed(M1, I, [], R2, 20 + SEED, lr2, k); noB, _ = F.fed(M1, I, [], R2, 21 + SEED, lr2, k)
+    cache = f'{R0}/results/cache/{DS}_{name}_s{SEED}_lr{LR}_r{R1B}{"_quick" if QUICK else ""}.pt'; os.makedirs(os.path.dirname(cache), exist_ok=True)
+    if os.path.exists(cache):  # base models from an earlier run with the same data, split, seed and schedule (GPU nondeterminism makes a rerun differ anyway)
+        ck = torch.load(cache, map_location=DEV); p0, M1, cen, noA, noB = ck['p0'], ck['M1'], ck['cen'], ck['noA'], ck['noB']; log['cache'] = cache
+    else:
+        p0 = F.init(SEED); M1, _ = F.fed(p0, I, [], R1, 10 + SEED, LR, k)
+        cen = F.central(p0, I, R1 * k * 10, 10 + SEED, LR)
+        noA, _ = F.fed(M1, I, [], R2, 20 + SEED, lr2, k); noB, _ = F.fed(M1, I, [], R2, 21 + SEED, lr2, k)
+        torch.save(dict(p0=p0, M1=M1, cen=cen, noA=noA, noB=noB, commit=commit), cache)
     eA = F.errs(noA, I); nI = np.array([len(u.yte) for u in I])
     row = dict(split=name, seed=SEED, nI=len(I), nG=len(G), params=F.NP, thr=THR,
                err=dict(central=float(np.average(F.errs(cen, I), weights=nI)), M1=float(np.average(F.errs(M1, I), weights=nI)), noA=float(np.average(eA, weights=nI))),
@@ -117,18 +125,19 @@ for name in names:
     if MODE == 'honest':
         g0 = float(F.errs(M1, G).mean()); row['newc_before'] = g0; A = {}; row['kept'] = {}
         A['plain'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k)
-        A['blend'] = 0.5 * noA + 0.5 * A['plain']
-        A['penalty_weak'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='penalty', M1=M1, mu=0.1)
-        A['penalty_strong'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='penalty', M1=M1, mu=1.0)
-        A['guard'], kg = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='guard')
-        A['guard_clip'], kc = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='guard_clip')
+        if want('blend'): A['blend'] = 0.5 * noA + 0.5 * A['plain']
+        if want('penalty_weak'): A['penalty_weak'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='penalty', M1=M1, mu=0.1)
+        if want('penalty_strong'): A['penalty_strong'], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='penalty', M1=M1, mu=1.0)
+        if want('guard'): A['guard'], row['kept']['guard'] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='guard')
+        if want('guard_clip'): A['guard_clip'], row['kept']['guard_clip'] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='guard_clip')
         if ROBUST:
             for df in ['median', 'trimmed', 'krum', 'fltrust']:
-                A[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df, n_bad=max(1, len(G) * k // (len(I) + len(G))), root=root)
+                if want(df): A[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df, n_bad=max(1, len(G) * k // (len(I) + len(G))), root=root)
         if EXTRA:
             for df in ['gem', 'gem_clip', 'agem', 'qffl']:
-                A[df], row['kept'][df] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df)
-        row['kept'].update(guard=kg, guard_clip=kc); gp = float(F.errs(A['plain'], G).mean())
+                if want(df): A[df], row['kept'][df] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence=df)
+        if want('vgate'): A['vgate'], row['kept']['vgate'] = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, defence='vgate', vtau=VTAU)  # kept = mean admitted weight alpha
+        gp = float(F.errs(A['plain'], G).mean())
         for a, p in A.items():
             e = F.errs(p, I); gn = float(F.errs(p, G).mean())
             row['arms'][a] = dict(**st(e - eA), newc=gn, gain_kept=(g0 - gn) / (g0 - gp) if abs(g0 - gp) > 1e-6 else None); row['per_site'][a] = e.tolist()
@@ -136,8 +145,8 @@ for name in names:
     else:
         for attack in ['flip', 'reverse', 'noise']:
             plain, _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack); arms = {'none': plain, 'blend': 0.5 * noA + 0.5 * plain}
-            for df in ['penalty', 'median', 'trimmed', 'krum', 'fltrust', 'guard', 'guard_clip'] + (['gem', 'gem_clip', 'agem', 'qffl'] if EXTRA else []):
-                arms[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack, defence=df, M1=M1, mu=0.1, root=root)
+            for df in ['penalty', 'median', 'trimmed', 'krum', 'fltrust', 'guard', 'guard_clip'] + (['gem', 'gem_clip', 'agem', 'qffl'] if EXTRA else []) + (['vgate'] if ARMS and 'vgate' in ARMS else []):
+                if want(df): arms[df], _ = F.fed(M1, I, G, RJ, 30 + SEED, lr2, k, attack=attack, defence=df, M1=M1, mu=0.1, root=root, vtau=VTAU)
             for a, p in arms.items():
                 e = F.errs(p, I); row['arms'][f'{attack}|{a}'] = st(e - eA); row['per_site'][f'{attack}|{a}'] = e.tolist()
             print(f"  {attack:8s} " + ' | '.join(f"{a} {row['arms'][attack+'|'+a]['worse']:.2f} ({row['arms'][attack+'|'+a]['mean']*100:+.1f}pt)" for a in arms) + f" [{time.time()-t0:.0f}s]", flush=True)
