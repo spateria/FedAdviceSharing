@@ -78,7 +78,7 @@ class Fed:
             out.append(w / len(u.yte))
         return np.array(out)
 
-    def fed(self, p, I, G, rounds, seed, lr0, k, attack=None, defence='plain', M1=None, mu=0.0, refresh=5, n_bad=None, root=None, q_ffl=1.0, vtau=0.0, vrel=0.0, alphas=(1.0, 0.5, 0.25)):
+    def fed(self, p, I, G, rounds, seed, lr0, k, attack=None, defence='plain', M1=None, mu=0.0, refresh=5, n_bad=None, root=None, q_ffl=1.0, vtau=0.0, vrel=0.0, alphas=(1.0, 0.5, 0.25), clip_mult=1.0):
         """Continue training from p on incumbents I plus newcomers G.
         attack: None (honest) | flip | reverse | noise. Applied to every newcomer.
         defence: plain | penalty | median | trimmed | krum | fltrust | guard | guard_clip | gem | gem_clip | agem | qffl | vgate.
@@ -91,6 +91,7 @@ class Fed:
             incumbent gradient g_i}, i.e. only conflicting directions are removed (guard removes the whole span). agem: same with
             the single mean incumbent gradient (A-GEM). qffl: simplified q-FedAvg reweighting, each sampled client's update
             weighted by its current training loss ** q (q = 1). All are our reimplementations.
+        clip_mult: clip radius for the *_clip and vgate arms = clip_mult x median incumbent update norm (1.0 is the default rule).
         Returns p and the mean share of the newcomer update kept by the guard (1.0 if no guard)."""
         rng = np.random.default_rng(seed); gen = torch.Generator(device=DEV); gen.manual_seed(seed)
         allc = [(u, 0) for u in I] + [(u, 1) for u in G]; Gm = None; kept = []
@@ -129,7 +130,7 @@ class Fed:
                 Dn = D * (g0.norm() / (D.norm(dim=1, keepdim=True) + 1e-12))
                 p = p + (cs[:, None] * Dn).sum(0) / (cs.sum() + 1e-12); continue
             if defence in ('vgate', 'gem_vgate') and pI and pG:
-                DG = D[len(pI):]; lim = D[:len(pI)].norm(dim=1).median(); DG = DG * torch.clamp(lim / (DG.norm(dim=1, keepdim=True) + 1e-12), max=1.0)
+                DG = D[len(pI):]; lim = clip_mult * D[:len(pI)].norm(dim=1).median(); DG = DG * torch.clamp(lim / (DG.norm(dim=1, keepdim=True) + 1e-12), max=1.0)
                 dI, dG, n = D[:len(pI)].mean(0), DG.mean(0), len(pI) + len(pG)
                 if defence == 'gem_vgate':  # GEM projection of the clipped newcomer mean first, then the outcome gate
                     if Gm is None or r % refresh == 0:
@@ -148,7 +149,7 @@ class Fed:
             if pG:
                 DG = D[len(pI):]
                 if defence in ('guard_clip', 'gem_clip') and pI:
-                    lim = D[:len(pI)].norm(dim=1).median(); DG = DG * torch.clamp(lim / (DG.norm(dim=1, keepdim=True) + 1e-12), max=1.0)
+                    lim = clip_mult * D[:len(pI)].norm(dim=1).median(); DG = DG * torch.clamp(lim / (DG.norm(dim=1, keepdim=True) + 1e-12), max=1.0)
                 dG = DG.mean(0)
                 if defence in ('guard', 'guard_clip'):
                     if Gm is None or r % refresh == 0:
