@@ -46,6 +46,13 @@ class HIQLRep(HIQLXY):
             step = jnp.linalg.norm(self.phi(batch['next_observations'], params=grad_params) - self.phi(batch['observations'], params=grad_params) + 1e-6, axis=-1)
             far = jnp.linalg.norm(self.phi(batch['high_actor_targets'], params=grad_params) - self.phi(batch['observations'], params=grad_params) + 1e-6, axis=-1)
             iso = ((step - 1.0) ** 2).mean() + (jax.nn.relu(far - self.config['subgoal_steps']) ** 2).mean(); loss = loss + self.config['iso'] * iso; info['iso'] = iso
+        if self.config['equi']:  # action-equivariant latent: the latent displacement over one step is predicted from the body's own action and proprioception alone,
+            # so a latent displacement means the same move wherever the agent is (a position-invariant direction field, which the body-local controller needs).
+            # h is private per agent (bodies and action maps differ); phi may be averaged by the server.
+            dz = self.phi(batch['next_observations'], params=grad_params) - self.phi(batch['observations'], params=grad_params)
+            pred = self.network.select('equi')(jnp.concatenate([batch['actions'], batch['observations'][..., 2:]], -1), params=grad_params)
+            equi = ((dz - pred) ** 2).sum(-1).mean() + ((jnp.linalg.norm(dz + 1e-6, axis=-1) - 1.0) ** 2).mean()  # unit speed keeps phi from collapsing onto h = 0
+            loss = loss + self.config['equi'] * equi; info['equi'] = equi
         return loss, info
 
     def low_in(self, s, w):  # w is a raw subgoal state here; low_in_z takes a latent subgoal (graph readout)
@@ -72,6 +79,7 @@ class HIQLRep(HIQLXY):
         mk_v = lambda: GCValue(hidden_dims=config['value_hidden_dims'], layer_norm=config['layer_norm'], ensemble=True)
         nets = dict(phi=(MLP((*config['phi_hidden_dims'], d), layer_norm=config['layer_norm']), (ex_observations,)),
                     value=(mk_v(), (ex_observations, ex_z)), target_value=(mk_v(), (ex_observations, ex_z)), vscale=(Scalar(), ()),
+                    equi=(MLP((128, 128, d)), (jnp.concatenate([ex_actions, ex_observations[..., 2:]], -1),)),
                     low_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=ad, state_dependent_std=False, const_std=config['const_std']), (ex_observations[..., 2:], ex_z)),
                     high_actor=(GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=d, state_dependent_std=False, const_std=config['const_std']), (ex_z, ex_z)))
         net_def = ModuleDict({k: v[0] for k, v in nets.items()}); params = net_def.init(init_rng, **{k: v[1] for k, v in nets.items()})['params']
@@ -80,5 +88,5 @@ class HIQLRep(HIQLXY):
         return cls(rng, network=network, config=flax.core.FrozenDict(**config))
 
 
-def get_config(rep_dim=2, metric=False, iso=0.0):
-    c = xy_config(); c.agent_name = 'hiql_rep'; c.rel_low = True; c.rep_dim = rep_dim; c.phi_hidden_dims = (256, 256); c.metric = metric; c.iso = iso; return c
+def get_config(rep_dim=2, metric=False, iso=0.0, equi=0.0):
+    c = xy_config(); c.agent_name = 'hiql_rep'; c.rel_low = True; c.rep_dim = rep_dim; c.phi_hidden_dims = (256, 256); c.metric = metric; c.iso = iso; c.equi = equi; return c
