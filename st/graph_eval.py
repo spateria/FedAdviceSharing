@@ -4,6 +4,7 @@
 #   graph_merged = planner on the server-merged graph of all agents (the mechanism).
 #   graph_samebody = planner on the merged graph of the agents with the same body only (mixed fleets: is the other body's map knowledge needed?).
 # Mixed fleets: --agents dir:env:quadrant[:step],... (each agent's alone params come from its dir; graphs are built from its own body's data in its quadrant).
+# Single-source baseline: arms graph_single, agraph_single = agent --source's graph frozen and handed to all (no merge).
 # Learned abstraction (abstract_graph.py): arms agraph_local, agraph_merged, agraph_samebody; --radius_frac, --horizon.
 # Usage: python graph_eval.py <run_dir> <seed> <step> [--rel_low --cell 2 --ahead 2 --min_count 2 --episodes 10 --arms a,b --agents ...]
 import sys, os, json, time, argparse, numpy as np
@@ -25,6 +26,7 @@ ap.add_argument('--merge_radius', default='mean', help='server merge radius for 
 ap.add_argument('--cost', default='min', help='server edge cost rule: min|hops|calib (see AbstractGraph.merge)')
 ap.add_argument('--n_traj_agents', default='', help='unequal data: source trajectories per agent, comma separated (default --n_traj for all)')
 ap.add_argument('--corrupt', default='', help='k:dx = agent k reports its nodes shifted by dx along x (a localisation fault); tests the naive union')
+ap.add_argument('--source', type=int, default=0, help='single-source baseline (arms graph_single, agraph_single): the graph of this one agent, frozen, is handed to every receiver (Shi and Li 2026 design, no server merge)')
 ap.add_argument('--bridge', type=float, default=0.0, help='joining rule for disjoint regions: after the merge, connect parts of the merged graph through their closest node pair when closer than bridge x radius (0 = off)')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
@@ -75,6 +77,7 @@ parts_before = [int(max(g.components())) + 1 for g in amerged_all]
 bridged = [g.bridge(A.bridge, float(np.mean(scales))) if A.bridge > 0 else 0 for g in amerged_all]
 parts_after = [int(max(g.components())) + 1 for g in amerged_all]
 amerged = amerged_all[0]
+asingle = AbstractGraph.merge([amsgs[A.source]], radii[A.source], cost=A.cost, scales=[scales[A.source]])  # single-source baseline: one agent's graph, frozen
 asame = [AbstractGraph.merge([m for m, sp in zip(amsgs, SPEC) if sp[1] == e], float(np.mean([r for r, sp in zip(radii, SPEC) if sp[1] == e])), cost=A.cost, scales=[sc for sc, sp in zip(scales, SPEC) if sp[1] == e]) for _, e, _, _ in SPEC]
 out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
@@ -121,8 +124,8 @@ for j, (d, e, q, st) in enumerate(SPEC):
     if A.rep_dim: enc = encoder(ag); wrap = lambda plan: (lambda ob, g: plan(enc(ob[None])[0], enc(g[None])[0]))
     else: wrap = lambda plan: plan
     for arm in arms:
-        G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j]).get(arm); plan = None if G is None else G.planner(A.ahead)
-        if arm.startswith('agraph'): plan = wrap(dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j])[arm].planner(radii[j] / A.radius_frac))  # reach = this agent's median horizon displacement
+        G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
+        if arm.startswith('agraph'): plan = wrap(dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm].planner(radii[j] / A.radius_frac))  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
