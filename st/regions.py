@@ -5,10 +5,15 @@ def traj_bounds(train):
     ends = np.nonzero(train['valids'] == 0)[0]  # compact format: terminals marks the last two states, valids==0 only the last
     starts = np.concatenate([[0], ends[:-1] + 1]); return starts, ends
 
-def region_runs(train, starts, ends, trajs, j, margin=2.0, min_run=20):
-    """Contiguous runs (>= min_run steps) of the source trajectories that stay inside quadrant j (x, y split at 10) widened by margin."""
-    xy = np.asarray(train['observations'])[:, :2]; m = margin; left, low = j % 2 == 0, j < 2
-    lo = np.array([-1e3 if left else 10. - m, -1e3 if low else 10. - m]); hi = np.array([10. + m if left else 1e3, 10. + m if low else 1e3])
+CENTRE = {'medium': (10., 10.), 'large': (18., 12.)}  # quadrant split point per maze size (midpoint of the dataset's x-y extent)
+
+def maze_centre(env_name):
+    return next(c for k, c in CENTRE.items() if k in env_name)
+
+def region_runs(train, starts, ends, trajs, j, margin=2.0, min_run=20, centre=(10., 10.)):
+    """Contiguous runs (>= min_run steps) of the source trajectories that stay inside quadrant j (x, y split at `centre`) widened by margin."""
+    xy = np.asarray(train['observations'])[:, :2]; m = margin; left, low = j % 2 == 0, j < 2; cx, cy = centre
+    lo = np.array([-1e3 if left else cx - m, -1e3 if low else cy - m]); hi = np.array([cx + m if left else 1e3, cy + m if low else 1e3])
     runs = []
     for t in trajs:
         a = np.arange(starts[t], ends[t] + 1); ins = np.all((xy[a] >= lo) & (xy[a] <= hi), 1)

@@ -10,7 +10,7 @@ import jax, jax.numpy as jnp, flax
 from utils.env_utils import make_env_and_datasets
 from utils.datasets import Dataset, HGCDataset
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs, action_map
+from regions import traj_bounds, region_runs, action_map, maze_centre
 
 ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('seed', type=int)
 ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--n_traj', type=int, default=25)
@@ -44,7 +44,7 @@ def subset_idx(idx, M):
     d = {k: np.asarray(v)[idx] for k, v in train.items()}; d['actions'] = (d['actions'] @ M.T).astype(np.float32); return d
 def region_idx(trajs, j):
     if A.domain == 'scene': return scene_region_runs(np.asarray(train['observations']), starts, ends, trajs, j, A.margin, A.min_run)
-    return region_runs(train, starts, ends, trajs, j, A.margin, A.min_run)
+    return region_runs(train, starts, ends, trajs, j, A.margin, A.min_run, maze_centre(A.env))
 def build(runs, M, n_own=None):
     """n_own: only the first n_own runs carry actions (state-only sharing); the rest get zero actions and are never used by the low actor."""
     idx = np.concatenate(runs); d = subset_idx(idx, M); last = np.cumsum([len(r) for r in runs]) - 1

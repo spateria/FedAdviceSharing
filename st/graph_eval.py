@@ -12,7 +12,7 @@ IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sy
 import jax, flax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs, action_map
+from regions import traj_bounds, region_runs, action_map, maze_centre
 from subgoal_graph import SubgoalGraph
 from abstract_graph import AbstractGraph, horizon_radius
 ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', type=int); ap.add_argument('step', type=int)
@@ -55,7 +55,7 @@ def encoder(ag):
 graphs, agraphs, radii, AGENTS, node_xy = [], [], [], [], []
 for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']
-    idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run)); runs = [B['xy'][r] for r in idx_runs]
+    idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))); runs = [B['xy'][r] for r in idx_runs]
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
     graphs.append(g); AGENTS.append(with_params(B['tmpl'], load(B['tmpl'], f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack')))
