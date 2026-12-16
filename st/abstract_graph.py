@@ -50,6 +50,29 @@ class AbstractGraph:
                 e = g.edges.setdefault((min(a, b), max(a, b)), [np.inf, 0]); e[0] = min(e[0], c); e[1] += n
         g.count = [1] * len(g.C); return g
 
+    def components(self):
+        """Connected parts of the graph (node index -> part id)."""
+        parent = list(range(len(self.C)))
+        def find(a):
+            while parent[a] != a: parent[a] = parent[parent[a]]; a = parent[a]
+            return a
+        for (i, j) in self.edges: parent[find(i)] = find(j)
+        roots = {find(k) for k in range(len(self.C))}; lab = {r: n for n, r in enumerate(sorted(roots))}
+        return [lab[find(k)] for k in range(len(self.C))]
+
+    def bridge(self, beta, scale):
+        """Joining rule for regions that share no node: while the graph has more than one part, take the closest pair of nodes
+        in different parts; if their distance is at most beta x r, add an edge between them with cost = distance x scale
+        (scale = steps per unit of the shared channel, the fleet's typical speed). Stop when no pair qualifies. Returns the number of edges added."""
+        added = 0
+        while True:
+            comp = self.components()
+            if max(comp) == 0: return added
+            D = np.linalg.norm(self.C[:, None] - self.C[None], axis=-1); same = np.asarray(comp)[:, None] == np.asarray(comp)[None]
+            D[same] = np.inf; k = int(D.argmin()); i, j = divmod(k, len(self.C))
+            if D[i, j] > beta * self.r: return added
+            self.edges[(min(i, j), max(i, j))] = [float(D[i, j] * scale), 0]; added += 1
+
     def planner(self, reach):
         adj = {}  # edge cost = median steps (merged graphs: min over agents); call local_planner_costs() on an agent's own graph first
         for (i, j), (c, n) in self.edges.items():
