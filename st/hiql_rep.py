@@ -41,7 +41,12 @@ class HIQLRep(HIQLXY):
         q1 = batch['rewards'] + self.config['discount'] * batch['masks'] * n1; q2 = batch['rewards'] + self.config['discount'] * batch['masks'] * n2
         v1, v2 = self.value_heads(batch['observations'], zg, params=grad_params)
         loss = self.expectile_loss(adv, q1 - v1, self.config['expectile']).mean() + self.expectile_loss(adv, q2 - v2, self.config['expectile']).mean()
-        return loss, {'value_loss': loss, 'v_mean': ((v1 + v2) / 2).mean()}
+        info = {'value_loss': loss, 'v_mean': ((v1 + v2) / 2).mean()}
+        if self.config['iso']:  # local isometry: one environment step = one unit of latent distance, and 25 steps (the subgoal horizon) at most 25 units
+            step = jnp.linalg.norm(self.phi(batch['next_observations'], params=grad_params) - self.phi(batch['observations'], params=grad_params) + 1e-6, axis=-1)
+            far = jnp.linalg.norm(self.phi(batch['high_actor_targets'], params=grad_params) - self.phi(batch['observations'], params=grad_params) + 1e-6, axis=-1)
+            iso = ((step - 1.0) ** 2).mean() + (jax.nn.relu(far - self.config['subgoal_steps']) ** 2).mean(); loss = loss + self.config['iso'] * iso; info['iso'] = iso
+        return loss, info
 
     def low_in(self, s, w):  # w is a raw subgoal state here; low_in_z takes a latent subgoal (graph readout)
         return s[..., 2:], jax.lax.stop_gradient(self.phi(w) - self.phi(s))
@@ -75,5 +80,5 @@ class HIQLRep(HIQLXY):
         return cls(rng, network=network, config=flax.core.FrozenDict(**config))
 
 
-def get_config(rep_dim=2, metric=False):
-    c = xy_config(); c.agent_name = 'hiql_rep'; c.rel_low = True; c.rep_dim = rep_dim; c.phi_hidden_dims = (256, 256); c.metric = metric; return c
+def get_config(rep_dim=2, metric=False, iso=0.0):
+    c = xy_config(); c.agent_name = 'hiql_rep'; c.rel_low = True; c.rep_dim = rep_dim; c.phi_hidden_dims = (256, 256); c.metric = metric; c.iso = iso; return c
