@@ -19,6 +19,7 @@ ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool
 ap.add_argument('--save', action='store_true', help='save each agent\'s params at every eval'); ap.add_argument('--split', default='random', choices=['random', 'region'], help='region: agent j only sees the parts of the source trajectories inside maze quadrant j (plus margin)')
 ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--high_xy', action='store_true', help='high-level policy over the shared channel only (x-y in, x-y out); the shared-high-level baseline (Hejna 2020, Devin 2017) when combined with fedavg_high'); ap.add_argument('--quadrants', default='', help='region split: which quadrants this run trains, e.g. 2,3 (default all n_agents); agent files are named by quadrant'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='with --rep_dim: value is -scale * ||phi(s) - phi(g)||, so phi is trained as an isometry to temporal distance')
+ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: OGBench scene-play, shared channel = object configuration, regions = drawer/window rooms (st/scene_regions.py)')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: learned situation space of this dimension, no shared frame (st/hiql_rep.py); arms rep (private phi) and rep_avg (server averages phi only)')
 ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args()
@@ -26,6 +27,7 @@ commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], ca
 os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}{"_xy" if A.high_xy else ""}_s{A.seed}'
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config()
+if A.domain == 'scene': from scene_regions import configure, scene_region_runs; configure(cfg)
 env, train, _ = make_env_and_datasets(A.env)
 QS = [int(q) for q in A.quadrants.split(',')] if A.quadrants else list(range(A.n_agents)); ADIM = train['actions'].shape[-1]
 MAPS = [action_map(q, ADIM) for q in range(A.n_agents)]
@@ -40,7 +42,9 @@ def subset(trajs, M):
     d['actions'] = (d['actions'] @ M.T).astype(np.float32); return HGCDataset(Dataset.create(**d), cfg)
 def subset_idx(idx, M):
     d = {k: np.asarray(v)[idx] for k, v in train.items()}; d['actions'] = (d['actions'] @ M.T).astype(np.float32); return d
-def region_idx(trajs, j): return region_runs(train, starts, ends, trajs, j, A.margin, A.min_run)
+def region_idx(trajs, j):
+    if A.domain == 'scene': return scene_region_runs(np.asarray(train['observations']), starts, ends, trajs, j, A.margin, A.min_run)
+    return region_runs(train, starts, ends, trajs, j, A.margin, A.min_run)
 def build(runs, M, n_own=None):
     """n_own: only the first n_own runs carry actions (state-only sharing); the rest get zero actions and are never used by the low actor."""
     idx = np.concatenate(runs); d = subset_idx(idx, M); last = np.cumsum([len(r) for r in runs]) - 1

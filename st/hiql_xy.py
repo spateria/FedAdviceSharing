@@ -13,8 +13,16 @@ import optax
 
 
 class HIQLXY(HIQLAgent):
+    def chan(self, x):
+        """Shared channel of a state: x-y (leading dims) in mazes, or config['chan'] indices times config['chan_scale'] (scene).
+        A vector that already has the channel's width (a graph node centre) is returned as is."""
+        c = self.config['chan']
+        if c is None: return x[..., :2]
+        if x.shape[-1] == len(c): return x
+        return x[..., jnp.asarray(c)] * jnp.asarray(self.config['chan_scale'], jnp.float32)
+
     def low_in(self, s, w):
-        if self.config['rel_low']: return s[..., 2:], w[..., :2] - s[..., :2]
+        if self.config['rel_low']: return (s if self.config['chan'] is not None else s[..., 2:]), self.chan(w) - self.chan(s)  # scene: the controller keeps the full state (it must see the objects) and gets the relative channel subgoal
         return s, w
 
     def high_in(self, s, g):  # high_xy: the high-level policy lives in the shared channel (x-y in, x-y subgoal out), so one architecture fits every body
@@ -60,7 +68,8 @@ class HIQLXY(HIQLAgent):
     def create(cls, seed, ex_observations, ex_actions, config):
         rng = jax.random.PRNGKey(seed); rng, init_rng = jax.random.split(rng)
         od, ad = ex_observations.shape[-1], ex_actions.shape[-1]
-        low_ex = (ex_observations[..., 2:], ex_observations[..., :2]) if config['rel_low'] else (ex_observations, ex_observations)
+        if config['rel_low']: low_ex = (ex_observations, ex_observations[..., list(config['chan'])]) if config['chan'] is not None else (ex_observations[..., 2:], ex_observations[..., :2])
+        else: low_ex = (ex_observations, ex_observations)
         assert not config['high_xy'] or config['rel_low'], 'high_xy needs rel_low: the low actor must accept a 2-d subgoal'
         high_ex, high_dim = ((ex_observations[..., :2], ex_observations[..., :2]), 2) if config['high_xy'] else ((ex_observations, ex_observations), od)
         mk_v = lambda: GCValue(hidden_dims=config['value_hidden_dims'], layer_norm=config['layer_norm'], ensemble=True)
@@ -78,4 +87,5 @@ def get_config():
     from agents.hiql import get_config as base
     c = base(); c.agent_name = 'hiql_xy'; c.reach_thr = -33.0; c.pool_coef = 1.0; c.rel_low = False
     c.high_xy = False; c.high_alpha = 3.0; c.low_alpha = 3.0  # pointmaze-medium-navigate settings from impls/hyperparameters.sh
+    c.chan = None; c.chan_scale = None  # None: x-y channel (mazes); scene_regions.configure(c) sets the object channel
     return c

@@ -28,11 +28,13 @@ ap.add_argument('--n_traj_agents', default='', help='unequal data: source trajec
 ap.add_argument('--corrupt', default='', help='k:dx = agent k reports its nodes shifted by dx along x (a localisation fault); tests the naive union')
 ap.add_argument('--source', type=int, default=0, help='single-source baseline (arms graph_single, agraph_single): the graph of this one agent, frozen, is handed to every receiver (Shi and Li 2026 design, no server merge)')
 ap.add_argument('--bridge', type=float, default=0.0, help='joining rule for disjoint regions: after the merge, connect parts of the merged graph through their closest node pair when closer than bridge x radius (0 = off)')
+ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: channel = object configuration (st/scene_regions.py), regions = drawer/window rooms; grid arms (graph_*) do not apply')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
 A = ap.parse_args()
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config(); cfg.rel_low = A.rel_low
+if A.domain == 'scene': from scene_regions import configure, scene_region_runs, channel; configure(cfg)
 cpu = jax.devices('cpu')[0]
 SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]
 BODY = {}
@@ -41,7 +43,7 @@ def body(name):
     if name not in BODY:
         env, train, _ = make_env_and_datasets(name); starts, ends = traj_bounds(train)
         src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]  # same split as pilot.py
-        BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=np.asarray(train['observations'])[:, :2],
+        BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=channel(train['observations']) if A.domain == 'scene' else np.asarray(train['observations'])[:, :2],
                           tmpl=HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg), adim=train['actions'].shape[-1])
     return BODY[name]
 def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
@@ -53,8 +55,9 @@ def encoder(ag):
 graphs, agraphs, radii, AGENTS, node_xy = [], [], [], [], []
 for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']
-    idx_runs = region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run); runs = [B['xy'][r] for r in idx_runs]
-    for Z in runs: g.add_run(Z)
+    idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run)); runs = [B['xy'][r] for r in idx_runs]
+    if A.domain == 'maze':
+        for Z in runs: g.add_run(Z)
     graphs.append(g); AGENTS.append(with_params(B['tmpl'], load(B['tmpl'], f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack')))
     if A.rep_dim:  # the abstraction lives in this agent's own latent
         enc = encoder(AGENTS[-1]); obs = np.asarray(B['train']['observations']); zruns = [enc(obs[r]) for r in idx_runs]
@@ -62,7 +65,7 @@ for d, e, q, st in SPEC:
     r = horizon_radius(zruns, A.horizon, A.radius_frac); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in zruns: ag.add_run(Z)
     agraphs.append(ag); radii.append(r)
-    xy_sum = np.zeros((len(ag.C), 2)); xy_sq = np.zeros((len(ag.C), 2)); n = np.zeros(len(ag.C))  # diagnostic only: where each latent node sits in x-y (never used by the method)
+    xy_sum = np.zeros((len(ag.C), runs[0].shape[1])); xy_sq = np.zeros_like(xy_sum); n = np.zeros(len(ag.C))  # diagnostic only: where each latent node sits in x-y (never used by the method)
     for Z, XY in zip(zruns, runs):
         for z, xy in zip(Z, XY): k = ag.assign(z, create=False); xy_sum[k] += xy; xy_sq[k] += xy ** 2; n[k] += 1
     node_xy.append(dict(mean=xy_sum / np.maximum(n, 1)[:, None], std=np.sqrt(np.maximum(xy_sq / np.maximum(n, 1)[:, None] - (xy_sum / np.maximum(n, 1)[:, None]) ** 2, 0))))
@@ -122,6 +125,7 @@ arms = A.arms.split(',')
 for j, (d, e, q, st) in enumerate(SPEC):
     B = body(e); M = action_map(int(q), B['adim']); ag = AGENTS[j]; r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
     if A.rep_dim: enc = encoder(ag); wrap = lambda plan: (lambda ob, g: plan(enc(ob[None])[0], enc(g[None])[0]))
+    elif A.domain == 'scene': wrap = lambda plan: (lambda ob, g: plan(channel(ob), channel(g)))
     else: wrap = lambda plan: plan
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
