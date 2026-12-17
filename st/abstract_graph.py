@@ -63,7 +63,7 @@ class AbstractGraph:
         A sender's node is *unsupported* when it is the only sender of that node although some other sender has two or more nodes
         within `near` x r (it worked all around that place and never stood there). The sender's violation rate = share of its edges
         that are unconfirmed or touch an unsupported node. Senders with rate > tau are untrusted; their unconfirmed or unsupported
-        edges are dropped (an edge is kept if any trusted sender reports it; strict: every edge of an untrusted sender that no other sender confirms is dropped), the cost of a multi-sender edge becomes the median over
+        edges are dropped (an edge is kept if any trusted sender reports it; strict: every edge that only untrusted senders report is dropped), the cost of a multi-sender edge becomes the median over
         senders (not the min), and nodes left isolated by the drop are removed. Records the audit in self.audit."""
         C = self.C; r = self.r; src = self.node_src; rep = self.reporters
         D = np.linalg.norm(C[:, None] - C[None], axis=-1)
@@ -86,14 +86,15 @@ class AbstractGraph:
         rate = viol / np.maximum(tot, 1); untrusted = rate > tau
         deg_before = {k: 0 for k in range(len(C))}
         for (a, b) in self.edges: deg_before[a] += 1; deg_before[b] += 1
-        dropped = [e for e, reps in rep.items() if (flag[e] or (strict and len({mi for _, mi, _ in reps}) == 1)) and all(untrusted[mi] for _, mi, _ in reps)]
+        dropped = [e for e, reps in rep.items() if (flag[e] or strict) and all(untrusted[mi] for _, mi, _ in reps)]  # strict: an untrusted sender's edge counts only if a trusted sender confirms it
         for e in dropped: del self.edges[e]
         for e, reps in rep.items():
             if e in self.edges and len({mi for _, mi, _ in reps}) >= 2: self.edges[e][0] = float(np.median([c for c, _, _ in reps]))
         isfake = lambda e: any(fk for _, _, fk in rep[e])
         self.audit = dict(rate=rate.tolist(), untrusted=untrusted.tolist(), edges_before=len(rep), dropped=len(dropped),
                           dropped_fake=sum(isfake(e) for e in dropped), dropped_real=sum(not isfake(e) for e in dropped),
-                          kept_fake=sum(isfake(e) for e in self.edges), kept_real=sum(not isfake(e) for e in self.edges), unsupported_nodes=int(unsupported.sum()))
+                          kept_fake=sum(isfake(e) for e in self.edges), kept_real=sum(not isfake(e) for e in self.edges), unsupported_nodes=int(unsupported.sum()),
+                          kept_fake_edges=[(list(e), [(mi, fk) for _, mi, fk in rep[e]]) for e in self.edges if isfake(e)])
         deg = {k: 0 for k in range(len(C))}
         for (a, b) in self.edges: deg[a] += 1; deg[b] += 1
         keep = [k for k in range(len(C)) if deg[k] > 0 or deg_before[k] == 0]

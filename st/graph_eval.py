@@ -123,7 +123,8 @@ out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), arg
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
            agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r, scale=sc) for m, r, sc in zip(amsgs, radii, scales)], amerged=[dict(nodes=len(g.C), edges=len(g.edges)) for g in amerged_all],
            amerged_parts_before_bridge=parts_before, amerged_parts_after_bridge=parts_after, bridge_edges_added=bridged, bridge=A.bridge, margin=A.margin,
-           extra=xkinds, extra_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), fake=int(sum(m.get('fake', []))), radius=r) for m, r in zip(xmsgs, xradii)], reliable=A.reliable, reliable_strict=A.reliable_strict, audit=amerged_all[0].audit)
+           extra=xkinds, extra_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), fake=int(sum(m.get('fake', []))), radius=r) for m, r in zip(xmsgs, xradii)], reliable=A.reliable, reliable_strict=A.reliable_strict, audit=amerged_all[0].audit,
+           amerged_dump=dict(nodes=amerged_all[0].C.tolist(), edges=[(int(a), int(b), float(c), int(n)) for (a, b), (c, n) in amerged_all[0].edges.items()]))
 if EXTRA or A.reliable: print('extra senders', out['extra'], out['extra_sizes'], '| audit', out['audit'], flush=True)
 print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True); print('abstract graph sizes', out['agraph_sizes'], 'merged', out['amerged'], 'parts before/after bridge', parts_before, parts_after, 'bridge edges', bridged, flush=True)
 # Fold diagnostics (x-y used only to judge the latent, never by the method): a local fold = one latent node covering x-y points spread > 2 units;
