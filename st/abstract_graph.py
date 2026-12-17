@@ -108,7 +108,9 @@ class AbstractGraph:
         g = AbstractGraph(self.r); g.C = self.C.copy(); g.count = list(self.count); g.edges = {k: [float(np.median(c)), len(c)] for k, c in self.edges.items() if len(c) > 0}; return g
 
 
-def horizon_radius(Z_runs, horizon, frac=0.5):
-    """r = frac x median displacement in the shared channel over `horizon` steps, from the agent's own runs."""
+def horizon_radius(Z_runs, horizon, frac=0.5, moving=0.0):
+    """r = frac x median displacement in the shared channel over `horizon` steps, from the agent's own runs.
+    moving > 0: median over the windows whose displacement exceeds `moving` (play data: the object channel is still most of the time)."""
     d = np.concatenate([np.linalg.norm(Z[horizon:] - Z[:-horizon], axis=1) for Z in Z_runs if len(Z) > horizon])
+    if moving > 0: d = d[d > moving]
     return frac * float(np.median(d))

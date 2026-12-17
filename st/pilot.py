@@ -20,6 +20,7 @@ ap.add_argument('--save', action='store_true', help='save each agent\'s params a
 ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--high_xy', action='store_true', help='high-level policy over the shared channel only (x-y in, x-y out); the shared-high-level baseline (Hejna 2020, Devin 2017) when combined with fedavg_high'); ap.add_argument('--quadrants', default='', help='region split: which quadrants this run trains, e.g. 2,3 (default all n_agents); agent files are named by quadrant'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='with --rep_dim: value is -scale * ||phi(s) - phi(g)||, so phi is trained as an isometry to temporal distance')
 ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: OGBench scene-play, shared channel = object configuration, regions = drawer/window rooms (st/scene_regions.py)')
+ap.add_argument('--event_eps', type=float, default=0.0, help='scene: >0 = event goals (st/event_goals.py): the low actor\'s goal is the first state within --event_max steps whose shared channel moved more than this; 0 = HIQL\'s s_{t+k}'); ap.add_argument('--event_max', type=int, default=50)
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: learned situation space of this dimension, no shared frame (st/hiql_rep.py); arms rep (private phi) and rep_avg (server averages phi only)')
 ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args()
@@ -27,7 +28,8 @@ commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], ca
 os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}{"_xy" if A.high_xy else ""}_s{A.seed}'
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config()
-if A.domain == 'scene': from scene_regions import configure, scene_region_runs; configure(cfg)
+if A.domain == 'scene': from scene_regions import configure, scene_region_runs, channel; configure(cfg)
+if A.event_eps > 0: from event_goals import EventHGCDataset; assert A.domain == 'scene'
 env, train, _ = make_env_and_datasets(A.env)
 QS = [int(q) for q in A.quadrants.split(',')] if A.quadrants else list(range(A.n_agents)); ADIM = train['actions'].shape[-1]
 MAPS = [action_map(q, ADIM) for q in range(A.n_agents)]
@@ -50,6 +52,9 @@ def build(runs, M, n_own=None):
     idx = np.concatenate(runs); d = subset_idx(idx, M); last = np.cumsum([len(r) for r in runs]) - 1
     if n_own is not None: d['actions'][sum(len(r) for r in runs[:n_own]):] = 0.
     d['terminals'] = np.zeros(len(idx), np.float32); d['terminals'][last] = 1; d['terminals'][last - 1] = 1; d['valids'] = np.ones(len(idx), np.float32); d['valids'][last] = 0
+    if A.event_eps > 0:
+        ds = EventHGCDataset(Dataset.create(**d), cfg).set_events(channel(d['observations']), A.event_eps, A.event_max)
+        print(f'event goals: channel moved > {A.event_eps} within {A.event_max} steps for {ds.event_frac:.2f} of the steps, median gap {ds.event_gap:.0f} steps', flush=True); return ds
     return HGCDataset(Dataset.create(**d), cfg)
 if A.split == 'region':  # n_traj = number of source trajectories shared by all agents
     src = order[:A.n_traj]; full = [np.arange(starts[t], ends[t] + 1) for t in src]

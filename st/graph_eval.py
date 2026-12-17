@@ -19,7 +19,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', 
 ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0')
 ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--cell', type=float, default=2.0); ap.add_argument('--ahead', type=int, default=2); ap.add_argument('--min_count', type=int, default=2)
-ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25); ap.add_argument('--first_centres', action='store_true', help='abstract graph: node centre = first point seen (old behaviour) instead of the running mean')
+ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25); ap.add_argument('--moving', type=float, default=0.0, help='node radius from windows whose channel moved more than this (scene: 0.1, as in scene_graph_check.py; 0 = all windows)'); ap.add_argument('--first_centres', action='store_true', help='abstract graph: node centre = first point seen (old behaviour) instead of the running mean')
 ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default='')
 ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env')
 ap.add_argument('--merge_radius', default='mean', help='server merge radius for the learned abstraction: mean|min|max of the agents\' radii, or own = a merged graph per receiver at its own radius')
@@ -62,7 +62,7 @@ for d, e, q, st in SPEC:
     if A.rep_dim:  # the abstraction lives in this agent's own latent
         enc = encoder(AGENTS[-1]); obs = np.asarray(B['train']['observations']); zruns = [enc(obs[r]) for r in idx_runs]
     else: zruns = runs
-    r = horizon_radius(zruns, A.horizon, A.radius_frac); ag = AbstractGraph(r, mean_centres=not A.first_centres)
+    r = horizon_radius(zruns, A.horizon, A.radius_frac, A.moving); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in zruns: ag.add_run(Z)
     agraphs.append(ag); radii.append(r)
     xy_sum = np.zeros((len(ag.C), runs[0].shape[1])); xy_sq = np.zeros_like(xy_sum); n = np.zeros(len(ag.C))  # diagnostic only: where each latent node sits in x-y (never used by the method)
