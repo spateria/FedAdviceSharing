@@ -14,6 +14,10 @@ KIND = 'objects'; CH, SCALE = KINDS[KIND]
 def set_channel(kind):
     global KIND, CH, SCALE; KIND = kind; CH, SCALE = KINDS[kind]; return CH
 
+def channel_of(kind):
+    ch, sc = KINDS[kind]; sc = np.asarray(sc, np.float32)
+    return lambda obs: np.asarray(obs, np.float32)[..., ch] * sc
+
 def channel(obs):
     obs = np.asarray(obs, np.float32); return obs[..., CH] * np.asarray(SCALE, np.float32)
 

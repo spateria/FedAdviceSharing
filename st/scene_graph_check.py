@@ -4,12 +4,12 @@
 import sys, os, json, time, argparse, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from abstract_graph import AbstractGraph, horizon_radius
-from scene_regions import channel, room, traj_bounds_raw, scene_region_runs
+from scene_regions import channel, room, traj_bounds_raw, scene_region_runs, set_channel
 ap = argparse.ArgumentParser(); ap.add_argument('root'); ap.add_argument('seed', type=int); ap.add_argument('--n_traj', type=int, default=400)
 ap.add_argument('--margin', type=float, default=0.5); ap.add_argument('--min_run', type=int, default=20); ap.add_argument('--horizon', type=int, default=25)
 ap.add_argument('--radius_frac', type=float, default=0.5); ap.add_argument('--min_count', type=int, default=2); ap.add_argument('--moving', type=float, default=0.1, help='radius from windows whose channel moved more than this (play data: the channel is still most of the time)')
-ap.add_argument('--out', default='subgoal_teaching/results/scene_check'); ap.add_argument('--tag', default='')
-A = ap.parse_args(); os.makedirs(A.out, exist_ok=True); t0 = time.strftime('%Y-%m-%dT%H:%M:%S')
+ap.add_argument('--out', default='subgoal_teaching/results/scene_check'); ap.add_argument('--tag', default=''); ap.add_argument('--chan', default='objects', choices=['objects', 'hand'])
+A = ap.parse_args(); os.makedirs(A.out, exist_ok=True); set_channel(A.chan); t0 = time.strftime('%Y-%m-%dT%H:%M:%S')
 d = np.load(os.path.expanduser('~/.ogbench/data/scene-play-v0.npz')); obs = d['observations']; starts, ends = traj_bounds_raw(d['terminals'])
 rng = np.random.default_rng(A.seed); trajs = rng.permutation(len(ends))[:A.n_traj]
 graphs, radii, msgs, zruns_all = [], [], [], []
@@ -48,7 +48,7 @@ print('task | start room -> goal room | own graph reaches goal (agents 0..3) | m
 for t, name, cz, gz in tasks:
     own = [path_cost(g.local_planner_costs(), cz, gz) for g in graphs]; mc = path_cost(merged, cz, gz)
     near = [bool(np.linalg.norm(g.C - gz, axis=1).min() <= r) if len(g.C) else False for g, r in zip(graphs, radii)]
-    sr, gr = int(room(np.zeros(40) + np.r_[np.zeros(36), cz[5], 0, cz[6], 0])), int(room(np.r_[np.zeros(36), gz[5], 0, gz[6], 0]))
+    sr, gr = int(room(np.zeros(40) + np.r_[np.zeros(36), cz[-2], 0, cz[-1], 0])), int(room(np.r_[np.zeros(36), gz[-2], 0, gz[-1], 0]))  # drawer, window: the last two channel entries for both channel kinds
     rec = dict(task=t, name=name, start_room=sr, goal_room=gr, own_cost=[None if c is None else float(c) for c in own], merged_cost=None if mc is None else float(mc), goal_near_own_node=near, start=cz.tolist(), goal=gz.tolist())
     out['tasks'].append(rec); print(t, name, f'{sr}->{gr}', ['-' if c is None else round(c) for c in own], '-' if mc is None else round(mc), near, flush=True)
 json.dump(out, open(f'{A.out}/check{A.tag}_m{A.margin}_s{A.seed}.json', 'w')); print('DONE')

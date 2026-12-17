@@ -19,7 +19,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', 
 ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0')
 ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--cell', type=float, default=2.0); ap.add_argument('--ahead', type=int, default=2); ap.add_argument('--min_count', type=int, default=2)
-ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25); ap.add_argument('--chan', default='objects', choices=['objects', 'hand'], help='scene channel: objects | hand (effector xyz + objects); must match the controllers'); ap.add_argument('--moving', type=float, default=0.0, help='node radius from windows whose channel moved more than this (scene: 0.1, as in scene_graph_check.py; 0 = all windows)'); ap.add_argument('--first_centres', action='store_true', help='abstract graph: node centre = first point seen (old behaviour) instead of the running mean')
+ap.add_argument('--radius_frac', type=float, default=0.5, help='learned abstraction: node radius = frac x median displacement over --horizon steps in the agent\'s own data'); ap.add_argument('--horizon', type=int, default=25); ap.add_argument('--chan', default='objects', choices=['objects', 'hand'], help='scene channel: objects | hand (effector xyz + objects); must match the controllers'); ap.add_argument('--graph_chan', default='', choices=['', 'objects', 'hand'], help='scene: channel the abstract graph is built in (default --chan); objects with --chan hand = shared object map + private grounding (st/grounding.py)'); ap.add_argument('--ground_eps', type=float, default=0.5); ap.add_argument('--ground_max', type=int, default=50); ap.add_argument('--ground_steps', type=int, default=3000); ap.add_argument('--moving', type=float, default=0.0, help='node radius from windows whose channel moved more than this (scene: 0.1, as in scene_graph_check.py; 0 = all windows)'); ap.add_argument('--first_centres', action='store_true', help='abstract graph: node centre = first point seen (old behaviour) instead of the running mean')
 ap.add_argument('--arms', default='own_high,graph_local,graph_merged'); ap.add_argument('--tag', default='')
 ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma separated; default: quadrants 0..n_agents-1 of <run_dir> with --env')
 ap.add_argument('--merge_radius', default='mean', help='server merge radius for the learned abstraction: mean|min|max of the agents\' radii, or own = a merged graph per receiver at its own radius')
@@ -34,7 +34,10 @@ ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: al
 A = ap.parse_args()
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config(); cfg.rel_low = A.rel_low
-if A.domain == 'scene': from scene_regions import configure, scene_region_runs, channel; configure(cfg, A.chan)
+if A.domain == 'scene':
+    from scene_regions import configure, scene_region_runs, channel, channel_of; configure(cfg, A.chan)
+    gchan = channel_of(A.graph_chan or A.chan); GROUND = bool(A.graph_chan) and A.graph_chan != A.chan
+    if GROUND: import grounding
 cpu = jax.devices('cpu')[0]
 SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]
 BODY = {}
@@ -43,7 +46,7 @@ def body(name):
     if name not in BODY:
         env, train, _ = make_env_and_datasets(name); starts, ends = traj_bounds(train)
         src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]  # same split as pilot.py
-        BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=channel(train['observations']) if A.domain == 'scene' else np.asarray(train['observations'])[:, :2],
+        BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=gchan(train['observations']) if A.domain == 'scene' else np.asarray(train['observations'])[:, :2],
                           tmpl=HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg), adim=train['actions'].shape[-1])
     return BODY[name]
 def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
@@ -52,13 +55,19 @@ def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.networ
 def encoder(ag):
     f = jax.jit(lambda ag, s: ag.phi(s))
     return lambda X: np.concatenate([np.asarray(f(ag, np.asarray(X[i:i + 8192], np.float32))) for i in range(0, len(X), 8192)])
-graphs, agraphs, radii, AGENTS, node_xy = [], [], [], [], []
+graphs, agraphs, radii, AGENTS, node_xy, GROUNDERS = [], [], [], [], [], []
 for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']
     idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))); runs = [B['xy'][r] for r in idx_runs]
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
     graphs.append(g); AGENTS.append(with_params(B['tmpl'], load(B['tmpl'], f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack')))
+    if A.domain == 'scene' and GROUND:  # private grounder: object-channel subgoal -> hand target, from this agent's own event pairs
+        gf = f'{d}/ground_e{A.ground_eps}_k{A.ground_max}_s{A.seed}_a{q}.npz'
+        if not os.path.exists(gf):
+            obs = np.asarray(B['train']['observations']); S_, C_, H_ = grounding.event_pairs([obs[r] for r in idx_runs], gchan, A.ground_eps, A.ground_max)
+            P, l = grounding.train(S_, C_, H_, seed=A.seed, steps=A.ground_steps); grounding.save(P, gf); print(f'agent {q}: grounder trained on {len(S_)} event pairs, mse {l:.4f}', flush=True)
+        GROUNDERS.append(grounding.grounder(grounding.load(gf)))
     if A.rep_dim:  # the abstraction lives in this agent's own latent
         enc = encoder(AGENTS[-1]); obs = np.asarray(B['train']['observations']); zruns = [enc(obs[r]) for r in idx_runs]
     else: zruns = runs
@@ -125,7 +134,12 @@ arms = A.arms.split(',')
 for j, (d, e, q, st) in enumerate(SPEC):
     B = body(e); M = action_map(int(q), B['adim']); ag = AGENTS[j]; r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
     if A.rep_dim: enc = encoder(ag); wrap = lambda plan: (lambda ob, g: plan(enc(ob[None])[0], enc(g[None])[0]))
-    elif A.domain == 'scene': wrap = lambda plan: (lambda ob, g: plan(channel(ob), channel(g)))
+    elif A.domain == 'scene' and GROUND:
+        def wrap(plan, h=GROUNDERS[j]):
+            def p(ob, g):
+                c, ok = plan(gchan(ob), gchan(g)); return np.concatenate([h(ob, c), c]).astype(np.float32), ok  # [hand*, c*]: the 10-d hand-channel subgoal
+            return p
+    elif A.domain == 'scene': wrap = lambda plan: (lambda ob, g: plan(gchan(ob), gchan(g)))
     else: wrap = lambda plan: plan
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
