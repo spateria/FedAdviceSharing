@@ -167,9 +167,10 @@ def evaluate(env, ag, M, plan):
                 else:
                     w, ok = plan(ob, g); nopath += (not ok); a = full_act(ag, ob, np.asarray(w, np.float32), sk) if A.stock else low_act(ag, ob, np.asarray(w, np.float32), sk)
                     if A.trace and A.domain in ('scene', 'cube'):
-                        same = np.allclose(w, g); key_w = 'G' if same else tuple(np.round(np.asarray(w)[:3], 3)); tr['on_goal'] += same; tr['picks'].add(key_w)
+                        wc = gchan(w) if np.shape(w) == np.shape(g) else np.asarray(w, np.float32)  # stock: w is a full observation; rel_low: w is the channel target
+                        same = np.allclose(wc, gchan(g)); key_w = 'G' if same else tuple(np.round(wc[:3], 3)); tr['on_goal'] += same; tr['picks'].add(key_w)
                         if tr['last'] is not None and key_w != tr['last']: tr['switch'] += 1
-                        tr['last'] = key_w; tr['mind'] = min(tr['mind'], float(np.linalg.norm(gchan(ob) - gchan(w)))) if not same else tr['mind']
+                        tr['last'] = key_w; tr['mind'] = min(tr['mind'], float(np.linalg.norm(gchan(ob) - wc))) if not same else tr['mind']
                 ob, _, term, trunc, info = env.step(np.clip(M.T @ np.asarray(a), -1, 1)); done = term or trunc
             succ.append(float(info['success'])); ln.append(n)
             if A.trace and A.domain in ('scene', 'cube'): print(f'  trace task {task} success {int(info["success"])} steps {n} distinct_goals {len(tr["picks"])} switches {tr["switch"]} steps_on_true_goal {tr["on_goal"]} min_dist_to_pick {tr["mind"]:.2f} final_dist_to_goal {float(np.linalg.norm(gchan(ob) - gchan(g))):.2f}', flush=True)
