@@ -23,7 +23,7 @@ cfg = get_config(); cfg.subgoal_steps = 10; cfg.high_alpha = 3.0; cfg.low_alpha 
 env, train, _ = make_env_and_datasets(A.env); obs = np.asarray(train['observations']); starts, ends = traj_bounds(train)
 src = np.arange(len(ends)) if A.n_traj == 0 else np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
 def segments(idx):
-    idx = np.unique(idx); cut = np.flatnonzero(np.diff(idx) != 1) + 1; return [r for r in np.split(idx, cut) if len(r) >= A.min_run]
+    idx = np.unique(idx); cut = np.flatnonzero((np.diff(idx) != 1) | np.isin(idx[:-1], ends)) + 1; return [r for r in np.split(idx, cut) if len(r) >= A.min_run]  # split at index gaps and at trajectory ends (adjacent trajectories are contiguous in index space)
 if A.arm.startswith('room'): runs = scene_region_runs(obs, starts, ends, src, int(A.arm[4:]), A.margin, A.min_run)
 elif A.arm == 'pooled': runs = segments(np.concatenate([np.concatenate(scene_region_runs(obs, starts, ends, src, j, A.margin, A.min_run)) for j in range(4)]))
 elif A.arm == 'full': runs = [np.arange(starts[t], ends[t] + 1) for t in src]
