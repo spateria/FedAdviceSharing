@@ -32,7 +32,7 @@ ap.add_argument('--extra', default='', help='map-only senders (no controller): q
 ap.add_argument('--reliable', type=float, default=0.0, help='server reliability rule (AbstractGraph.filter_unreliable) with this violation-rate threshold; 0 = plain union')
 ap.add_argument('--reliable_strict', action='store_true', help='with --reliable: an untrusted sender keeps only the edges another sender confirms')
 ap.add_argument('--stock', action='store_true', help='scene: receivers are stock OGBench HIQL agents trained by st/scene_stock.py (files room<q>_s<seed>_step<step>.msgpack, or pooled_... with --arm_prefix pooled); the planner hands the stock hierarchical policy a node exemplar state as its goal (no low-actor replacement, no grounding)')
-ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: channel = object configuration (st/scene_regions.py), regions = drawer/window rooms; grid arms (graph_*) do not apply')
+ap.add_argument('--regions', default='strips', choices=['strips', 'quadrants'], help='cube: region split (st/cube_regions.py)'); ap.add_argument('--domain', default='maze', choices=['maze', 'scene', 'cube'], help='scene: channel = object configuration (st/scene_regions.py), regions = drawer/window rooms; grid arms (graph_*) do not apply')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
 ap.add_argument('--goal_mode', default='exemplar', choices=['exemplar', 'hybrid'], help='--stock: goal handed to the stock policy for a planned node: exemplar = the sender\'s own observation nearest the node centre; hybrid = the true goal observation with the channel entries overwritten by the node centre (arm pose and the rest from the true goal)')
@@ -45,6 +45,8 @@ if A.domain == 'scene':
     from scene_regions import configure, scene_region_runs, channel, channel_of; configure(cfg, A.chan)
     gchan = channel_of(A.graph_chan or A.chan); GROUND = bool(A.graph_chan) and A.graph_chan != A.chan
     if GROUND: import grounding
+elif A.domain == 'cube':
+    from cube_regions import configure, cube_region_runs, channel, channel_of, set_regions; configure(cfg); set_regions(A.regions, A.n_agents); gchan = channel_of('cube'); GROUND = False
 if A.stock:
     from agents.hiql import HIQLAgent, get_config as stock_config; scfg = stock_config(); scfg.subgoal_steps = 10; scfg.high_alpha = 3.0; scfg.low_alpha = 3.0
 cpu = jax.devices('cpu')[0]
@@ -55,7 +57,7 @@ def body(name):
     if name not in BODY:
         env, train, _ = make_env_and_datasets(name); starts, ends = traj_bounds(train)
         src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]  # same split as pilot.py
-        BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=gchan(train['observations']) if A.domain == 'scene' else np.asarray(train['observations'])[:, :2],
+        BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=gchan(train['observations']) if A.domain in ('scene', 'cube') else np.asarray(train['observations'])[:, :2],
                           tmpl=(HIQLAgent.create(0, train['observations'][:1], train['actions'][:1], scfg) if A.stock else HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg)), adim=train['actions'].shape[-1])
     return BODY[name]
 def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
@@ -73,7 +75,7 @@ SLOT = {}
 def slot(q): SLOT[q] = SLOT.get(q, -1) + 1; return SLOT[q]
 for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']; src = src[slot(q)::NSEND[q]]
-    idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))); runs = [B['xy'][r] for r in idx_runs]
+    idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else cube_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'cube' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))); runs = [B['xy'][r] for r in idx_runs]
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
     pfile = f'{d}/{"pooled" if A.arm_prefix == "pooled" else "room" + q}_s{A.seed}_step{st}.msgpack' if A.stock else f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack'
@@ -164,13 +166,13 @@ def evaluate(env, ag, M, plan):
                 if plan is None: a = full_act(ag, ob, g, sk)
                 else:
                     w, ok = plan(ob, g); nopath += (not ok); a = full_act(ag, ob, np.asarray(w, np.float32), sk) if A.stock else low_act(ag, ob, np.asarray(w, np.float32), sk)
-                    if A.trace and A.domain == 'scene':
+                    if A.trace and A.domain in ('scene', 'cube'):
                         same = np.allclose(w, g); key_w = 'G' if same else tuple(np.round(np.asarray(w)[:3], 3)); tr['on_goal'] += same; tr['picks'].add(key_w)
                         if tr['last'] is not None and key_w != tr['last']: tr['switch'] += 1
                         tr['last'] = key_w; tr['mind'] = min(tr['mind'], float(np.linalg.norm(gchan(ob) - gchan(w)))) if not same else tr['mind']
                 ob, _, term, trunc, info = env.step(np.clip(M.T @ np.asarray(a), -1, 1)); done = term or trunc
             succ.append(float(info['success'])); ln.append(n)
-            if A.trace and A.domain == 'scene': print(f'  trace task {task} success {int(info["success"])} steps {n} distinct_goals {len(tr["picks"])} switches {tr["switch"]} steps_on_true_goal {tr["on_goal"]} min_dist_to_pick {tr["mind"]:.2f} final_dist_to_goal {float(np.linalg.norm(gchan(ob) - gchan(g))):.2f}', flush=True)
+            if A.trace and A.domain in ('scene', 'cube'): print(f'  trace task {task} success {int(info["success"])} steps {n} distinct_goals {len(tr["picks"])} switches {tr["switch"]} steps_on_true_goal {tr["on_goal"]} min_dist_to_pick {tr["mind"]:.2f} final_dist_to_goal {float(np.linalg.norm(gchan(ob) - gchan(g))):.2f}', flush=True)
         res.append(float(np.mean(succ))); lens.append(float(np.mean(ln)))
     return res, (nopath, lens)
 
@@ -194,7 +196,7 @@ for j, (d, e, q, st) in enumerate(SPEC):
             def p(ob, g):
                 c, ok = plan(gchan(ob), gchan(g)); return np.concatenate([h(ob, c), c]).astype(np.float32), ok  # [hand*, c*]: the 10-d hand-channel subgoal
             return p
-    elif A.domain == 'scene': wrap = lambda plan: (lambda ob, g: plan(gchan(ob), gchan(g)))
+    elif A.domain in ('scene', 'cube'): wrap = lambda plan: (lambda ob, g: plan(gchan(ob), gchan(g)))
     else: wrap = lambda plan: plan
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
