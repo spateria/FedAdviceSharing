@@ -30,6 +30,7 @@ ap.add_argument('--source', type=int, default=0, help='single-source baseline (a
 ap.add_argument('--bridge', type=float, default=0.0, help='joining rule for disjoint regions: after the merge, connect parts of the merged graph through their closest node pair when closer than bridge x radius (0 = off)')
 ap.add_argument('--extra', default='', help='map-only senders (no controller): quadrant:kind:level per sender, comma separated; kind clean | fake (level = false edges as a fraction of its real edges, random node pairs it never traversed) | jitter (level = sigma of node-centre noise in channel units, a localisation fault) | cost (level = factor on its reported step costs). All senders of one quadrant, the receiver first, split that quadrant\'s trajectories into disjoint slices (same total data as the 4-agent fleet)')
 ap.add_argument('--reliable', type=float, default=0.0, help='server reliability rule (AbstractGraph.filter_unreliable) with this violation-rate threshold; 0 = plain union')
+ap.add_argument('--reliable_strict', action='store_true', help='with --reliable: an untrusted sender keeps only the edges another sender confirms')
 ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: channel = object configuration (st/scene_regions.py), regions = drawer/window rooms; grid arms (graph_*) do not apply')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
@@ -111,7 +112,7 @@ if A.corrupt:
     ck, cdx = A.corrupt.split(':'); amsgs[int(ck)]['nodes'] = [[c[0] + float(cdx)] + list(c[1:]) for c in amsgs[int(ck)]['nodes']]
 R = dict(mean=np.mean, min=np.min, max=np.max)
 amsgs_all, scales_all, radii_all = amsgs + xmsgs, scales + xscales, radii + xradii
-amerged_all = [AbstractGraph.merge(amsgs_all, float(R[A.merge_radius](radii_all)) if A.merge_radius != 'own' else radii[j], cost=A.cost, scales=scales_all, reliable=A.reliable) for j in range(len(SPEC))]
+amerged_all = [AbstractGraph.merge(amsgs_all, float(R[A.merge_radius](radii_all)) if A.merge_radius != 'own' else radii[j], cost=A.cost, scales=scales_all, reliable=A.reliable, strict=A.reliable_strict) for j in range(len(SPEC))]
 parts_before = [int(max(g.components())) + 1 for g in amerged_all]
 bridged = [g.bridge(A.bridge, float(np.mean(scales))) if A.bridge > 0 else 0 for g in amerged_all]
 parts_after = [int(max(g.components())) + 1 for g in amerged_all]
@@ -122,7 +123,7 @@ out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), arg
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
            agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r, scale=sc) for m, r, sc in zip(amsgs, radii, scales)], amerged=[dict(nodes=len(g.C), edges=len(g.edges)) for g in amerged_all],
            amerged_parts_before_bridge=parts_before, amerged_parts_after_bridge=parts_after, bridge_edges_added=bridged, bridge=A.bridge, margin=A.margin,
-           extra=xkinds, extra_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), fake=int(sum(m.get('fake', []))), radius=r) for m, r in zip(xmsgs, xradii)], reliable=A.reliable, audit=amerged_all[0].audit)
+           extra=xkinds, extra_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), fake=int(sum(m.get('fake', []))), radius=r) for m, r in zip(xmsgs, xradii)], reliable=A.reliable, reliable_strict=A.reliable_strict, audit=amerged_all[0].audit)
 if EXTRA or A.reliable: print('extra senders', out['extra'], out['extra_sizes'], '| audit', out['audit'], flush=True)
 print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True); print('abstract graph sizes', out['agraph_sizes'], 'merged', out['amerged'], 'parts before/after bridge', parts_before, parts_after, 'bridge edges', bridged, flush=True)
 # Fold diagnostics (x-y used only to judge the latent, never by the method): a local fold = one latent node covering x-y points spread > 2 units;

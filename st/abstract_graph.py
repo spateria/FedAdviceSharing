@@ -36,7 +36,7 @@ class AbstractGraph:
         return dict(nodes=self.C.tolist(), edges=[(i, j, float(np.median(c)), len(c)) for (i, j), c in self.edges.items() if len(c) >= min_count])
 
     @classmethod
-    def merge(cls, msgs, radius, cost='min', scales=None, reliable=0.0):
+    def merge(cls, msgs, radius, cost='min', scales=None, reliable=0.0, strict=False):
         """Server merge. cost: 'min' = cheapest reported step cost (default); 'hops' = 1 per edge (ignores reported costs);
         'calib' = step cost divided by the sender's scale (steps per unit of the shared channel), so bodies with different speeds are comparable, then min.
         reliable > 0: reliability rule (filter_unreliable) with this violation-rate threshold; needs overlap (several senders in one region)."""
@@ -54,16 +54,16 @@ class AbstractGraph:
                 e = g.edges.setdefault((min(a, b), max(a, b)), [np.inf, 0]); e[0] = min(e[0], c); e[1] += n
                 g.reporters.setdefault((min(a, b), max(a, b)), []).append((float(c), mi, bool(fk)))
         g.count = [1] * len(g.C)
-        if reliable > 0: g.filter_unreliable(reliable, len(msgs))
+        if reliable > 0: g.filter_unreliable(reliable, len(msgs), strict=strict)
         return g
 
-    def filter_unreliable(self, tau, M, near=2.0):
+    def filter_unreliable(self, tau, M, near=2.0, strict=False):
         """Reliability rule (server side, uses only the messages). A sender's edge is *unconfirmed* when it is the only sender of that
         edge although some other sender has nodes at both ends (it stood at both places and never reported going between them).
         A sender's node is *unsupported* when it is the only sender of that node although some other sender has two or more nodes
         within `near` x r (it worked all around that place and never stood there). The sender's violation rate = share of its edges
         that are unconfirmed or touch an unsupported node. Senders with rate > tau are untrusted; their unconfirmed or unsupported
-        edges are dropped (an edge is kept if any trusted sender reports it), the cost of a multi-sender edge becomes the median over
+        edges are dropped (an edge is kept if any trusted sender reports it; strict: every edge of an untrusted sender that no other sender confirms is dropped), the cost of a multi-sender edge becomes the median over
         senders (not the min), and nodes left isolated by the drop are removed. Records the audit in self.audit."""
         C = self.C; r = self.r; src = self.node_src; rep = self.reporters
         D = np.linalg.norm(C[:, None] - C[None], axis=-1)
@@ -86,7 +86,7 @@ class AbstractGraph:
         rate = viol / np.maximum(tot, 1); untrusted = rate > tau
         deg_before = {k: 0 for k in range(len(C))}
         for (a, b) in self.edges: deg_before[a] += 1; deg_before[b] += 1
-        dropped = [e for e, reps in rep.items() if flag[e] and all(untrusted[mi] for _, mi, _ in reps)]
+        dropped = [e for e, reps in rep.items() if (flag[e] or (strict and len({mi for _, mi, _ in reps}) == 1)) and all(untrusted[mi] for _, mi, _ in reps)]
         for e in dropped: del self.edges[e]
         for e, reps in rep.items():
             if e in self.edges and len({mi for _, mi, _ in reps}) >= 2: self.edges[e][0] = float(np.median([c for c, _, _ in reps]))
