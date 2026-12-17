@@ -28,6 +28,8 @@ ap.add_argument('--n_traj_agents', default='', help='unequal data: source trajec
 ap.add_argument('--corrupt', default='', help='k:dx = agent k reports its nodes shifted by dx along x (a localisation fault); tests the naive union')
 ap.add_argument('--source', type=int, default=0, help='single-source baseline (arms graph_single, agraph_single): the graph of this one agent, frozen, is handed to every receiver (Shi and Li 2026 design, no server merge)')
 ap.add_argument('--bridge', type=float, default=0.0, help='joining rule for disjoint regions: after the merge, connect parts of the merged graph through their closest node pair when closer than bridge x radius (0 = off)')
+ap.add_argument('--extra', default='', help='map-only senders (no controller): quadrant:kind:level per sender, comma separated; kind clean | fake (level = false edges as a fraction of its real edges, random node pairs it never traversed) | jitter (level = sigma of node-centre noise in channel units, a localisation fault) | cost (level = factor on its reported step costs). All senders of one quadrant, the receiver first, split that quadrant\'s trajectories into disjoint slices (same total data as the 4-agent fleet)')
+ap.add_argument('--reliable', type=float, default=0.0, help='server reliability rule (AbstractGraph.filter_unreliable) with this violation-rate threshold; 0 = plain union')
 ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: channel = object configuration (st/scene_regions.py), regions = drawer/window rooms; grid arms (graph_*) do not apply')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
@@ -56,8 +58,14 @@ def encoder(ag):
     f = jax.jit(lambda ag, s: ag.phi(s))
     return lambda X: np.concatenate([np.asarray(f(ag, np.asarray(X[i:i + 8192], np.float32))) for i in range(0, len(X), 8192)])
 graphs, agraphs, radii, AGENTS, node_xy, GROUNDERS = [], [], [], [], [], []
+EXTRA = [x.split(':') for x in A.extra.split(',')] if A.extra else []
+NSEND = {}  # quadrant -> number of senders (receiver + map-only extras); each sender gets a disjoint slice of the quadrant's source trajectories
+for sp in SPEC: NSEND[sp[2]] = NSEND.get(sp[2], 0) + 1
+for q, _, _ in EXTRA: NSEND[q] = NSEND.get(q, 0) + 1
+SLOT = {}
+def slot(q): SLOT[q] = SLOT.get(q, -1) + 1; return SLOT[q]
 for d, e, q, st in SPEC:
-    B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']
+    B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']; src = src[slot(q)::NSEND[q]]
     idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))); runs = [B['xy'][r] for r in idx_runs]
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
@@ -78,13 +86,32 @@ for d, e, q, st in SPEC:
     for Z, XY in zip(zruns, runs):
         for z, xy in zip(Z, XY): k = ag.assign(z, create=False); xy_sum[k] += xy; xy_sq[k] += xy ** 2; n[k] += 1
     node_xy.append(dict(mean=xy_sum / np.maximum(n, 1)[:, None], std=np.sqrt(np.maximum(xy_sq / np.maximum(n, 1)[:, None] - (xy_sum / np.maximum(n, 1)[:, None]) ** 2, 0))))
+xmsgs, xscales, xradii, xkinds = [], [], [], []  # map-only senders (--extra), maze domain
+rng = np.random.default_rng(1000 + A.seed)
+for q, kind, level in EXTRA:
+    e = next(sp[1] for sp in SPEC if sp[2] == q); B = body(e); src = B['src'][slot(q)::NSEND[q]]
+    idx_runs = region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e)); runs = [B['xy'][r] for r in idx_runs]
+    r = horizon_radius(runs, A.horizon, A.radius_frac, A.moving); ag = AbstractGraph(r, mean_centres=not A.first_centres)
+    for Z in runs: ag.add_run(Z)
+    m = ag.message(A.min_count); lv = float(level)
+    if kind == 'fake':  # reports connections it never traversed: random node pairs, cost drawn from its real edges
+        nE = len(m['edges']); nN = len(m['nodes']); have = {(i, j) for i, j, _, _ in m['edges']}; costs = [c for _, _, c, _ in m['edges']]; fk = [False] * nE
+        while sum(fk) < round(lv * nE):
+            i, j = sorted(int(x) for x in rng.integers(0, nN, 2))
+            if i == j or (i, j) in have: continue
+            have.add((i, j)); m['edges'].append((i, j, float(rng.choice(costs)), A.min_count)); fk.append(True)
+        m['fake'] = fk
+    elif kind == 'jitter': m['nodes'] = (np.asarray(m['nodes']) + rng.normal(0, lv, np.asarray(m['nodes']).shape)).tolist()
+    elif kind == 'cost': m['edges'] = [(i, j, c * lv, n) for i, j, c, n in m['edges']]
+    xmsgs.append(m); xradii.append(r); xscales.append(A.horizon / (r / A.radius_frac)); xkinds.append(f'{q}:{kind}:{level}')
 msgs = [g.message() for g in graphs]; merged = SubgoalGraph.merge(msgs, cell=A.cell, origin=-2.0)
 samebody = [SubgoalGraph.merge([m for m, sp in zip(msgs, SPEC) if sp[1] == e], cell=A.cell, origin=-2.0) for _, e, _, _ in SPEC]
 amsgs = [g.message(A.min_count) for g in agraphs]; scales = [A.horizon / (r / A.radius_frac) for r in radii]  # steps per unit of the shared channel, per agent
 if A.corrupt:
     ck, cdx = A.corrupt.split(':'); amsgs[int(ck)]['nodes'] = [[c[0] + float(cdx)] + list(c[1:]) for c in amsgs[int(ck)]['nodes']]
 R = dict(mean=np.mean, min=np.min, max=np.max)
-amerged_all = [AbstractGraph.merge(amsgs, float(R[A.merge_radius](radii)) if A.merge_radius != 'own' else radii[j], cost=A.cost, scales=scales) for j in range(len(SPEC))]
+amsgs_all, scales_all, radii_all = amsgs + xmsgs, scales + xscales, radii + xradii
+amerged_all = [AbstractGraph.merge(amsgs_all, float(R[A.merge_radius](radii_all)) if A.merge_radius != 'own' else radii[j], cost=A.cost, scales=scales_all, reliable=A.reliable) for j in range(len(SPEC))]
 parts_before = [int(max(g.components())) + 1 for g in amerged_all]
 bridged = [g.bridge(A.bridge, float(np.mean(scales))) if A.bridge > 0 else 0 for g in amerged_all]
 parts_after = [int(max(g.components())) + 1 for g in amerged_all]
@@ -94,7 +121,9 @@ asame = [AbstractGraph.merge([m for m, sp in zip(amsgs, SPEC) if sp[1] == e], fl
 out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
            agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r, scale=sc) for m, r, sc in zip(amsgs, radii, scales)], amerged=[dict(nodes=len(g.C), edges=len(g.edges)) for g in amerged_all],
-           amerged_parts_before_bridge=parts_before, amerged_parts_after_bridge=parts_after, bridge_edges_added=bridged, bridge=A.bridge, margin=A.margin)
+           amerged_parts_before_bridge=parts_before, amerged_parts_after_bridge=parts_after, bridge_edges_added=bridged, bridge=A.bridge, margin=A.margin,
+           extra=xkinds, extra_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), fake=int(sum(m.get('fake', []))), radius=r) for m, r in zip(xmsgs, xradii)], reliable=A.reliable, audit=amerged_all[0].audit)
+if EXTRA or A.reliable: print('extra senders', out['extra'], out['extra_sizes'], '| audit', out['audit'], flush=True)
 print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True); print('abstract graph sizes', out['agraph_sizes'], 'merged', out['amerged'], 'parts before/after bridge', parts_before, parts_after, 'bridge edges', bridged, flush=True)
 # Fold diagnostics (x-y used only to judge the latent, never by the method): a local fold = one latent node covering x-y points spread > 2 units;
 # a merge fold = one merged node joining nodes of different agents whose x-y centres are > 4 units apart (the server glued places that are not the same place).

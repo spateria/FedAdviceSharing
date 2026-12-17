@@ -36,19 +36,71 @@ class AbstractGraph:
         return dict(nodes=self.C.tolist(), edges=[(i, j, float(np.median(c)), len(c)) for (i, j), c in self.edges.items() if len(c) >= min_count])
 
     @classmethod
-    def merge(cls, msgs, radius, cost='min', scales=None):
+    def merge(cls, msgs, radius, cost='min', scales=None, reliable=0.0):
         """Server merge. cost: 'min' = cheapest reported step cost (default); 'hops' = 1 per edge (ignores reported costs);
-        'calib' = step cost divided by the sender's scale (steps per unit of the shared channel), so bodies with different speeds are comparable, then min."""
-        g = cls(radius)
+        'calib' = step cost divided by the sender's scale (steps per unit of the shared channel), so bodies with different speeds are comparable, then min.
+        reliable > 0: reliability rule (filter_unreliable) with this violation-rate threshold; needs overlap (several senders in one region)."""
+        g = cls(radius); g.node_src = []; g.reporters = {}; g.audit = {}
         for mi, m in enumerate(msgs):
             idx = [g.assign(np.asarray(c, np.float32)) for c in m['nodes']]
-            for i, j, c, n in m['edges']:
+            while len(g.node_src) < len(g.C): g.node_src.append(set())
+            for k in idx: g.node_src[k].add(mi)
+            fake = m.get('fake', [False] * len(m['edges']))
+            for (i, j, c, n), fk in zip(m['edges'], fake):
                 a, b = idx[i], idx[j]
                 if a == b: continue
                 if cost == 'hops': c = 1.0
                 elif cost == 'calib': c = c / scales[mi]
                 e = g.edges.setdefault((min(a, b), max(a, b)), [np.inf, 0]); e[0] = min(e[0], c); e[1] += n
-        g.count = [1] * len(g.C); return g
+                g.reporters.setdefault((min(a, b), max(a, b)), []).append((float(c), mi, bool(fk)))
+        g.count = [1] * len(g.C)
+        if reliable > 0: g.filter_unreliable(reliable, len(msgs))
+        return g
+
+    def filter_unreliable(self, tau, M, near=2.0):
+        """Reliability rule (server side, uses only the messages). A sender's edge is *unconfirmed* when it is the only sender of that
+        edge although some other sender has nodes at both ends (it stood at both places and never reported going between them).
+        A sender's node is *unsupported* when it is the only sender of that node although some other sender has two or more nodes
+        within `near` x r (it worked all around that place and never stood there). The sender's violation rate = share of its edges
+        that are unconfirmed or touch an unsupported node. Senders with rate > tau are untrusted; their unconfirmed or unsupported
+        edges are dropped (an edge is kept if any trusted sender reports it), the cost of a multi-sender edge becomes the median over
+        senders (not the min), and nodes left isolated by the drop are removed. Records the audit in self.audit."""
+        C = self.C; r = self.r; src = self.node_src; rep = self.reporters
+        D = np.linalg.norm(C[:, None] - C[None], axis=-1)
+        has = np.zeros((M, len(C)), bool)
+        for k, s in enumerate(src):
+            for mi in s: has[mi, k] = True
+        unsupported = np.zeros(len(C), bool)
+        for k in range(len(C)):
+            if len(src[k]) == 1:
+                mi = next(iter(src[k])); others = [m for m in range(M) if m != mi and (has[m] & (D[k] <= near * r)).sum() >= 2]
+                unsupported[k] = len(others) > 0
+        flag = {}
+        for (a, b), reps in rep.items():
+            senders = {mi for _, mi, _ in reps}
+            unconf = len(senders) == 1 and any(has[m, a] and has[m, b] for m in range(M) if m not in senders)
+            flag[(a, b)] = unconf or (len(senders) == 1 and (unsupported[a] or unsupported[b]))
+        viol = np.zeros(M); tot = np.zeros(M)
+        for e, reps in rep.items():
+            for mi in {mi for _, mi, _ in reps}: tot[mi] += 1; viol[mi] += flag[e]
+        rate = viol / np.maximum(tot, 1); untrusted = rate > tau
+        deg_before = {k: 0 for k in range(len(C))}
+        for (a, b) in self.edges: deg_before[a] += 1; deg_before[b] += 1
+        dropped = [e for e, reps in rep.items() if flag[e] and all(untrusted[mi] for _, mi, _ in reps)]
+        for e in dropped: del self.edges[e]
+        for e, reps in rep.items():
+            if e in self.edges and len({mi for _, mi, _ in reps}) >= 2: self.edges[e][0] = float(np.median([c for c, _, _ in reps]))
+        isfake = lambda e: any(fk for _, _, fk in rep[e])
+        self.audit = dict(rate=rate.tolist(), untrusted=untrusted.tolist(), edges_before=len(rep), dropped=len(dropped),
+                          dropped_fake=sum(isfake(e) for e in dropped), dropped_real=sum(not isfake(e) for e in dropped),
+                          kept_fake=sum(isfake(e) for e in self.edges), kept_real=sum(not isfake(e) for e in self.edges), unsupported_nodes=int(unsupported.sum()))
+        deg = {k: 0 for k in range(len(C))}
+        for (a, b) in self.edges: deg[a] += 1; deg[b] += 1
+        keep = [k for k in range(len(C)) if deg[k] > 0 or deg_before[k] == 0]
+        if len(keep) < len(C):
+            new = {k: i for i, k in enumerate(keep)}; self.C = C[keep]; self.count = [1] * len(keep); self.node_src = [src[k] for k in keep]
+            self.edges = {(new[a], new[b]): v for (a, b), v in self.edges.items()}; self.reporters = {(new[a], new[b]): v for (a, b), v in rep.items() if a in new and b in new}
+            self.audit['nodes_removed'] = len(C) - len(keep)
 
     def components(self):
         """Connected parts of the graph (node index -> part id)."""
