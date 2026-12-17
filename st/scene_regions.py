@@ -5,10 +5,17 @@
 # toggle (a jump of BS sqrt 2) is never covered by one node. Regions: the four configurations of the sliders (drawer open or shut,
 # window open or shut), split at the midpoints; agent j only sees runs inside room j widened by `margin` slider units.
 import numpy as np
-BS = 3.0; CH = [19, 20, 21, 29, 33, 36, 38]; DRAWER_MID = -1.45; WINDOW_MID = 1.5  # drawer range -2.95 (open) .. 0 (shut); window 0 (shut) .. 3.0 (open)
+BS = 3.0; DRAWER_MID = -1.45; WINDOW_MID = 1.5  # drawer range -2.95 (open) .. 0 (shut); window 0 (shut) .. 3.0 (open)
+OBJ = [19, 20, 21, 29, 33, 36, 38]; HAND = [12, 13, 14]  # effector xyz, already (pos - centre) x 10 like the cube
+KINDS = dict(objects=(OBJ, (1., 1., 1., BS, BS, 1., 1.)),  # 7-d: object configuration only
+             hand=(HAND + OBJ, (1., 1., 1.) + (1., 1., 1., BS, BS, 1., 1.)))  # 10-d: hand position + objects (the analogue of the maze channel, which is the body's position)
+KIND = 'objects'; CH, SCALE = KINDS[KIND]
+
+def set_channel(kind):
+    global KIND, CH, SCALE; KIND = kind; CH, SCALE = KINDS[kind]; return CH
 
 def channel(obs):
-    obs = np.asarray(obs, np.float32); c = obs[..., CH].copy(); c[..., 3:5] *= BS; return c
+    obs = np.asarray(obs, np.float32); return obs[..., CH] * np.asarray(SCALE, np.float32)
 
 def room(obs):
     """0: both shut, 1: window open, 2: drawer open, 3: both open."""
@@ -28,8 +35,6 @@ def scene_region_runs(obs, starts, ends, trajs, j, margin=0.5, min_run=20):
         runs += [a[b:e] for b, e in zip(edges[::2], edges[1::2]) if e - b >= min_run]
     return runs
 
-SCALE = (1., 1., 1., BS, BS, 1., 1.)
-
-def configure(cfg):
-    """HIQL settings for scene-play: object channel for the low actor, subgoal_steps 10 as in ogbench impls/hyperparameters.sh."""
-    cfg.chan = tuple(CH); cfg.chan_scale = SCALE; cfg.subgoal_steps = 10; return cfg
+def configure(cfg, kind='objects'):
+    """HIQL settings for scene-play: the shared channel (objects | hand) for the low actor, subgoal_steps 10 as in ogbench impls/hyperparameters.sh."""
+    set_channel(kind); cfg.chan = tuple(CH); cfg.chan_scale = tuple(SCALE); cfg.subgoal_steps = 10; return cfg
