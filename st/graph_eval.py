@@ -35,6 +35,9 @@ ap.add_argument('--stock', action='store_true', help='scene: receivers are stock
 ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: channel = object configuration (st/scene_regions.py), regions = drawer/window rooms; grid arms (graph_*) do not apply')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
+ap.add_argument('--goal_mode', default='exemplar', choices=['exemplar', 'hybrid'], help='--stock: goal handed to the stock policy for a planned node: exemplar = the sender\'s own observation nearest the node centre; hybrid = the true goal observation with the channel entries overwritten by the node centre (arm pose and the rest from the true goal)')
+ap.add_argument('--reach_mult', type=float, default=0.0, help='planner reach = reach_mult x node radius (0 = radius / radius_frac, the default of 2 radii)')
+ap.add_argument('--trace', action='store_true', help='print one line per evaluation episode: picks, node switches, steps on the true goal, final channel distance to the goal')
 A = ap.parse_args()
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config(); cfg.rel_low = A.rel_low
@@ -155,14 +158,19 @@ def evaluate(env, ag, M, plan):
     for task in range(1, 6):
         succ = []; ln = []
         for _ in range(A.episodes):
-            ob, info = env.reset(options=dict(task_id=task)); g = info['goal']; done = False; n = 0
+            ob, info = env.reset(options=dict(task_id=task)); g = info['goal']; done = False; n = 0; tr = dict(switch=0, on_goal=0, picks=set(), last=None, mind=np.inf)
             while not done:
                 key, sk = jax.random.split(key); n += 1
                 if plan is None: a = full_act(ag, ob, g, sk)
                 else:
                     w, ok = plan(ob, g); nopath += (not ok); a = full_act(ag, ob, np.asarray(w, np.float32), sk) if A.stock else low_act(ag, ob, np.asarray(w, np.float32), sk)
+                    if A.trace and A.domain == 'scene':
+                        same = np.allclose(w, g); key_w = 'G' if same else tuple(np.round(np.asarray(w)[:3], 3)); tr['on_goal'] += same; tr['picks'].add(key_w)
+                        if tr['last'] is not None and key_w != tr['last']: tr['switch'] += 1
+                        tr['last'] = key_w; tr['mind'] = min(tr['mind'], float(np.linalg.norm(gchan(ob) - gchan(w)))) if not same else tr['mind']
                 ob, _, term, trunc, info = env.step(np.clip(M.T @ np.asarray(a), -1, 1)); done = term or trunc
             succ.append(float(info['success'])); ln.append(n)
+            if A.trace and A.domain == 'scene': print(f'  trace task {task} success {int(info["success"])} steps {n} distinct_goals {len(tr["picks"])} switches {tr["switch"]} steps_on_true_goal {tr["on_goal"]} min_dist_to_pick {tr["mind"]:.2f} final_dist_to_goal {float(np.linalg.norm(gchan(ob) - gchan(g))):.2f}', flush=True)
         res.append(float(np.mean(succ))); lens.append(float(np.mean(ln)))
     return res, (nopath, lens)
 
@@ -172,7 +180,13 @@ for j, (d, e, q, st) in enumerate(SPEC):
     if A.stock:
         def wrap(plan, G):  # plan gives a node index; the stock policy's goal is that node's exemplar state, or the true goal
             def p(ob, g):
-                k, ok = plan(gchan(ob), gchan(g)); return (g if k < 0 else G.X[k]), ok
+                k, ok = plan(gchan(ob), gchan(g))
+                if k < 0: return g, ok
+                if A.goal_mode == 'exemplar': return G.X[k], ok
+                import scene_regions as SR; ch, sc = SR.KINDS[A.graph_chan or A.chan]; h = np.array(g, np.float32); h[list(ch)] = G.C[k] / np.asarray(sc, np.float32)
+                if 29 in ch: h[28] = 1.0 - h[29]
+                if 33 in ch: h[32] = 1.0 - h[33]
+                return h, ok  # hybrid: true goal with the node's object configuration
             return p
     elif A.rep_dim: enc = encoder(ag); wrap = lambda plan: (lambda ob, g: plan(enc(ob[None])[0], enc(g[None])[0]))
     elif A.domain == 'scene' and GROUND:
@@ -186,7 +200,7 @@ for j, (d, e, q, st) in enumerate(SPEC):
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
         if arm.startswith('agraph'):
             Gs = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm]
-            plan = wrap(Gs.planner(radii[j] / A.radius_frac, index=True), Gs) if A.stock else wrap(Gs.planner(radii[j] / A.radius_frac))  # reach = this agent's median horizon displacement
+            reach = radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac; plan = wrap(Gs.planner(reach, index=True), Gs) if A.stock else wrap(Gs.planner(reach))  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
