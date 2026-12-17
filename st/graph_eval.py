@@ -31,6 +31,7 @@ ap.add_argument('--bridge', type=float, default=0.0, help='joining rule for disj
 ap.add_argument('--extra', default='', help='map-only senders (no controller): quadrant:kind:level per sender, comma separated; kind clean | fake (level = false edges as a fraction of its real edges, random node pairs it never traversed) | jitter (level = sigma of node-centre noise in channel units, a localisation fault) | cost (level = factor on its reported step costs). All senders of one quadrant, the receiver first, split that quadrant\'s trajectories into disjoint slices (same total data as the 4-agent fleet)')
 ap.add_argument('--reliable', type=float, default=0.0, help='server reliability rule (AbstractGraph.filter_unreliable) with this violation-rate threshold; 0 = plain union')
 ap.add_argument('--reliable_strict', action='store_true', help='with --reliable: an untrusted sender keeps only the edges another sender confirms')
+ap.add_argument('--stock', action='store_true', help='scene: receivers are stock OGBench HIQL agents trained by st/scene_stock.py (files room<q>_s<seed>_step<step>.msgpack, or pooled_... with --arm_prefix pooled); the planner hands the stock hierarchical policy a node exemplar state as its goal (no low-actor replacement, no grounding)')
 ap.add_argument('--domain', default='maze', choices=['maze', 'scene'], help='scene: channel = object configuration (st/scene_regions.py), regions = drawer/window rooms; grid arms (graph_*) do not apply')
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
@@ -41,6 +42,8 @@ if A.domain == 'scene':
     from scene_regions import configure, scene_region_runs, channel, channel_of; configure(cfg, A.chan)
     gchan = channel_of(A.graph_chan or A.chan); GROUND = bool(A.graph_chan) and A.graph_chan != A.chan
     if GROUND: import grounding
+if A.stock:
+    from agents.hiql import HIQLAgent, get_config as stock_config; scfg = stock_config(); scfg.subgoal_steps = 10; scfg.high_alpha = 3.0; scfg.low_alpha = 3.0
 cpu = jax.devices('cpu')[0]
 SPEC = [(a.split(':') + [str(A.step)])[:4] for a in A.agents.split(',')] if A.agents else [[A.dir, A.env, str(q), str(A.step)] for q in range(A.n_agents)]
 BODY = {}
@@ -50,7 +53,7 @@ def body(name):
         env, train, _ = make_env_and_datasets(name); starts, ends = traj_bounds(train)
         src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]  # same split as pilot.py
         BODY[name] = dict(env=env, train=train, starts=starts, ends=ends, src=src, xy=gchan(train['observations']) if A.domain == 'scene' else np.asarray(train['observations'])[:, :2],
-                          tmpl=HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg), adim=train['actions'].shape[-1])
+                          tmpl=(HIQLAgent.create(0, train['observations'][:1], train['actions'][:1], scfg) if A.stock else HIQLXY.create(0, train['observations'][:1], train['actions'][:1], cfg)), adim=train['actions'].shape[-1])
     return BODY[name]
 def load(tmpl, f): return flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read())
 def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.network.replace(params=p)), cpu)
@@ -70,7 +73,8 @@ for d, e, q, st in SPEC:
     idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))); runs = [B['xy'][r] for r in idx_runs]
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
-    graphs.append(g); AGENTS.append(with_params(B['tmpl'], load(B['tmpl'], f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack')))
+    pfile = f'{d}/{"pooled" if A.arm_prefix == "pooled" else "room" + q}_s{A.seed}_step{st}.msgpack' if A.stock else f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack'
+    graphs.append(g); AGENTS.append(with_params(B['tmpl'], load(B['tmpl'], pfile)))
     if A.domain == 'scene' and GROUND:  # private grounder: object-channel subgoal -> hand target, from this agent's own event pairs
         gf = f'{d}/ground_e{A.ground_eps}_k{A.ground_max}_s{A.seed}_a{q}.npz'
         if not os.path.exists(gf):
@@ -82,6 +86,7 @@ for d, e, q, st in SPEC:
     else: zruns = runs
     r = horizon_radius(zruns, A.horizon, A.radius_frac, A.moving); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in zruns: ag.add_run(Z)
+    if A.stock: ag.set_exemplars(zruns, [np.asarray(B['train']['observations'])[rr] for rr in idx_runs])
     agraphs.append(ag); radii.append(r)
     xy_sum = np.zeros((len(ag.C), runs[0].shape[1])); xy_sq = np.zeros_like(xy_sum); n = np.zeros(len(ag.C))  # diagnostic only: where each latent node sits in x-y (never used by the method)
     for Z, XY in zip(zruns, runs):
@@ -155,7 +160,7 @@ def evaluate(env, ag, M, plan):
                 key, sk = jax.random.split(key); n += 1
                 if plan is None: a = full_act(ag, ob, g, sk)
                 else:
-                    w, ok = plan(ob, g); nopath += (not ok); a = low_act(ag, ob, np.asarray(w, np.float32), sk)
+                    w, ok = plan(ob, g); nopath += (not ok); a = full_act(ag, ob, np.asarray(w, np.float32), sk) if A.stock else low_act(ag, ob, np.asarray(w, np.float32), sk)
                 ob, _, term, trunc, info = env.step(np.clip(M.T @ np.asarray(a), -1, 1)); done = term or trunc
             succ.append(float(info['success'])); ln.append(n)
         res.append(float(np.mean(succ))); lens.append(float(np.mean(ln)))
@@ -163,8 +168,13 @@ def evaluate(env, ag, M, plan):
 
 arms = A.arms.split(',')
 for j, (d, e, q, st) in enumerate(SPEC):
-    B = body(e); M = action_map(int(q), B['adim']); ag = AGENTS[j]; r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
-    if A.rep_dim: enc = encoder(ag); wrap = lambda plan: (lambda ob, g: plan(enc(ob[None])[0], enc(g[None])[0]))
+    B = body(e); M = np.eye(B['adim'], dtype=np.float32) if A.stock else action_map(int(q), B['adim']); ag = AGENTS[j]; r = dict(agent=j, env=e, quadrant=int(q), step=int(st))
+    if A.stock:
+        def wrap(plan, G):  # plan gives a node index; the stock policy's goal is that node's exemplar state, or the true goal
+            def p(ob, g):
+                k, ok = plan(gchan(ob), gchan(g)); return (g if k < 0 else G.X[k]), ok
+            return p
+    elif A.rep_dim: enc = encoder(ag); wrap = lambda plan: (lambda ob, g: plan(enc(ob[None])[0], enc(g[None])[0]))
     elif A.domain == 'scene' and GROUND:
         def wrap(plan, h=GROUNDERS[j]):
             def p(ob, g):
@@ -174,7 +184,9 @@ for j, (d, e, q, st) in enumerate(SPEC):
     else: wrap = lambda plan: plan
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
-        if arm.startswith('agraph'): plan = wrap(dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm].planner(radii[j] / A.radius_frac))  # reach = this agent's median horizon displacement
+        if arm.startswith('agraph'):
+            Gs = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm]
+            plan = wrap(Gs.planner(radii[j] / A.radius_frac, index=True), Gs) if A.stock else wrap(Gs.planner(radii[j] / A.radius_frac))  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)

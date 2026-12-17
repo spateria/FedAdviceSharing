@@ -13,6 +13,7 @@ class AbstractGraph:
     def __init__(self, radius, mean_centres=True):
         self.r = float(radius); self.mean_centres = mean_centres  # mean_centres: node centre = running mean of its points, not the first point seen
         self.C = np.zeros((0, 0), np.float32); self.count = []; self.edges = {}  # (i, j) -> list of step counts (local) or [cost, n] (merged)
+        self.X = None  # optional exemplars: one full observation per node (the agent's own state nearest the node centre); lets a stock goal-conditioned policy take a node as its goal
 
     def assign(self, z, create=True):
         if len(self.C):
@@ -32,19 +33,34 @@ class AbstractGraph:
             elif prev is None: t_prev = t
             prev = k
 
+    def set_exemplars(self, Z_runs, O_runs):
+        """Exemplar per node: the observation (O_runs, full state) whose channel point (Z_runs) is nearest the node centre."""
+        best = np.full(len(self.C), np.inf); self.X = np.zeros((len(self.C), O_runs[0].shape[1]), np.float32)
+        for Z, O in zip(Z_runs, O_runs):
+            for z, o in zip(np.asarray(Z, np.float32), O):
+                k = self.assign(z, create=False); d = float(np.linalg.norm(self.C[k] - z))
+                if d < best[k]: best[k] = d; self.X[k] = o
+        return self
+
     def message(self, min_count=2):
-        return dict(nodes=self.C.tolist(), edges=[(i, j, float(np.median(c)), len(c)) for (i, j), c in self.edges.items() if len(c) >= min_count])
+        m = dict(nodes=self.C.tolist(), edges=[(i, j, float(np.median(c)), len(c)) for (i, j), c in self.edges.items() if len(c) >= min_count])
+        if self.X is not None: m['exemplars'] = self.X.tolist()
+        return m
 
     @classmethod
     def merge(cls, msgs, radius, cost='min', scales=None, reliable=0.0, strict=False):
         """Server merge. cost: 'min' = cheapest reported step cost (default); 'hops' = 1 per edge (ignores reported costs);
         'calib' = step cost divided by the sender's scale (steps per unit of the shared channel), so bodies with different speeds are comparable, then min.
         reliable > 0: reliability rule (filter_unreliable) with this violation-rate threshold; needs overlap (several senders in one region)."""
-        g = cls(radius); g.node_src = []; g.reporters = {}; g.audit = {}
+        g = cls(radius); g.node_src = []; g.reporters = {}; g.audit = {}; X = {}; Xd = {}
         for mi, m in enumerate(msgs):
             idx = [g.assign(np.asarray(c, np.float32)) for c in m['nodes']]
             while len(g.node_src) < len(g.C): g.node_src.append(set())
             for k in idx: g.node_src[k].add(mi)
+            if 'exemplars' in m:  # keep, per merged node, the exemplar whose channel point is nearest the merged centre
+                for i, k in enumerate(idx):
+                    d = float(np.linalg.norm(np.asarray(m['nodes'][i], np.float32) - g.C[k]))
+                    if d < Xd.get(k, np.inf): Xd[k] = d; X[k] = np.asarray(m['exemplars'][i], np.float32)
             fake = m.get('fake', [False] * len(m['edges']))
             for (i, j, c, n), fk in zip(m['edges'], fake):
                 a, b = idx[i], idx[j]
@@ -54,6 +70,7 @@ class AbstractGraph:
                 e = g.edges.setdefault((min(a, b), max(a, b)), [np.inf, 0]); e[0] = min(e[0], c); e[1] += n
                 g.reporters.setdefault((min(a, b), max(a, b)), []).append((float(c), mi, bool(fk)))
         g.count = [1] * len(g.C)
+        if X: g.X = np.stack([X[k] for k in range(len(g.C))])
         if reliable > 0: g.filter_unreliable(reliable, len(msgs), strict=strict)
         return g
 
@@ -101,6 +118,7 @@ class AbstractGraph:
         if len(keep) < len(C):
             new = {k: i for i, k in enumerate(keep)}; self.C = C[keep]; self.count = [1] * len(keep); self.node_src = [src[k] for k in keep]
             self.edges = {(new[a], new[b]): v for (a, b), v in self.edges.items()}; self.reporters = {(new[a], new[b]): v for (a, b), v in rep.items() if a in new and b in new}
+            if self.X is not None: self.X = self.X[keep]
             self.audit['nodes_removed'] = len(C) - len(keep)
 
     def components(self):
@@ -126,7 +144,8 @@ class AbstractGraph:
             if D[i, j] > beta * self.r: return added
             self.edges[(min(i, j), max(i, j))] = [float(D[i, j] * scale), 0]; added += 1
 
-    def planner(self, reach):
+    def planner(self, reach, index=False):
+        """index=True: plan returns (node index, ok) with -1 meaning 'go to the goal itself' (goal node reached, or no path)."""
         adj = {}  # edge cost = median steps (merged graphs: min over agents); call local_planner_costs() on an agent's own graph first
         for (i, j), (c, n) in self.edges.items():
             adj.setdefault(i, []).append((j, c)); adj.setdefault(j, []).append((i, c))
@@ -144,8 +163,8 @@ class AbstractGraph:
         def plan(z, goal_z):
             m = self.C.shape[1]; z = np.asarray(z, np.float32)[:m]; goal_z = np.asarray(goal_z, np.float32)[:m]  # channel = leading dims of the observation
             gk = self.assign(goal_z, create=False); k = self.assign(z, create=False); D = dist_from(gk)
-            if k == gk: return np.asarray(goal_z, np.float32), True
-            if k not in D: return np.asarray(goal_z, np.float32), False
+            if k == gk: return (-1 if index else np.asarray(goal_z, np.float32)), True
+            if k not in D: return (-1 if index else np.asarray(goal_z, np.float32)), False
             cur = k; path = []
             while cur != gk:
                 cur = min(((v, c) for v, c in adj[cur] if v in D), key=lambda vc: D[vc[0]] + vc[1])[0]; path.append(cur)
@@ -153,12 +172,13 @@ class AbstractGraph:
             for node in path:  # farthest node on the path still within reach of the current situation
                 if np.linalg.norm(self.C[node] - z) <= reach: pick = node
                 else: break
+            if index: return (-1 if pick == gk else pick), True
             return (np.asarray(goal_z, np.float32) if pick == gk else self.C[pick]), True
         return plan
 
     def local_planner_costs(self):
         """Turn summed step costs into mean step costs (call on an agent's own graph before planning)."""
-        g = AbstractGraph(self.r); g.C = self.C.copy(); g.count = list(self.count); g.edges = {k: [float(np.median(c)), len(c)] for k, c in self.edges.items() if len(c) > 0}; return g
+        g = AbstractGraph(self.r); g.C = self.C.copy(); g.count = list(self.count); g.X = self.X; g.edges = {k: [float(np.median(c)), len(c)] for k, c in self.edges.items() if len(c) > 0}; return g
 
 
 def horizon_radius(Z_runs, horizon, frac=0.5, moving=0.0):
