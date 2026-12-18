@@ -76,9 +76,16 @@ for sp in SPEC: NSEND[sp[2]] = NSEND.get(sp[2], 0) + 1
 for q, _, _ in EXTRA: NSEND[q] = NSEND.get(q, 0) + 1
 SLOT = {}
 def slot(q): SLOT[q] = SLOT.get(q, -1) + 1; return SLOT[q]
+def domain_runs(B, src, q, e):
+    """Region runs of agent q (region index) from the source trajectories src, per domain."""
+    O = np.asarray(B['train']['observations'])
+    if A.domain == 'scene': return scene_region_runs(O, B['starts'], B['ends'], src, int(q), A.margin, A.min_run)
+    if A.domain == 'cube': return cube_region_runs(O, B['starts'], B['ends'], src, int(q), A.margin, A.min_run)
+    if A.domain == 'puzzle': return puzzle_region_runs(O, B['starts'], B['ends'], src, int(q), A.margin, A.min_run)
+    return region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))
 for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']; src = src[slot(q)::NSEND[q]]
-    idx_runs = (scene_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'scene' else cube_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'cube' else puzzle_region_runs(np.asarray(B['train']['observations']), B['starts'], B['ends'], src, int(q), A.margin, A.min_run) if A.domain == 'puzzle' else region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))); runs = [B['xy'][r] for r in idx_runs]
+    idx_runs = domain_runs(B, src, q, e); runs = [B['xy'][r] for r in idx_runs]
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
     pfile = f'{d}/{"pooled" if A.arm_prefix == "pooled" else "room" + q}_s{A.seed}_step{st}.msgpack' if A.stock else f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack'
@@ -106,7 +113,7 @@ xmsgs, xscales, xradii, xkinds = [], [], [], []  # map-only senders (--extra), m
 rng = np.random.default_rng(1000 + A.seed)
 for q, kind, level in EXTRA:
     e = next(sp[1] for sp in SPEC if sp[2] == q); B = body(e); src = B['src'][slot(q)::NSEND[q]]
-    idx_runs = region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e)); runs = [B['xy'][r] for r in idx_runs]
+    idx_runs = domain_runs(B, src, q, e); runs = [B['xy'][r] for r in idx_runs]  # map-only senders: same region split as the receivers, any domain
     r = horizon_radius(runs, A.horizon, A.radius_frac, A.moving); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in runs: ag.add_run(Z)
     m = ag.message(A.min_count); lv = float(level)
