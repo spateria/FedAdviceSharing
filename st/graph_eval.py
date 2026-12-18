@@ -39,6 +39,7 @@ ap.add_argument('--goal_mode', default='exemplar', choices=['exemplar', 'hybrid'
 ap.add_argument('--obj_local', default='', choices=['', 'all', 'rooms'], help='scene: object-local controller input, all | rooms (must match training); the private grounder is masked the same way'); ap.add_argument('--reach_mult', type=float, default=0.0, help='planner reach = reach_mult x node radius (0 = radius / radius_frac, the default of 2 radii)')
 ap.add_argument('--grasp_gate', type=float, default=-1.0, help='cube: grasp-aware handover. The planner step is handed to the low actor only while the gripper contact entry (obs 18) exceeds this value; before that the low actor gets a zero channel displacement (its training input during approach and grasp). -1 = off')
 ap.add_argument('--grid', default='', help='maze fleet-size study: RxC region cells (must match training)'); ap.add_argument('--merge_rule', default='', choices=['', 'vote', 'krum', 'weight'], help='Table 3 baselines on the plain union: vote = strict majority of the senders holding both endpoint nodes (FedCDnv-vote style); krum = multi-Krum over sender maps, drops the krum_f most deviating senders; weight = Fed-CAW style continuous credibility, edge cost divided by the share of holders that report it, nothing dropped'); ap.add_argument('--krum_f', type=int, default=3)
+ap.add_argument('--ttgs_M', type=int, default=1000); ap.add_argument('--ttgs_tau', type=float, default=25.0); ap.add_argument('--ttgs_every', type=int, default=5)
 ap.add_argument('--trace', action='store_true', help='print one line per evaluation episode: picks, node switches, steps on the true goal, final channel distance to the goal')
 A = ap.parse_args(); set_grid(A.grid)
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
@@ -70,7 +71,7 @@ def with_params(tmpl, p): return jax.device_put(tmpl.replace(network=tmpl.networ
 def encoder(ag):
     f = jax.jit(lambda ag, s: ag.phi(s))
     return lambda X: np.concatenate([np.asarray(f(ag, np.asarray(X[i:i + 8192], np.float32))) for i in range(0, len(X), 8192)])
-graphs, agraphs, radii, AGENTS, node_xy, GROUNDERS = [], [], [], [], [], []
+graphs, agraphs, radii, AGENTS, node_xy, GROUNDERS, OWN_OBS = [], [], [], [], [], [], []  # OWN_OBS: each agent's own region observations (TTGS baseline)
 EXTRA = [x.split(':') for x in A.extra.split(',')] if A.extra else []
 NSEND = {}  # quadrant -> number of senders (receiver + map-only extras); each sender gets a disjoint slice of the quadrant's source trajectories
 for sp in SPEC: NSEND[sp[2]] = NSEND.get(sp[2], 0) + 1
@@ -86,7 +87,7 @@ def domain_runs(B, src, q, e):
     return region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))
 for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']; src = src[slot(q)::NSEND[q]]
-    idx_runs = domain_runs(B, src, q, e); runs = [B['xy'][r] for r in idx_runs]
+    idx_runs = domain_runs(B, src, q, e); runs = [B['xy'][r] for r in idx_runs]; OWN_OBS.append(np.asarray(B['train']['observations'])[np.concatenate(idx_runs)])
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
     pfile = f'{d}/{"pooled" if A.arm_prefix == "pooled" else "room" + q}_s{A.seed}_step{st}.msgpack' if A.stock else f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack'
@@ -222,6 +223,9 @@ for j, (d, e, q, st) in enumerate(SPEC):
     else: wrap = lambda plan: plan
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
+        if arm == 'ttgs_own':  # published per-agent graph design (reimplementation, st/ttgs.py): the agent's own value over its own data, no server
+            from ttgs import TTGS; t0 = time.time(); tt = TTGS(ag, OWN_OBS[j], gamma=float(ag.config['discount']), M=A.ttgs_M, tau=A.ttgs_tau, every=A.ttgs_every, seed=A.seed)
+            print(f'agent {j} ttgs graph: {len(tt.S)} nodes from {len(OWN_OBS[j])} own states ({time.time()-t0:.0f}s)', flush=True); plan = tt.plan
         if arm == 'direct':  # control: the goal's channel value handed to the low actor as the relative subgoal, no map and no planner (with the grasp gate on cube when set)
             plan = wrap(lambda z, gz: (np.asarray(gz, np.float32), True)) if A.domain in ('scene', 'cube', 'puzzle') and not A.stock else (lambda ob, g: (np.asarray(g, np.float32), True))
         if arm.startswith('agraph'):
