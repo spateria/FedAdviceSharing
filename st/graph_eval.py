@@ -37,6 +37,7 @@ ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_re
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
 ap.add_argument('--goal_mode', default='exemplar', choices=['exemplar', 'hybrid'], help='--stock: goal handed to the stock policy for a planned node: exemplar = the sender\'s own observation nearest the node centre; hybrid = the true goal observation with the channel entries overwritten by the node centre (arm pose and the rest from the true goal)')
 ap.add_argument('--obj_local', default='', choices=['', 'all', 'rooms'], help='scene: object-local controller input, all | rooms (must match training); the private grounder is masked the same way'); ap.add_argument('--reach_mult', type=float, default=0.0, help='planner reach = reach_mult x node radius (0 = radius / radius_frac, the default of 2 radii)')
+ap.add_argument('--grasp_gate', type=float, default=-1.0, help='cube: grasp-aware handover. The planner step is handed to the low actor only while the gripper contact entry (obs 18) exceeds this value; before that the low actor gets a zero channel displacement (its training input during approach and grasp). -1 = off')
 ap.add_argument('--trace', action='store_true', help='print one line per evaluation episode: picks, node switches, steps on the true goal, final channel distance to the goal')
 A = ap.parse_args()
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
@@ -198,6 +199,12 @@ for j, (d, e, q, st) in enumerate(SPEC):
         def wrap(plan, h=GROUNDERS[j]):
             def p(ob, g):
                 c, ok = plan(gchan(ob), gchan(g)); return np.concatenate([h(ob, c), c]).astype(np.float32), ok  # [hand*, c*]: the 10-d hand-channel subgoal
+            return p
+    elif A.domain == 'cube' and A.grasp_gate >= 0:
+        def wrap(plan):
+            def p(ob, g):
+                c, ok = plan(gchan(ob), gchan(g))
+                return (c if ob[18] > A.grasp_gate else gchan(ob)), ok  # grasp-aware handover: the map plans the cube's route, the controller owns the approach
             return p
     elif A.domain in ('scene', 'cube'): wrap = lambda plan: (lambda ob, g: plan(gchan(ob), gchan(g)))
     else: wrap = lambda plan: plan
