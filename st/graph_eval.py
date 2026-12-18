@@ -210,6 +210,8 @@ for j, (d, e, q, st) in enumerate(SPEC):
     else: wrap = lambda plan: plan
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
+        if arm == 'direct':  # control: the goal's channel value handed to the low actor as the relative subgoal, no map and no planner (with the grasp gate on cube when set)
+            plan = wrap(lambda z, gz: (np.asarray(gz, np.float32), True)) if A.domain in ('scene', 'cube') and not A.stock else (lambda ob, g: (np.asarray(g, np.float32), True))
         if arm.startswith('agraph'):
             Gs = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm]
             reach = radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac; plan = wrap(Gs.planner(reach, index=True), Gs) if A.stock else wrap(Gs.planner(reach))  # reach = this agent's median horizon displacement
