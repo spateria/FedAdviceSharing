@@ -39,12 +39,15 @@ def scene_region_runs(obs, starts, ends, trajs, j, margin=0.5, min_run=20):
         runs += [a[b:e] for b, e in zip(edges[::2], edges[1::2]) if e - b >= min_run]
     return runs
 
-def obj_groups(kind='objects'):
+def obj_groups(kind='objects', mode='all'):
     """Object groups for the object-local controller: (channel indices that move the object, observation slice of the object's state).
     Cube: channel 0:3 -> obs 19:28 (pos, quat, yaw); button 0: channel 3 -> obs 28:32; button 1: 4 -> 32:36; drawer: 5 -> 36:38; window: 6 -> 38:40.
-    With the hand channel the object entries start at channel index 3."""
+    With the hand channel the object entries start at channel index 3.
+    mode 'all': every object is masked unless named (variant 1; pooled fell from 0.34 to 0.08, cube tasks need the cube in view while reaching).
+    mode 'rooms': only the region-defining objects, drawer and window, are masked unless named; cube and buttons stay visible (variant 2)."""
     o = 3 if kind == 'hand' else 0
-    return (((0 + o, 1 + o, 2 + o), (19, 28)), ((3 + o,), (28, 32)), ((4 + o,), (32, 36)), ((5 + o,), (36, 38)), ((6 + o,), (38, 40)))
+    g = (((0 + o, 1 + o, 2 + o), (19, 28)), ((3 + o,), (28, 32)), ((4 + o,), (32, 36)), ((5 + o,), (36, 38)), ((6 + o,), (38, 40)))
+    return g[3:] if mode == 'rooms' else g
 
 def mask_states(S, rel, groups, thr=0.05):
     """numpy version of HIQLXY.obj_mask for the grounder: zero an object's entries unless the relative channel step rel moves it."""
@@ -53,6 +56,6 @@ def mask_states(S, rel, groups, thr=0.05):
         moves = (np.max(np.abs(rel[..., list(cidx)]), axis=-1) > thr).astype(np.float32); S[..., a:b] = S[..., a:b] * moves[..., None]
     return S
 
-def configure(cfg, kind='objects'):
+def configure(cfg, kind='objects', obj_local=''):
     """HIQL settings for scene-play: the shared channel (objects | hand) for the low actor, subgoal_steps 10 as in ogbench impls/hyperparameters.sh."""
-    set_channel(kind); cfg.chan = tuple(CH); cfg.chan_scale = tuple(SCALE); cfg.subgoal_steps = 10; cfg.obj_groups = obj_groups(kind); return cfg
+    set_channel(kind); cfg.chan = tuple(CH); cfg.chan_scale = tuple(SCALE); cfg.subgoal_steps = 10; cfg.obj_groups = obj_groups(kind, obj_local or 'all'); cfg.obj_local = bool(obj_local); return cfg
