@@ -19,7 +19,7 @@ ap.add_argument('--sync_every', type=int, default=1000); ap.add_argument('--pool
 ap.add_argument('--save', action='store_true', help='save each agent\'s params at every eval'); ap.add_argument('--split', default='random', choices=['random', 'region'], help='region: agent j only sees the parts of the source trajectories inside maze quadrant j (plus margin)')
 ap.add_argument('--obj_local', default='', choices=['', 'all', 'rooms'], help='scene: object-local low-actor input (HIQLXY.obj_mask). all: every object hidden unless the step names it; rooms: only drawer and window hidden unless named'); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--high_xy', action='store_true', help='high-level policy over the shared channel only (x-y in, x-y out); the shared-high-level baseline (Hejna 2020, Devin 2017) when combined with fedavg_high'); ap.add_argument('--quadrants', default='', help='region split: which quadrants this run trains, e.g. 2,3 (default all n_agents); agent files are named by quadrant'); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
 ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='with --rep_dim: value is -scale * ||phi(s) - phi(g)||, so phi is trained as an isometry to temporal distance')
-ap.add_argument('--domain', default='maze', choices=['maze', 'scene', 'cube'], help='scene: OGBench scene-play, shared channel = object configuration, regions = drawer/window rooms (st/scene_regions.py); cube: OGBench cube-single-play, channel = cube xyz, regions = table strips or quadrants (st/cube_regions.py)'); ap.add_argument('--regions', default='strips', choices=['strips', 'quadrants'], help='cube: region split')
+ap.add_argument('--domain', default='maze', choices=['maze', 'scene', 'cube', 'puzzle'], help='puzzle: OGBench puzzle-3x3-play, channel = 9 lights, regions = bands of the light count (st/puzzle_regions.py); scene: OGBench scene-play, shared channel = object configuration, regions = drawer/window rooms (st/scene_regions.py); cube: OGBench cube-single-play, channel = cube xyz, regions = table strips or quadrants (st/cube_regions.py)'); ap.add_argument('--regions', default='strips', choices=['strips', 'quadrants'], help='cube: region split')
 ap.add_argument('--chan', default='objects', choices=['objects', 'hand'], help='scene channel: objects (7-d object configuration) | hand (10-d: effector xyz + objects)'); ap.add_argument('--event_eps', type=float, default=0.0, help='scene: >0 = event goals (st/event_goals.py): the low actor\'s goal is the first state within --event_max steps whose shared channel moved more than this; 0 = HIQL\'s s_{t+k}'); ap.add_argument('--event_max', type=int, default=50)
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: learned situation space of this dimension, no shared frame (st/hiql_rep.py); arms rep (private phi) and rep_avg (server averages phi only)')
 ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
@@ -30,7 +30,8 @@ if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; 
 else: cfg = get_config()
 if A.domain == 'scene': from scene_regions import configure, scene_region_runs, channel; configure(cfg, A.chan, A.obj_local)
 if A.domain == 'cube': from cube_regions import configure, cube_region_runs, channel, set_regions; configure(cfg); set_regions(A.regions, A.n_agents)
-if A.event_eps > 0: from event_goals import EventHGCDataset; assert A.domain in ('scene', 'cube')
+if A.domain == 'puzzle': from puzzle_regions import configure, puzzle_region_runs, channel; configure(cfg, 'lights', A.obj_local)
+if A.event_eps > 0: from event_goals import EventHGCDataset; assert A.domain in ('scene', 'cube', 'puzzle')
 env, train, _ = make_env_and_datasets(A.env)
 QS = [int(q) for q in A.quadrants.split(',')] if A.quadrants else list(range(A.n_agents)); ADIM = train['actions'].shape[-1]
 MAPS = [action_map(q, ADIM) for q in range(A.n_agents)]
@@ -48,6 +49,7 @@ def subset_idx(idx, M):
 def region_idx(trajs, j):
     if A.domain == 'scene': return scene_region_runs(np.asarray(train['observations']), starts, ends, trajs, j, A.margin, A.min_run)
     if A.domain == 'cube': return cube_region_runs(np.asarray(train['observations']), starts, ends, trajs, j, A.margin, A.min_run)
+    if A.domain == 'puzzle': return puzzle_region_runs(np.asarray(train['observations']), starts, ends, trajs, j, A.margin, A.min_run)
     return region_runs(train, starts, ends, trajs, j, A.margin, A.min_run, maze_centre(A.env))
 def build(runs, M, n_own=None):
     """n_own: only the first n_own runs carry actions (state-only sharing); the rest get zero actions and are never used by the low actor."""
