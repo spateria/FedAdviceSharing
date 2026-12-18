@@ -121,6 +121,48 @@ class AbstractGraph:
             if self.X is not None: self.X = self.X[keep]
             self.audit['nodes_removed'] = len(C) - len(keep)
 
+    def apply_rule(self, rule, M, f=3):
+        """Table 3 baselines, applied to the plain union (self.reporters and self.node_src from merge()). A sender *holds* an edge when it has
+        nodes at both ends. vote: keep an edge only if a strict majority of its holders report it (FedCDnv-vote style; a real edge seen by one of two
+        holders is lost). krum: multi-Krum over senders; the distance between two senders is the share of edges one reports among those the other
+        holds but does not report, symmetrised; each sender's score is the sum of its M - f - 2 smallest distances; the f highest-scoring senders
+        are dropped with every edge only they report (needs f). weight: Fed-CAW style continuous credibility, edge cost divided by
+        (reporters / holders); nothing is dropped, unconfirmed edges just cost more. Records self.audit like filter_unreliable."""
+        src = self.node_src; rep = self.reporters
+        has = np.zeros((M, len(self.C)), bool)
+        for k, ss in enumerate(src):
+            for mi in ss: has[mi, k] = True
+        holders = {e: {m for m in range(M) if has[m, e[0]] and has[m, e[1]]} for e in rep}
+        reporters = {e: {mi for _, mi, _ in reps} for e, reps in rep.items()}
+        isfake = lambda e: any(fk for _, _, fk in rep[e]); dropped = []; untrusted = [False] * M
+        if rule == 'vote':
+            dropped = [e for e in rep if len(reporters[e]) <= len(holders[e] | reporters[e]) / 2]
+        elif rule == 'krum':
+            Dm = np.zeros((M, M))
+            for e in rep:
+                for a in reporters[e]:
+                    for b in holders[e] - reporters[e]: Dm[a, b] += 1; Dm[b, a] += 1
+            tot = np.array([sum(1 for e in rep if m in reporters[e]) for m in range(M)], float); Dm = Dm / np.maximum(tot[:, None] + tot[None, :], 1)
+            k = max(M - f - 2, 1); score = np.array([np.sort(np.delete(Dm[m], m))[:k].sum() for m in range(M)])
+            bad = set(np.argsort(-score)[:f].tolist()); untrusted = [m in bad for m in range(M)]
+            dropped = [e for e in rep if reporters[e] <= bad]
+        elif rule == 'weight':
+            for e in rep:
+                if e in self.edges: self.edges[e][0] = self.edges[e][0] * len(holders[e] | reporters[e]) / len(reporters[e])
+        for e in dropped: self.edges.pop(e, None)
+        self.audit = dict(rule=rule, untrusted=untrusted, edges_before=len(rep), dropped=len(dropped), dropped_fake=sum(isfake(e) for e in dropped),
+                          dropped_real=sum(not isfake(e) for e in dropped), kept_fake=sum(isfake(e) for e in self.edges), kept_real=sum(not isfake(e) for e in self.edges))
+        if rule == 'krum': self.audit['score'] = score.tolist()
+        deg = {k: 0 for k in range(len(self.C))}
+        for (a, b) in self.edges: deg[a] += 1; deg[b] += 1
+        keep = [k for k in range(len(self.C)) if deg[k] > 0]
+        if dropped and len(keep) < len(self.C):
+            new = {k: i for i, k in enumerate(keep)}; self.C = self.C[keep]; self.count = [1] * len(keep); self.node_src = [src[k] for k in keep]
+            self.edges = {(new[a], new[b]): v for (a, b), v in self.edges.items()}; self.reporters = {(new[a], new[b]): v for (a, b), v in rep.items() if a in new and b in new}
+            if self.X is not None: self.X = self.X[keep]
+            self.audit['nodes_removed'] = len(self.C) - len(keep) if False else len(src) - len(keep)
+        return self
+
     def components(self):
         """Connected parts of the graph (node index -> part id)."""
         parent = list(range(len(self.C)))

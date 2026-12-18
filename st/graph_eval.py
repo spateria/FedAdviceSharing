@@ -12,7 +12,7 @@ IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sy
 import jax, flax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs, action_map, maze_centre
+from regions import traj_bounds, region_runs, action_map, maze_centre, set_grid
 from subgoal_graph import SubgoalGraph
 from abstract_graph import AbstractGraph, horizon_radius
 ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', type=int); ap.add_argument('step', type=int)
@@ -38,8 +38,9 @@ ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: al
 ap.add_argument('--goal_mode', default='exemplar', choices=['exemplar', 'hybrid'], help='--stock: goal handed to the stock policy for a planned node: exemplar = the sender\'s own observation nearest the node centre; hybrid = the true goal observation with the channel entries overwritten by the node centre (arm pose and the rest from the true goal)')
 ap.add_argument('--obj_local', default='', choices=['', 'all', 'rooms'], help='scene: object-local controller input, all | rooms (must match training); the private grounder is masked the same way'); ap.add_argument('--reach_mult', type=float, default=0.0, help='planner reach = reach_mult x node radius (0 = radius / radius_frac, the default of 2 radii)')
 ap.add_argument('--grasp_gate', type=float, default=-1.0, help='cube: grasp-aware handover. The planner step is handed to the low actor only while the gripper contact entry (obs 18) exceeds this value; before that the low actor gets a zero channel displacement (its training input during approach and grasp). -1 = off')
+ap.add_argument('--grid', default='', help='maze fleet-size study: RxC region cells (must match training)'); ap.add_argument('--merge_rule', default='', choices=['', 'vote', 'krum', 'weight'], help='Table 3 baselines on the plain union: vote = strict majority of the senders holding both endpoint nodes (FedCDnv-vote style); krum = multi-Krum over sender maps, drops the krum_f most deviating senders; weight = Fed-CAW style continuous credibility, edge cost divided by the share of holders that report it, nothing dropped'); ap.add_argument('--krum_f', type=int, default=3)
 ap.add_argument('--trace', action='store_true', help='print one line per evaluation episode: picks, node switches, steps on the true goal, final channel distance to the goal')
-A = ap.parse_args()
+A = ap.parse_args(); set_grid(A.grid)
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config(); cfg.rel_low = A.rel_low
 if A.domain == 'scene':
@@ -135,6 +136,8 @@ if A.corrupt:
 R = dict(mean=np.mean, min=np.min, max=np.max)
 amsgs_all, scales_all, radii_all = amsgs + xmsgs, scales + xscales, radii + xradii
 amerged_all = [AbstractGraph.merge(amsgs_all, float(R[A.merge_radius](radii_all)) if A.merge_radius != 'own' else radii[j], cost=A.cost, scales=scales_all, reliable=A.reliable, strict=A.reliable_strict) for j in range(len(SPEC))]
+if A.merge_rule:
+    for g in amerged_all: g.apply_rule(A.merge_rule, len(amsgs_all), f=A.krum_f)
 parts_before = [int(max(g.components())) + 1 for g in amerged_all]
 bridged = [g.bridge(A.bridge, float(np.mean(scales))) if A.bridge > 0 else 0 for g in amerged_all]
 parts_after = [int(max(g.components())) + 1 for g in amerged_all]

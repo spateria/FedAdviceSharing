@@ -10,7 +10,7 @@ import jax, jax.numpy as jnp, flax
 from utils.env_utils import make_env_and_datasets
 from utils.datasets import Dataset, HGCDataset
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs, action_map, maze_centre
+from regions import traj_bounds, region_runs, action_map, maze_centre, set_grid
 
 ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('seed', type=int)
 ap.add_argument('--env', default='pointmaze-medium-navigate-v0'); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--n_traj', type=int, default=25)
@@ -22,8 +22,9 @@ ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight 
 ap.add_argument('--domain', default='maze', choices=['maze', 'scene', 'cube', 'puzzle'], help='puzzle: OGBench puzzle-3x3-play, channel = 9 lights, regions = bands of the light count (st/puzzle_regions.py); scene: OGBench scene-play, shared channel = object configuration, regions = drawer/window rooms (st/scene_regions.py); cube: OGBench cube-single-play, channel = cube xyz, regions = table strips or quadrants (st/cube_regions.py)'); ap.add_argument('--regions', default='strips', choices=['strips', 'quadrants'], help='cube: region split')
 ap.add_argument('--chan', default='objects', choices=['objects', 'hand'], help='scene channel: objects (7-d object configuration) | hand (10-d: effector xyz + objects)'); ap.add_argument('--event_eps', type=float, default=0.0, help='scene: >0 = event goals (st/event_goals.py): the low actor\'s goal is the first state within --event_max steps whose shared channel moved more than this; 0 = HIQL\'s s_{t+k}'); ap.add_argument('--event_max', type=int, default=50)
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: learned situation space of this dimension, no shared frame (st/hiql_rep.py); arms rep (private phi) and rep_avg (server averages phi only)')
+ap.add_argument('--grid', default='', help='maze fleet-size study: region split as RxC cells over the data extent (e.g. 1x2 for 2 agents, 2x3 for 6); default quadrants')
 ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
-A = ap.parse_args()
+A = ap.parse_args(); set_grid(A.grid)
 commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}{"_xy" if A.high_xy else ""}_s{A.seed}'
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
