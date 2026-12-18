@@ -36,13 +36,13 @@ ap.add_argument('--regions', default='strips', choices=['strips', 'quadrants'], 
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: agents of st/hiql_rep.py; the abstraction is built in each agent\'s learned latent phi(s), not in x-y (no shared frame)')
 ap.add_argument('--arm_prefix', default='alone', help='parameter file prefix: alone | rep | rep_avg'); ap.add_argument('--equi', type=float, default=0.0, help='with --rep_dim: weight of the action-equivariance term on phi (latent step predicted from action and proprioception)'); ap.add_argument('--iso', type=float, default=0.0, help='with --rep_dim: weight of the local isometry term on phi (one step = one latent unit)'); ap.add_argument('--metric', action='store_true', help='agents trained with pilot.py --metric')
 ap.add_argument('--goal_mode', default='exemplar', choices=['exemplar', 'hybrid'], help='--stock: goal handed to the stock policy for a planned node: exemplar = the sender\'s own observation nearest the node centre; hybrid = the true goal observation with the channel entries overwritten by the node centre (arm pose and the rest from the true goal)')
-ap.add_argument('--reach_mult', type=float, default=0.0, help='planner reach = reach_mult x node radius (0 = radius / radius_frac, the default of 2 radii)')
+ap.add_argument('--obj_local', action='store_true', help='scene: object-local controller input (must match training); the private grounder is masked the same way'); ap.add_argument('--reach_mult', type=float, default=0.0, help='planner reach = reach_mult x node radius (0 = radius / radius_frac, the default of 2 radii)')
 ap.add_argument('--trace', action='store_true', help='print one line per evaluation episode: picks, node switches, steps on the true goal, final channel distance to the goal')
 A = ap.parse_args()
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config(); cfg.rel_low = A.rel_low
 if A.domain == 'scene':
-    from scene_regions import configure, scene_region_runs, channel, channel_of; configure(cfg, A.chan)
+    from scene_regions import configure, scene_region_runs, channel, channel_of, obj_groups, mask_states; configure(cfg, A.chan); cfg.obj_local = A.obj_local
     gchan = channel_of(A.graph_chan or A.chan); GROUND = bool(A.graph_chan) and A.graph_chan != A.chan
     if GROUND: import grounding
 elif A.domain == 'cube':
@@ -81,11 +81,13 @@ for d, e, q, st in SPEC:
     pfile = f'{d}/{"pooled" if A.arm_prefix == "pooled" else "room" + q}_s{A.seed}_step{st}.msgpack' if A.stock else f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack'
     graphs.append(g); AGENTS.append(with_params(B['tmpl'], load(B['tmpl'], pfile)))
     if A.domain == 'scene' and GROUND:  # private grounder: object-channel subgoal -> hand target, from this agent's own event pairs
-        gf = f'{d}/ground_e{A.ground_eps}_k{A.ground_max}_s{A.seed}_a{q}.npz'
+        gf = f'{d}/ground_e{A.ground_eps}_k{A.ground_max}_s{A.seed}_a{q}{"_ol" if A.obj_local else ""}.npz'; OG = obj_groups(A.graph_chan)
         if not os.path.exists(gf):
             obs = np.asarray(B['train']['observations']); S_, C_, H_ = grounding.event_pairs([obs[r] for r in idx_runs], gchan, A.ground_eps, A.ground_max)
-            P, l = grounding.train(S_, C_, H_, seed=A.seed, steps=A.ground_steps); grounding.save(P, gf); print(f'agent {q}: grounder trained on {len(S_)} event pairs, mse {l:.4f}', flush=True)
-        GROUNDERS.append(grounding.grounder(grounding.load(gf)))
+            if A.obj_local: S_ = mask_states(S_, C_ - gchan(S_), OG)  # the grounder is object-local too
+            P, l = grounding.train(S_, C_, H_, seed=A.seed, steps=A.ground_steps); grounding.save(P, gf); print(f'agent {q}: grounder trained on {len(S_)} event pairs{" (object-local)" if A.obj_local else ""}, mse {l:.4f}', flush=True)
+        h0 = grounding.grounder(grounding.load(gf))
+        GROUNDERS.append((lambda s, c, h0=h0: h0(mask_states(s, np.asarray(c) - gchan(s), OG), c)) if A.obj_local else h0)
     if A.rep_dim:  # the abstraction lives in this agent's own latent
         enc = encoder(AGENTS[-1]); obs = np.asarray(B['train']['observations']); zruns = [enc(obs[r]) for r in idx_runs]
     else: zruns = runs

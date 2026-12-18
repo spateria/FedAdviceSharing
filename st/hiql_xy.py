@@ -22,8 +22,21 @@ class HIQLXY(HIQLAgent):
         return x[..., jnp.asarray(c)] * jnp.asarray(self.config['chan_scale'], jnp.float32)
 
     def low_in(self, s, w):
-        if self.config['rel_low']: return (s if self.config['chan'] is not None else s[..., 2:]), self.chan(w) - self.chan(s)  # scene: the controller keeps the full state (it must see the objects) and gets the relative channel subgoal
+        if self.config['rel_low']:
+            rel = self.chan(w) - self.chan(s)
+            if self.config['chan'] is None: return s[..., 2:], rel  # mazes: body-local input, never the absolute position
+            return (self.obj_mask(s, rel) if self.config['obj_local'] else s), rel  # scene: full state, or object-local (obj_mask)
         return s, w
+
+    def obj_mask(self, s, rel):
+        """Object-local input: an object's state entries are zeroed unless the relative channel step moves that object (|step| > 0.05).
+        The controller then sees the arm, the step, and the object the step names, and nothing about the other objects, so a skill
+        learnt in one object configuration (room) is the same function in every other."""
+        idx = jnp.arange(s.shape[-1]); m = jnp.ones_like(s)
+        for cidx, (a, b) in self.config['obj_groups']:
+            moves = (jnp.max(jnp.abs(rel[..., jnp.asarray(cidx)]), axis=-1, keepdims=True) > 0.05).astype(s.dtype)
+            m = jnp.where((idx >= a) & (idx < b), moves, m)
+        return s * m
 
     def high_in(self, s, g):  # high_xy: the high-level policy lives in the shared channel (x-y in, x-y subgoal out), so one architecture fits every body
         if self.config['high_xy']: return s[..., :2], g[..., :2]
@@ -88,4 +101,5 @@ def get_config():
     c = base(); c.agent_name = 'hiql_xy'; c.reach_thr = -33.0; c.pool_coef = 1.0; c.rel_low = False
     c.high_xy = False; c.high_alpha = 3.0; c.low_alpha = 3.0  # pointmaze-medium-navigate settings from impls/hyperparameters.sh
     c.chan = None; c.chan_scale = None  # None: x-y channel (mazes); scene_regions.configure(c) sets the object channel
+    c.obj_local = False; c.obj_groups = None  # object-local low-actor input (scene): groups of (channel indices, observation slice) set by scene_regions.configure
     return c
