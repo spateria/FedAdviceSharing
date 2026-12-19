@@ -25,6 +25,7 @@ ap.add_argument('--agents', default='', help='dir:env:quadrant per agent, comma 
 ap.add_argument('--merge_radius', default='mean', help='server merge radius for the learned abstraction: mean|min|max of the agents\' radii, or own = a merged graph per receiver at its own radius')
 ap.add_argument('--cost', default='min', help='server edge cost rule: min|hops|calib (see AbstractGraph.merge)')
 ap.add_argument('--n_traj_agents', default='', help='unequal data: source trajectories per agent, comma separated (default --n_traj for all)')
+ap.add_argument('--chan_noise', type=float, default=0.0, help='mazes: Gaussian noise (units) added to the channel wherever the map pipeline reads it: the runs that build every map (receivers and extra senders) and the position the planner reads at test time; the controller is untouched')
 ap.add_argument('--corrupt', default='', help='k:dx = agent k reports its nodes shifted by dx along x (a localisation fault); tests the naive union')
 ap.add_argument('--source', type=int, default=0, help='single-source baseline (arms graph_single, agraph_single): the graph of this one agent, frozen, is handed to every receiver (Shi and Li 2026 design, no server merge)')
 ap.add_argument('--bridge', type=float, default=0.0, help='joining rule for disjoint regions: after the merge, connect parts of the merged graph through their closest node pair when closer than bridge x radius (0 = off)')
@@ -78,6 +79,39 @@ for sp in SPEC: NSEND[sp[2]] = NSEND.get(sp[2], 0) + 1
 for q, _, _ in EXTRA: NSEND[q] = NSEND.get(q, 0) + 1
 SLOT = {}
 def slot(q): SLOT[q] = SLOT.get(q, -1) + 1; return SLOT[q]
+NRNG = np.random.default_rng(2000 + A.seed)
+def noisy(Z):
+    """Channel noise for the map pipeline (--chan_noise, mazes): a fresh Gaussian draw per channel reading."""
+    return Z if A.chan_noise <= 0 else np.asarray(Z, np.float32) + NRNG.normal(0, A.chan_noise, np.shape(Z)).astype(np.float32)
+POOLMAP = {}
+def pooled_map(e, r):
+    """Baseline: one map built from ALL source trajectories of the environment (every agent's channel data pooled, nothing private), radius r."""
+    if e not in POOLMAP:
+        B = body(e); g = AbstractGraph(r)
+        for t in B['src']: g.add_run(noisy(B['xy'][np.arange(B['starts'][t], B['ends'][t] + 1)]))
+        POOLMAP[e] = g.local_planner_costs(); print(f'pooled-channel map for {e}: {len(g.C)} nodes, {len(POOLMAP[e].edges)} edges from {len(B["src"])} trajectories', flush=True)
+    return POOLMAP[e]
+ORACLE = {}
+def oracle_map(e, scale):
+    """Upper bound: the ground-truth maze graph (free cells of the maze layout, st/maze_cells.json): nodes at free-cell centres and at the midpoints between adjacent free cells (2 units apart), edge cost = 2 units x this agent's steps per unit."""
+    key = (e, round(float(scale), 3))
+    if key not in ORACLE:
+        import json as _j; cells = _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))
+        name = e if e in cells else e.replace('antmaze', 'pointmaze')  # medium point and medium ant share one layout
+        m = cells[name]; free = {(i, j): tuple(xy) for i, j, wall, xy in m['cells'] if not wall}; u = m['unit']
+        g = AbstractGraph(u * 0.55); pts = []; idx = {}
+        def node(p):
+            if p not in idx: idx[p] = len(pts); pts.append(p)
+            return idx[p]
+        edges = {}
+        for (i, j), (x, y) in free.items():
+            for di, dj in ((0, 1), (1, 0)):
+                if (i + di, j + dj) in free:
+                    x2, y2 = free[(i + di, j + dj)]; mid = ((x + x2) / 2, (y + y2) / 2); a, b, c = node((x, y)), node(mid), node((x2, y2))
+                    edges[(min(a, b), max(a, b))] = [u / 2 * scale, 1]; edges[(min(b, c), max(b, c))] = [u / 2 * scale, 1]
+        g.C = np.asarray(pts, np.float32); g.count = [1] * len(pts); g.edges = edges; ORACLE[key] = g
+        print(f'oracle map for {e}: {len(pts)} nodes, {len(edges)} edges, {len(free)} free cells', flush=True)
+    return ORACLE[key]
 def domain_runs(B, src, q, e):
     """Region runs of agent q (region index) from the source trajectories src, per domain."""
     O = np.asarray(B['train']['observations'])
@@ -87,7 +121,7 @@ def domain_runs(B, src, q, e):
     return region_runs(B['train'], B['starts'], B['ends'], src, int(q), A.margin, A.min_run, maze_centre(e))
 for d, e, q, st in SPEC:
     B = body(e); g = SubgoalGraph(A.cell, -2.0, A.min_count); src = B['src'][:int(A.n_traj_agents.split(',')[len(graphs)])] if A.n_traj_agents else B['src']; src = src[slot(q)::NSEND[q]]
-    idx_runs = domain_runs(B, src, q, e); runs = [B['xy'][r] for r in idx_runs]; OWN_OBS.append(np.asarray(B['train']['observations'])[np.concatenate(idx_runs)])
+    idx_runs = domain_runs(B, src, q, e); runs = [noisy(B['xy'][r]) for r in idx_runs]; OWN_OBS.append(np.asarray(B['train']['observations'])[np.concatenate(idx_runs)])
     if A.domain == 'maze':
         for Z in runs: g.add_run(Z)
     pfile = f'{d}/{"pooled" if A.arm_prefix == "pooled" else "room" + q}_s{A.seed}_step{st}.msgpack' if A.stock else f'{d}/{A.arm_prefix}_s{A.seed}_a{q}_step{st}.msgpack'
@@ -115,7 +149,7 @@ xmsgs, xscales, xradii, xkinds = [], [], [], []  # map-only senders (--extra), m
 rng = np.random.default_rng(1000 + A.seed)
 for q, kind, level in EXTRA:
     e = next(sp[1] for sp in SPEC if sp[2] == q); B = body(e); src = B['src'][slot(q)::NSEND[q]]
-    idx_runs = domain_runs(B, src, q, e); runs = [B['xy'][r] for r in idx_runs]  # map-only senders: same region split as the receivers, any domain
+    idx_runs = domain_runs(B, src, q, e); runs = [noisy(B['xy'][r]) for r in idx_runs]  # map-only senders: same region split as the receivers, any domain
     r = horizon_radius(runs, A.horizon, A.radius_frac, A.moving); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in runs: ag.add_run(Z)
     m = ag.message(A.min_count); lv = float(level)
@@ -220,7 +254,7 @@ for j, (d, e, q, st) in enumerate(SPEC):
                 return (c if ob[18] > A.grasp_gate else gchan(ob)), ok  # grasp-aware handover: the map plans the cube's route, the controller owns the approach
             return p
     elif A.domain in ('scene', 'cube', 'puzzle'): wrap = lambda plan: (lambda ob, g: plan(gchan(ob), gchan(g)))
-    else: wrap = lambda plan: plan
+    else: wrap = (lambda plan: (lambda ob, g: plan(np.concatenate([noisy(ob[:2]), ob[2:]]), g))) if A.chan_noise > 0 else (lambda plan: plan)
     for arm in arms:
         G = dict(graph_local=graphs[j], graph_merged=merged, graph_samebody=samebody[j], graph_single=graphs[A.source]).get(arm); plan = None if G is None else G.planner(A.ahead)
         if arm == 'ttgs_own':  # published per-agent graph design (reimplementation, st/ttgs.py): the agent's own value over its own data, no server
@@ -228,7 +262,9 @@ for j, (d, e, q, st) in enumerate(SPEC):
             print(f'agent {j} ttgs graph: {len(tt.S)} nodes from {len(OWN_OBS[j])} own states ({time.time()-t0:.0f}s)', flush=True); plan = tt.plan
         if arm == 'direct':  # control: the goal's channel value handed to the low actor as the relative subgoal, no map and no planner (with the grasp gate on cube when set)
             plan = wrap(lambda z, gz: (np.asarray(gz, np.float32), True)) if A.domain in ('scene', 'cube', 'puzzle') and not A.stock else (lambda ob, g: (np.asarray(g, np.float32), True))
-        if arm.startswith('agraph'):
+        if arm == 'agraph_pooledmap': plan = wrap(pooled_map(e, float(np.mean(radii))).planner(radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac))  # pooled channel trajectories + the same planner (800 KB per agent, not private)
+        elif arm == 'oracle': plan = wrap(oracle_map(e, scales[j]).planner(radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac))  # ground-truth maze graph + the same controller
+        elif arm.startswith('agraph'):
             Gs = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm]
             reach = radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac; plan = wrap(Gs.planner(reach, index=True), Gs) if A.stock else wrap(Gs.planner(reach))  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
