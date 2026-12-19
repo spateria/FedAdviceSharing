@@ -264,10 +264,13 @@ for j, (d, e, q, st) in enumerate(SPEC):
             plan = wrap(lambda z, gz: (np.asarray(gz, np.float32), True)) if A.domain in ('scene', 'cube', 'puzzle') and not A.stock else (lambda ob, g: (np.asarray(g, np.float32), True))
         if arm == 'agraph_pooledmap': plan = wrap(pooled_map(e, float(np.mean(radii))).planner(radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac))  # pooled channel trajectories + the same planner (800 KB per agent, not private)
         elif arm == 'oracle': plan = wrap(oracle_map(e, scales[j]).planner(radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac))  # ground-truth maze graph + the same controller
+        elif arm == 'agraph_verify':  # merged map + receiver-side verification (online edge pruning when the controller fails to complete a planned hop)
+            VG = amerged_all[j]; plan = wrap(VG.verifying_planner(radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac)); r['verify_graph'] = VG
         elif arm.startswith('agraph'):
             Gs = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm]
             reach = radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac; plan = wrap(Gs.planner(reach, index=True), Gs) if A.stock else wrap(Gs.planner(reach))  # reach = this agent's median horizon displacement
         t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
+        if arm == 'agraph_verify': VG = r.pop('verify_graph'); r['verify_pruned'] = VG.pruned; print(f'agent {j} pruned {len(VG.pruned)} segments: {VG.pruned[:12]}', flush=True)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
     json.dump(out, open(f'{A.dir}/graph{A.tag}_s{A.seed}_step{A.step}.json', 'w'))

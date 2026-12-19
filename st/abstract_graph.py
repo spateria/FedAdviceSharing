@@ -186,7 +186,29 @@ class AbstractGraph:
             if D[i, j] > beta * self.r: return added
             self.edges[(min(i, j), max(i, j))] = [float(D[i, j] * scale), 0]; added += 1
 
-    def planner(self, reach, index=False):
+    def verifying_planner(self, reach, patience=3.0, min_steps=40):
+        """Receiver-side verification: the planner of `planner(reach)` plus online edge pruning. The planner tracks the planned distance to the goal
+        (Dijkstra cost from the agent's nearest node plus the distance to that node). If it has not improved for more than `patience` times the cost
+        of the first edge of the current plan (at least `min_steps` steps), that first edge is dropped from this agent's copy of the map and the plan is
+        recomputed. Dropped edges stay dropped for the rest of the evaluation (test-time repair, no message to the server). Audit in self.pruned."""
+        G = AbstractGraph(self.r); G.C = self.C; G.count = self.count; G.X = self.X; G.edges = dict(self.edges); self.pruned = []
+        state = dict(best=np.inf, stall=0, goal=None, plan=G.planner(reach, index=False, with_path=True))
+        def plan(z, goal_z):
+            gz = tuple(np.round(np.asarray(goal_z, np.float32), 3))
+            if gz != state['goal']: state.update(best=np.inf, stall=0, goal=gz)  # new episode or new goal
+            (w, ok), path, k, D = state['plan'](z, goal_z)
+            if path:
+                cur = D.get(k, np.inf) + float(np.linalg.norm(G.C[k] - np.asarray(z, np.float32)[:G.C.shape[1]]))
+                if cur < state['best'] - 1e-6: state.update(best=cur, stall=0)
+                else:
+                    state['stall'] += 1; e = (min(k, path[0]), max(k, path[0])); budget = G.edges[e][0] if e in G.edges else min_steps
+                    if state['stall'] > max(min_steps, patience * budget):
+                        G.edges.pop(e, None); self.pruned.append(list(e)); state.update(best=np.inf, stall=0, plan=G.planner(reach, index=False, with_path=True))
+                        (w, ok), path, k, D = state['plan'](z, goal_z)
+            return w, ok
+        return plan
+
+    def planner(self, reach, index=False, with_path=False):
         """index=True: plan returns (node index, ok) with -1 meaning 'go to the goal itself' (goal node reached, or no path)."""
         adj = {}  # edge cost = median steps (merged graphs: min over agents); call local_planner_costs() on an agent's own graph first
         for (i, j), (c, n) in self.edges.items():
@@ -205,8 +227,8 @@ class AbstractGraph:
         def plan(z, goal_z):
             m = self.C.shape[1]; z = np.asarray(z, np.float32)[:m]; goal_z = np.asarray(goal_z, np.float32)[:m]  # channel = leading dims of the observation
             gk = self.assign(goal_z, create=False); k = self.assign(z, create=False); D = dist_from(gk)
-            if k == gk: return (-1 if index else np.asarray(goal_z, np.float32)), True
-            if k not in D: return (-1 if index else np.asarray(goal_z, np.float32)), False
+            if k == gk: return (((-1 if index else np.asarray(goal_z, np.float32)), True), None, k, D) if with_path else ((-1 if index else np.asarray(goal_z, np.float32)), True)
+            if k not in D: return (((-1 if index else np.asarray(goal_z, np.float32)), False), None, k, D) if with_path else ((-1 if index else np.asarray(goal_z, np.float32)), False)
             cur = k; path = []
             while cur != gk:
                 cur = min(((v, c) for v, c in adj[cur] if v in D), key=lambda vc: D[vc[0]] + vc[1])[0]; path.append(cur)
@@ -214,8 +236,8 @@ class AbstractGraph:
             for node in path:  # farthest node on the path still within reach of the current situation
                 if np.linalg.norm(self.C[node] - z) <= reach: pick = node
                 else: break
-            if index: return (-1 if pick == gk else pick), True
-            return (np.asarray(goal_z, np.float32) if pick == gk else self.C[pick]), True
+            res = ((-1 if pick == gk else pick), True) if index else ((np.asarray(goal_z, np.float32) if pick == gk else self.C[pick]), True)
+            return (res, path[:path.index(pick) + 1], k, D) if with_path else res
         return plan
 
     def local_planner_costs(self):
