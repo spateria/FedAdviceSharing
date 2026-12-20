@@ -123,15 +123,14 @@ if A.episodes:
         REACH.append(float(np.median(np.concatenate(dd))))
     def pick(arm, q, z, g):
         if np.linalg.norm(g - z) <= REACH[q]: return g
-        W = (z + REACH[q] * disc).astype(np.float32)
-        if arm == 'vcentral': return W[int(np.argmin(steps(CEN, W, np.repeat(g[None], len(W), 0).astype(np.float32))))]  # no coverage filter: the pooled agent saw every region
-        ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)
+        W = (z + REACH[q] * disc).astype(np.float32); ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)  # every arm, the centralised one included, picks only candidates some agent's data covers (keeps wall points out)
         if not ok.any(): return g
         W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
         if arm == 'vgraph':
             dist = graph_dist(g); near = np.linalg.norm(NP - z, axis=1) <= REACH[q]; near &= np.isfinite(dist)
             return NP[near][int(np.argmin(dist[near]))].astype(np.float32) if near.any() else g
         if arm == 'vstitch': sc_ = np.asarray(glob1(np.concatenate([sc(W), sc(G)], 1)))
+        elif arm == 'vcentral': sc_ = steps(CEN, W, G)  # the pooled agent's value
         else: sc_ = steps(AG[q], W, G)  # vlocal: the agent's own value only
         return W[int(np.argmin(sc_))]
     from scipy.sparse.csgraph import dijkstra
