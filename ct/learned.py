@@ -141,7 +141,18 @@ def align_distill(team_fns, coverage, seed=0, n=20000, steps=3000):
     each probe answered by the teams that have seen its door type. No team data reaches the server."""
     rng = np.random.default_rng(seed); X, Xo = probes(n, rng); K = len(team_fns); kind = X[:, 5].astype(int)
     ref = int(np.argmax([sum(c.values()) for c in coverage])); g = [0] * K; agree = [1.0] * K; placed = {ref}
-    while len(placed) < K:  # place teams one by one against any placed team that shares a door type (chained alignment)
+    # Habit sign (2026-12-21): on probe meetings of the door types a team has seen, the share of meetings in which the east-bound agent is the one
+    # that yields (pocket, back or wait) while the other goes. It does not depend on the door type, so teams that share no door type can still be
+    # aligned: a team is relabelled when its habit sign is opposite to the reference team's.
+    habit = []
+    for k, f in enumerate(team_fns):
+        m = np.array([coverage[k].get(kd, 0) > 0 for kd in ('R', 'P')])[kind]
+        me, ot = f(X[m]).argmax(1), f(Xo[m]).argmax(1); d = X[m][:, 4]            # d = +1: the 'me' view is the east-bound agent
+        east_y = np.where(d > 0, me != GO, ot != GO); west_y = np.where(d > 0, ot != GO, me != GO); one = east_y != west_y
+        habit.append(float(east_y[one].mean()) if one.sum() > 20 else float('nan'))
+    for k in range(K):
+        if k != ref and not np.isnan(habit[k]) and not np.isnan(habit[ref]): g[k] = int((habit[k] > 0.5) != (habit[ref] > 0.5)); placed.add(k)
+    while len(placed) < K:  # fallback for teams without a habit estimate: place against any placed team that shares a door type (chained alignment)
         best = None
         for k in range(K):
             if k in placed: continue
@@ -163,7 +174,14 @@ def align_distill(team_fns, coverage, seed=0, n=20000, steps=3000):
     torch.manual_seed(seed); net = Pol(); opt = torch.optim.Adam(net.parameters(), lr=3e-3); Xt = torch.as_tensor(X[keep]); Pt = torch.as_tensor(P[keep], dtype=torch.float32)
     for _ in range(steps):
         i = torch.randint(0, len(Xt), (512,)); loss = -(Pt[i] * torch.log_softmax(net(Xt[i]), 1)).sum(1).mean(); opt.zero_grad(); loss.backward(); opt.step()
-    return net, dict(relabel=g, agreement=agree, reference=ref)
+    # pairwise agreement after relabelling, as a diagnostic, for teams that share a door type with the reference
+    for k in range(K):
+        if k == ref: continue
+        m = np.array([coverage[k].get(kd, 0) > 0 and coverage[ref].get(kd, 0) > 0 for kd in ('R', 'P')])[kind]
+        if m.sum() >= 100:
+            rp = joint(team_fns[ref], X[m], Xo[m], g[ref]); rk = joint(team_fns[k], X[m], Xo[m], g[k]); agree[k] = float(((rk[0] == rp[0]) & (rk[1] == rp[1])).mean())
+        else: agree[k] = float('nan')
+    return net, dict(relabel=g, agreement=agree, reference=ref, habit=habit)
 
 def distill_noalign(team_fns, coverage, seed=0):
     """Ablation: the same distillation without the relabelling step."""
