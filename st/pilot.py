@@ -23,8 +23,18 @@ ap.add_argument('--domain', default='maze', choices=['maze', 'scene', 'cube', 'p
 ap.add_argument('--chan', default='objects', choices=['objects', 'hand'], help='scene channel: objects (7-d object configuration) | hand (10-d: effector xyz + objects)'); ap.add_argument('--event_eps', type=float, default=0.0, help='scene: >0 = event goals (st/event_goals.py): the low actor\'s goal is the first state within --event_max steps whose shared channel moved more than this; 0 = HIQL\'s s_{t+k}'); ap.add_argument('--event_max', type=int, default=50)
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: learned situation space of this dimension, no shared frame (st/hiql_rep.py); arms rep (private phi) and rep_avg (server averages phi only)')
 ap.add_argument('--grid', default='', help='maze fleet-size study: region split as RxC cells over the data extent (e.g. 1x2 for 2 agents, 2x3 for 6); default quadrants')
+ap.add_argument('--private_frame', default='none', choices=['none', 'rigid', 'similarity'], help='mazes: agent q observes x-y (and, on ant, x-y velocity) in its own private frame (st/align.py private_transform(seed, q)); no shared frame anywhere in training')
 ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
 A = ap.parse_args(); set_grid(A.grid)
+import align as AL
+assert A.private_frame == 'none' or (A.split == 'region' and A.arm in ('rep', 'alone')), '--private_frame: region split, per-agent arms only'
+def PF(q, X):
+    """Agent q's private view of observations X: x-y (obs 0:2) by its similarity transform; on ant (29-d) also the x-y velocity (obs 15:17) by the linear part."""
+    if A.private_frame == 'none': return X
+    T = AL.private_transform(A.seed, int(q), A.private_frame); X = np.array(X, np.float32, copy=True)
+    X[..., :2] = AL.apply(T, X[..., :2].reshape(-1, 2)).reshape(X[..., :2].shape)
+    if X.shape[-1] == 29: X[..., 15:17] = (X[..., 15:17].reshape(-1, 2) @ T[:2, :2].T).reshape(X[..., 15:17].shape)
+    return X
 commit = subprocess.run(['git', '-C', IMPLS, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 os.makedirs(A.out, exist_ok=True); tag = f'{A.arm}{"_xy" if A.high_xy else ""}_s{A.seed}'
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
@@ -52,9 +62,11 @@ def region_idx(trajs, j):
     if A.domain == 'cube': return cube_region_runs(np.asarray(train['observations']), starts, ends, trajs, j, A.margin, A.min_run)
     if A.domain == 'puzzle': return puzzle_region_runs(np.asarray(train['observations']), starts, ends, trajs, j, A.margin, A.min_run)
     return region_runs(train, starts, ends, trajs, j, A.margin, A.min_run, maze_centre(A.env))
-def build(runs, M, n_own=None):
+def build(runs, M, n_own=None, q=None):
     """n_own: only the first n_own runs carry actions (state-only sharing); the rest get zero actions and are never used by the low actor."""
-    idx = np.concatenate(runs); d = subset_idx(idx, M); last = np.cumsum([len(r) for r in runs]) - 1
+    idx = np.concatenate(runs); d = subset_idx(idx, M)
+    if q is not None: d.update({k: PF(q, d[k]) for k in ('observations', 'next_observations') if k in d})
+    last = np.cumsum([len(r) for r in runs]) - 1
     if n_own is not None: d['actions'][sum(len(r) for r in runs[:n_own]):] = 0.
     d['terminals'] = np.zeros(len(idx), np.float32); d['terminals'][last] = 1; d['terminals'][last - 1] = 1; d['valids'] = np.ones(len(idx), np.float32); d['valids'][last] = 0
     if A.event_eps > 0:
@@ -70,7 +82,7 @@ if A.split == 'region':  # n_traj = number of source trajectories shared by all 
         data = [build(runs[j] + [r for k in range(A.n_agents) if k != j for r in runs[k]], M, n_own=len(runs[j])) for j, M in enumerate(maps)]
         log['own_transitions'] = [int(d.size) for d in own]
     else:
-        maps = [MAPS[q] for q in QS]; data = [build(region_idx(src, q), M) for q, M in zip(QS, maps)]
+        maps = [MAPS[q] for q in QS]; data = [build(region_idx(src, q), M, q=q) for q, M in zip(QS, maps)]
     log['transitions'] = [int(d.size) for d in data]; print('transitions per agent', log['transitions'], flush=True)
 elif A.arm == 'pooled':
     agent_trajs = [order[:A.n_agents * A.n_traj]]; maps = [MAPS[0]]
@@ -90,14 +102,14 @@ def make_pool():
         out.append(dict(s=b['observations'][k], g=b['high_actor_goals'][k], w=b['high_actor_targets'][k], wt=wt[k], src=np.full(len(k), j)))
     return {key: np.concatenate([o[key] for o in out]) for key in out[0]}
 
-def evaluate(ag, M, n_ep):
+def evaluate(ag, M, n_ep, q=0):
     actor = jax.jit(ag.sample_actions); key = jax.random.PRNGKey(np.random.randint(0, 2**31)); res = []
     for task in range(1, 6):
         succ = []
         for _ in range(n_ep):
             ob, info = env.reset(options=dict(task_id=task)); g = info['goal']; done = False
             while not done:
-                key, sk = jax.random.split(key); a = np.asarray(actor(ob, g, seed=sk, temperature=0.0))
+                key, sk = jax.random.split(key); a = np.asarray(actor(PF(q, ob), PF(q, g), seed=sk, temperature=0.0))
                 ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); done = term or trunc
             succ.append(float(info['success']))
         res.append(float(np.mean(succ)))
@@ -125,7 +137,7 @@ for step in range(1, A.steps + 1):
         print(f'step {step} {time.time()-t0:.0f}s value_loss {np.mean([float(i["value/value_loss"]) for i in infos]):.3f}{extra}', flush=True)
     if step % A.eval_every == 0 or step == A.steps:
         if A.arm == 'rep_avg': agents = server_average(agents)  # so the saved phi is identical across agents
-        te = time.time(); ev = [evaluate(jax.device_put(ag, jax.devices('cpu')[0]), M, A.episodes) for ag, M in zip(agents, maps)]
+        te = time.time(); ev = [evaluate(jax.device_put(ag, jax.devices('cpu')[0]), M, A.episodes, QS[j] if A.split == 'region' and A.arm != 'pooled' else 0) for j, (ag, M) in enumerate(zip(agents, maps))]
         hist.append(dict(step=step, per_agent=ev, mean=[float(np.mean(e)) for e in ev], sec=time.time() - t0))
         print(f'EVAL step {step} per-agent success {[round(float(np.mean(e)), 2) for e in ev]} (eval {time.time()-te:.0f}s)', flush=True)
         json.dump(dict(log=log, hist=hist), open(f'{A.out}/{tag}.json', 'w'))

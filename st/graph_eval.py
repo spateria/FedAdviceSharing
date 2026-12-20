@@ -45,8 +45,16 @@ ap.add_argument('--ttgs_M', type=int, default=1000); ap.add_argument('--ttgs_tau
 ap.add_argument('--private', default='none', choices=['none', 'rigid', 'similarity'], help='mazes: each agent describes places in its own private coordinates (st/align.py: rotation, mirror, shift; similarity adds scale 0.5..2). Maps are sent in those coordinates; arms agraph_private (plain union) and agraph_aligned (server alignment) apply')
 ap.add_argument('--align_frac', type=float, default=0.25, help='alignment map radius = align_frac x median horizon displacement (finer than the planning map)'); ap.add_argument('--align_mode', default='incremental', choices=['incremental', 'pairwise'])
 ap.add_argument('--map_margin', type=float, default=-1.0, help='region margin for the data the maps are built from (default --margin, the controllers\' margin); a wider map margin means more overlap between neighbours')
+ap.add_argument('--private_frame', default='none', choices=['none', 'rigid', 'similarity'], help='with --rep_dim: agents trained with pilot.py --private_frame; each agent observes x-y in its own frame. Arms lgraph_local / lgraph_union / lgraph_aligned build maps in each agent\'s learned latent and align them with st/align.py')
 ap.add_argument('--trace', action='store_true', help='print one line per evaluation episode: picks, node switches, steps on the true goal, final channel distance to the goal')
 A = ap.parse_args(); set_grid(A.grid)
+def PF(q, X):
+    """Agent q's private view (as pilot.py --private_frame): x-y by its similarity transform; on ant also the x-y velocity."""
+    if A.private_frame == 'none': return X
+    T = AL.private_transform(A.seed, int(q), A.private_frame); X = np.array(X, np.float32, copy=True)
+    X[..., :2] = AL.apply(T, X[..., :2].reshape(-1, 2)).reshape(X[..., :2].shape)
+    if X.shape[-1] == 29: X[..., 15:17] = (X[..., 15:17].reshape(-1, 2) @ T[:2, :2].T).reshape(X[..., 15:17].shape)
+    return X
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
 else: cfg = get_config(); cfg.rel_low = A.rel_low
 if A.domain == 'scene':
@@ -139,7 +147,7 @@ for d, e, q, st in SPEC:
         h0 = grounding.grounder(grounding.load(gf))
         GROUNDERS.append((lambda s, c, h0=h0: h0(mask_states(s, np.asarray(c) - gchan(s), OG), c)) if A.obj_local else h0)
     if A.rep_dim:  # the abstraction lives in this agent's own latent
-        enc = encoder(AGENTS[-1]); obs = np.asarray(B['train']['observations']); zruns = [enc(obs[r]) for r in idx_runs]
+        enc = encoder(AGENTS[-1]); obs = np.asarray(B['train']['observations']); zruns = [enc(PF(q, obs[r])) for r in idx_runs]
     else: zruns = runs
     r = horizon_radius(zruns, A.horizon, A.radius_frac, A.moving); ag = AbstractGraph(r, mean_centres=not A.first_centres)
     for Z in zruns: ag.add_run(Z)
@@ -183,6 +191,37 @@ if A.domain == 'maze' and any(a in ('agraph_private', 'agraph_aligned', 'agraph_
                         G=[g.tolist() for g in G], G_true=[g.tolist() for g in Gt], merged_nodes=len(Mref.C), merged_edges=len(Mref.edges), merged_parts=int(max(Mref.components())) + 1,
                         bytes_per_agent=[int(16 * len(Pp) + 16 * len(Ff) + 8 * len(m['nodes']) * 2 + 24 * len(m['edges'])) for Pp, Ff, m in zip(PRIV['P'], PRIV['F'], PRIV['msg'])], seconds=round(time.time() - t0, 1))
     print('private frames:', A.private, '| fleet', fs, '| alignment error per agent (maze units)', [round(x, 2) for x in err], '| merged', len(Mref.C), 'nodes', len(Mref.edges), 'edges', PRIV['diag']['merged_parts'], 'parts', f'({PRIV["diag"]["seconds"]}s)', flush=True)
+LPRIV = None  # learned private spaces (--rep_dim): each agent's map lives in its own latent; the server aligns latent maps (st/align.py), x-y used only for diagnostics
+if A.rep_dim and any(a.startswith('lgraph') for a in A.arms.split(',')):
+    LPRIV = dict(r=[], ra=[], msg=[], P=[], F=[], local=[], H=[], fitres=[]); mm = A.margin if A.map_margin < 0 else A.map_margin; t0 = time.time()
+    for j, (d, e, q, st) in enumerate(SPEC):
+        B = body(e); idx = region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), mm, A.min_run, maze_centre(e)); obs = np.asarray(B['train']['observations'])
+        enc = encoder(AGENTS[j]); Zr = [enc(PF(q, obs[rr])).astype(np.float64) for rr in idx]
+        rp = horizon_radius(Zr, A.horizon, A.radius_frac); gp = AbstractGraph(rp)
+        for Z in Zr: gp.add_run(Z.astype(np.float32))
+        ra = horizon_radius(Zr, A.horizon, A.align_frac); ga = AbstractGraph(ra)
+        for Z in Zr: ga.add_run(Z.astype(np.float32))
+        pts, dirs = AL.exits(idx, Zr, B['starts'], B['ends'])
+        LPRIV['r'].append(rp); LPRIV['ra'].append(ra); LPRIV['msg'].append(gp.message(A.min_count)); LPRIV['local'].append(gp.local_planner_costs())
+        LPRIV['P'].append(np.asarray(ga.message(1)['nodes'], float) / ra); LPRIV['F'].append(AL.probes(pts / ra, dirs, rp / ra, 1.0))
+        Zall = np.concatenate(Zr); XYall = B['xy'][np.concatenate(idx)]  # diagnostic: best similarity latent -> true x-y, and how far the latent is from one
+        best = min((AL.umeyama(Zall, XYall, rf) for rf in (False, True)), key=lambda H: np.median(np.linalg.norm(AL.apply(H, Zall) - XYall, axis=1)))
+        LPRIV['H'].append(best); LPRIV['fitres'].append(float(np.median(np.linalg.norm(AL.apply(best, Zall) - XYall, axis=1))))
+    G, fs, pairs = (AL.synchronise_incremental if A.align_mode == 'incremental' else AL.synchronise)(LPRIV['P'], LPRIV['F'])
+    Inv = np.linalg.inv; H0 = LPRIV['H'][0]; ra0 = LPRIV['ra'][0]
+    err = []
+    for j in range(len(SPEC)):  # where agent j's alignment nodes land in x-y (through agent 0's latent-to-x-y fit) against where agent j's own fit puts them
+        Pj = LPRIV['P'][j]; err.append(float(np.median(np.linalg.norm(AL.apply(H0, AL.apply(G[j], Pj) * ra0) - AL.apply(LPRIV['H'][j], Pj * LPRIV['ra'][j]), axis=1))))
+    rn = float(np.mean([rp / ra for rp, ra in zip(LPRIV['r'], LPRIV['ra'])]))
+    ref_msgs = [dict(nodes=AL.apply(G[j], np.asarray(m['nodes'], float) / LPRIV['ra'][j]).tolist(), edges=m['edges']) for j, m in enumerate(LPRIV['msg'])]
+    Mref = AbstractGraph.merge(ref_msgs, rn, cost=A.cost, scales=[1.0] * len(SPEC)); LPRIV['aligned'] = []
+    for j in range(len(SPEC)):
+        g = AbstractGraph(LPRIV['r'][j]); g.C = (AL.apply(Inv(G[j]), Mref.C) * LPRIV['ra'][j]).astype(np.float32); g.count = [1] * len(g.C); g.edges = dict(Mref.edges); LPRIV['aligned'].append(g)
+    LPRIV['union'] = AbstractGraph.merge(LPRIV['msg'], float(np.mean(LPRIV['r'])), cost=A.cost, scales=[1.0] * len(SPEC))
+    LPRIV['diag'] = dict(private_frame=A.private_frame, map_margin=mm, fleet=fs, pairs=pairs, align_err_units=err, latent_fit_residual_units=LPRIV['fitres'],
+                         merged_nodes=len(Mref.C), merged_edges=len(Mref.edges), merged_parts=int(max(Mref.components())) + 1, G=[g.tolist() for g in G], seconds=round(time.time() - t0, 1))
+    print('learned private spaces | fleet', fs, '| alignment error (maze units, via latent fits)', [round(x, 2) for x in err], '| latent-to-x-y fit residual', [round(x, 2) for x in LPRIV['fitres']],
+          '| merged', len(Mref.C), 'nodes', LPRIV['diag']['merged_parts'], 'parts', flush=True)
 xmsgs, xscales, xradii, xkinds = [], [], [], []  # map-only senders (--extra), maze domain
 rng = np.random.default_rng(1000 + A.seed)
 for q, kind, level in EXTRA:
@@ -217,7 +256,7 @@ parts_after = [int(max(g.components())) + 1 for g in amerged_all]
 amerged = amerged_all[0]
 asingle = AbstractGraph.merge([amsgs[A.source]], radii[A.source], cost=A.cost, scales=[scales[A.source]])  # single-source baseline: one agent's graph, frozen
 asame = [AbstractGraph.merge([m for m, sp in zip(amsgs, SPEC) if sp[1] == e], float(np.mean([r for r, sp in zip(radii, SPEC) if sp[1] == e])), cost=A.cost, scales=[sc for sc, sp in zip(scales, SPEC) if sp[1] == e]) for _, e, _, _ in SPEC]
-out = dict(private_diag=PRIV['diag'] if PRIV else None, cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
+out = dict(private_diag=PRIV['diag'] if PRIV else None, latent_private_diag=LPRIV['diag'] if LPRIV else None, cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
            agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r, scale=sc) for m, r, sc in zip(amsgs, radii, scales)], amerged=[dict(nodes=len(g.C), edges=len(g.edges)) for g in amerged_all],
            amerged_parts_before_bridge=parts_before, amerged_parts_after_bridge=parts_after, bridge_edges_added=bridged, bridge=A.bridge, margin=A.margin,
@@ -243,7 +282,7 @@ def low_act(ag, ob, w, key):
 @jax.jit
 def full_act(ag, ob, g, key): return ag.sample_actions(ob, g, seed=key, temperature=0.0)
 
-def evaluate(env, ag, M, plan):
+def evaluate(env, ag, M, plan, q=0):
     key = jax.random.PRNGKey(A.seed); res = []; nopath = 0; lens = []
     for task in range(1, 6):
         succ = []; ln = []
@@ -251,9 +290,10 @@ def evaluate(env, ag, M, plan):
             ob, info = env.reset(options=dict(task_id=task)); g = info['goal']; done = False; n = 0; tr = dict(switch=0, on_goal=0, picks=set(), last=None, mind=np.inf)
             while not done:
                 key, sk = jax.random.split(key); n += 1
-                if plan is None: a = full_act(ag, ob, g, sk)
+                ob_, g_ = (PF(q, ob), PF(q, g)) if A.private_frame != 'none' else (ob, g)
+                if plan is None: a = full_act(ag, ob_, g_, sk)
                 else:
-                    w, ok = plan(ob, g); nopath += (not ok); a = full_act(ag, ob, np.asarray(w, np.float32), sk) if A.stock else low_act(ag, ob, np.asarray(w, np.float32), sk)
+                    w, ok = plan(ob_, g_); nopath += (not ok); a = full_act(ag, ob_, np.asarray(w, np.float32), sk) if A.stock else low_act(ag, ob_, np.asarray(w, np.float32), sk)
                     if A.trace and A.domain in ('scene', 'cube', 'puzzle'):
                         wc = gchan(w) if np.shape(w) == np.shape(g) else np.asarray(w, np.float32)  # stock: w is a full observation; rel_low: w is the channel target
                         same = np.allclose(wc, gchan(g)); key_w = 'G' if same else tuple(np.round(wc[:3], 3)); tr['on_goal'] += same; tr['picks'].add(key_w)
@@ -309,10 +349,12 @@ for j, (d, e, q, st) in enumerate(SPEC):
             def plan(ob, g, P_=Gs.planner(PRIV['r'][j] / A.radius_frac), Tj=Tj, Tji=Tji):
                 zo = AL.apply(Tj, np.asarray(ob[:2], float)[None])[0]; zg = AL.apply(Tj, np.asarray(g[:2], float)[None])[0]
                 w, ok = P_(np.asarray(zo, np.float32), np.asarray(zg, np.float32)); return AL.apply(Tji, np.asarray(w, float)[:2][None])[0].astype(np.float32), ok
+        elif arm in ('lgraph_local', 'lgraph_union', 'lgraph_aligned'):  # learned private latent maps: own, plain union, server-aligned
+            Gs = dict(lgraph_local=LPRIV['local'][j], lgraph_union=LPRIV['union'], lgraph_aligned=LPRIV['aligned'][j])[arm]; plan = wrap(Gs.planner(LPRIV['r'][j] / A.radius_frac))
         elif arm.startswith('agraph'):
             Gs = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm]
             reach = radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac; plan = wrap(Gs.planner(reach, index=True), Gs) if A.stock else wrap(Gs.planner(reach))  # reach = this agent's median horizon displacement
-        t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
+        t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan, int(q))
         if arm == 'agraph_verify': VG = r.pop('verify_graph'); r['verify_pruned'] = VG.pruned; print(f'agent {j} pruned {len(VG.pruned)} segments: {VG.pruned[:12]}', flush=True)
         print(f'agent {j} {arm} {np.mean(r[arm]):.2f} {r[arm]} ep_len {[round(x) for x in r[arm + "_ep_len"]]} nopath {r[arm + "_nopath_steps"]} ({time.time()-t0:.0f}s)', flush=True)
     out['agents'].append(r)
