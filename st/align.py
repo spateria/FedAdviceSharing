@@ -164,3 +164,44 @@ def fleet_score(G, P, F, trees=None, scorer=None, lam=2.0):
         expl += int(hit.sum()); tot += len(Q)
     conf = sum(scorer[(a, b)].conflicts(np.linalg.inv(G[a]) @ G[b]) for a in range(n) for b in range(a + 1, n))
     return dict(score=expl - lam * conf, explained=expl, probes=tot, conflicts=conf)
+
+
+def synchronise_incremental(P, F, ref=0, top=12, sweeps=3, lam=2.0, starts=3, beam=4, branch=3):
+    """Fleet alignment by growing one map: start from the best-agreeing pair, then repeatedly place the agent that agrees best with the union of
+    the agents already placed (its probes and nodes against theirs), then re-fit each agent against the union of all the others while the fleet
+    score improves. Pairwise evidence is weak where two neighbours share only a thin strip; the union gives each new agent every neighbour's
+    exits at once. Tries the `starts` best starting pairs and keeps the best fleet score. Transforms are into agent `ref`'s normalised frame."""
+    n = len(P); trees = [cKDTree(p) for p in P]; scorer = {(a, b): PairScore(P[a], P[b], F[a], F[b]) for a in range(n) for b in range(a + 1, n)}
+    fleet = lambda G: fleet_score(G, P, F, trees, scorer, lam)
+    pair = {(a, b): register(P[a], P[b], F[a], F[b], top=top) for a in range(n) for b in range(a + 1, n)}
+    order = sorted(pair, key=lambda k: -(pair[k][0][1]['score'] if pair[k] else -1e9))
+    def union(G, members):
+        PU = np.concatenate([apply(G[k], P[k]) for k in members]); FU = np.concatenate([apply(G[k], F[k]) for k in members if len(F[k])] or [np.zeros((0, 2))]); return PU, FU
+    best, bestv = None, None
+    for a, b in order[:starts]:
+        for T_ab, _ in pair[(a, b)][:2]:
+            G0 = [None] * n; G0[a] = np.eye(3); G0[b] = T_ab; states = [(G0, [a, b])]
+            while len(states[0][1]) < n:  # beam search: keep the `beam` best partial fleets, each extended by the `branch` best fits of every unplaced agent
+                kids = []
+                for G, placed in states:
+                    PU, FU = union(G, placed)
+                    for j in range(n):
+                        if j in placed: continue
+                        for T, _ in register(PU, P[j], FU, F[j], top=branch):
+                            G2 = list(G); G2[j] = T; pl = placed + [j]
+                            sub = fleet_score([G2[k] for k in pl], [P[k] for k in pl], [F[k] for k in pl], lam=lam); kids.append((sub['score'], G2, pl))
+                kids.sort(key=lambda k: -k[0]); states = [(G2, pl) for _, G2, pl in kids[:beam]]
+            G = states[0][0]
+            v = fleet(G)
+            for _ in range(sweeps):
+                changed = False
+                for j in range(n):
+                    others = [k for k in range(n) if k != j]; PU, FU = union(G, others)
+                    for T, _ in register(PU, P[j], FU, F[j], top=3):
+                        G2 = G[:j] + [T] + G[j + 1:]; v2 = fleet(G2)
+                        if v2['score'] > v['score'] + 1e-9: G, v, changed = G2, v2, True
+                if not changed: break
+            if bestv is None or v['score'] > bestv['score']: best, bestv = G, v
+    Gr = np.linalg.inv(best[ref]); best = [Gr @ T for T in best]  # express in the reference agent's frame
+    pairs = {f'{a}-{b}': scorer[(a, b)](np.linalg.inv(best[a]) @ best[b]) for a in range(n) for b in range(a + 1, n)}
+    return best, bestv, pairs

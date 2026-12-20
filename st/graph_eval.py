@@ -15,6 +15,7 @@ from hiql_xy import HIQLXY, get_config
 from regions import traj_bounds, region_runs, action_map, maze_centre, set_grid
 from subgoal_graph import SubgoalGraph
 from abstract_graph import AbstractGraph, horizon_radius
+import align as AL
 ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('seed', type=int); ap.add_argument('step', type=int)
 ap.add_argument('--episodes', type=int, default=10); ap.add_argument('--rel_low', action='store_true'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0')
 ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--n_agents', type=int, default=4); ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--min_run', type=int, default=20)
@@ -41,6 +42,9 @@ ap.add_argument('--obj_local', default='', choices=['', 'all', 'rooms'], help='s
 ap.add_argument('--grasp_gate', type=float, default=-1.0, help='cube: grasp-aware handover. The planner step is handed to the low actor only while the gripper contact entry (obs 18) exceeds this value; before that the low actor gets a zero channel displacement (its training input during approach and grasp). -1 = off')
 ap.add_argument('--grid', default='', help='maze fleet-size study: RxC region cells (must match training)'); ap.add_argument('--merge_rule', default='', choices=['', 'vote', 'krum', 'weight'], help='Table 3 baselines on the plain union: vote = strict majority of the senders holding both endpoint nodes (FedCDnv-vote style); krum = multi-Krum over sender maps, drops the krum_f most deviating senders; weight = Fed-CAW style continuous credibility, edge cost divided by the share of holders that report it, nothing dropped'); ap.add_argument('--krum_f', type=int, default=3)
 ap.add_argument('--ttgs_M', type=int, default=1000); ap.add_argument('--ttgs_tau', type=float, default=25.0); ap.add_argument('--ttgs_every', type=int, default=5)
+ap.add_argument('--private', default='none', choices=['none', 'rigid', 'similarity'], help='mazes: each agent describes places in its own private coordinates (st/align.py: rotation, mirror, shift; similarity adds scale 0.5..2). Maps are sent in those coordinates; arms agraph_private (plain union) and agraph_aligned (server alignment) apply')
+ap.add_argument('--align_frac', type=float, default=0.25, help='alignment map radius = align_frac x median horizon displacement (finer than the planning map)'); ap.add_argument('--align_mode', default='incremental', choices=['incremental', 'pairwise'])
+ap.add_argument('--map_margin', type=float, default=-1.0, help='region margin for the data the maps are built from (default --margin, the controllers\' margin); a wider map margin means more overlap between neighbours')
 ap.add_argument('--trace', action='store_true', help='print one line per evaluation episode: picks, node switches, steps on the true goal, final channel distance to the goal')
 A = ap.parse_args(); set_grid(A.grid)
 if A.rep_dim: from hiql_rep import HIQLRep as HIQLXY, get_config as rep_config; cfg = rep_config(A.rep_dim, A.metric, A.iso, A.equi)
@@ -145,6 +149,40 @@ for d, e, q, st in SPEC:
     for Z, XY in zip(zruns, runs):
         for z, xy in zip(Z, XY): k = ag.assign(z, create=False); xy_sum[k] += xy; xy_sq[k] += xy ** 2; n[k] += 1
     node_xy.append(dict(mean=xy_sum / np.maximum(n, 1)[:, None], std=np.sqrt(np.maximum(xy_sq / np.maximum(n, 1)[:, None] - (xy_sum / np.maximum(n, 1)[:, None]) ** 2, 0))))
+PRIV = None  # private coordinates (--private): each agent's maps in its own frame; server alignment without a shared frame (st/align.py)
+if A.domain == 'maze' and any(a in ('agraph_private', 'agraph_aligned', 'agraph_privlocal', 'agraph_truealign') for a in A.arms.split(',')):
+    assert not A.extra and not A.bridge and not A.reliable and not A.chan_noise, '--private: extras, bridge, reliability rule and channel noise not supported'
+    PRIV = dict(T=[], r=[], ra=[], msg=[], P=[], F=[], local=[]); mm = A.margin if A.map_margin < 0 else A.map_margin; t0 = time.time()
+    for j, (d, e, q, st) in enumerate(SPEC):
+        B = body(e); idx = region_runs(B['train'], B['starts'], B['ends'], B['src'], int(q), mm, A.min_run, maze_centre(e))
+        T = AL.private_transform(A.seed, j, A.private); Zr = [AL.apply(T, B['xy'][rr]) for rr in idx]
+        rp = horizon_radius(Zr, A.horizon, A.radius_frac); gp = AbstractGraph(rp)
+        for Z in Zr: gp.add_run(Z.astype(np.float32))
+        ra = horizon_radius(Zr, A.horizon, A.align_frac); ga = AbstractGraph(ra)
+        for Z in Zr: ga.add_run(Z.astype(np.float32))
+        pts, dirs = AL.exits(idx, Zr, B['starts'], B['ends'])
+        PRIV['T'].append(T); PRIV['r'].append(rp); PRIV['ra'].append(ra); PRIV['msg'].append(gp.message(A.min_count)); PRIV['local'].append(gp.local_planner_costs())
+        PRIV['P'].append(np.asarray(ga.message(1)['nodes'], float) / ra); PRIV['F'].append(AL.probes(pts / ra, dirs, rp / ra, 1.0))
+    G, fs, pairs = (AL.synchronise_incremental if A.align_mode == 'incremental' else AL.synchronise)(PRIV['P'], PRIV['F'])
+    Inv = np.linalg.inv; Nrm = lambda r: np.diag([1 / r, 1 / r, 1.])
+    Gt = [Nrm(PRIV['ra'][0]) @ PRIV['T'][0] @ Inv(PRIV['T'][j]) @ Inv(Nrm(PRIV['ra'][j])) for j in range(len(SPEC))]  # truth, diagnostic only
+    u0 = PRIV['ra'][0] / AL.scale_of(PRIV['T'][0])  # one unit of the reference frame in maze units
+    err = [float(np.median(np.linalg.norm(AL.apply(G[j], PRIV['P'][j]) - AL.apply(Gt[j], PRIV['P'][j]), axis=1)) * u0) for j in range(len(SPEC))]
+    ref_msgs = [dict(nodes=AL.apply(G[j], np.asarray(m['nodes'], float) / PRIV['ra'][j]).tolist(), edges=m['edges']) for j, m in enumerate(PRIV['msg'])]
+    Mref = AbstractGraph.merge(ref_msgs, float(np.mean([rp / ra for rp, ra in zip(PRIV['r'], PRIV['ra'])])), cost=A.cost, scales=[1.0] * len(SPEC))
+    PRIV['aligned'] = []
+    for j in range(len(SPEC)):
+        g = AbstractGraph(PRIV['r'][j]); g.C = (AL.apply(Inv(G[j]), Mref.C) * PRIV['ra'][j]).astype(np.float32); g.count = [1] * len(g.C); g.edges = dict(Mref.edges); PRIV['aligned'].append(g)
+    Pu = AbstractGraph.merge(PRIV['msg'], float(np.mean(PRIV['r'])), cost=A.cost, scales=[1.0] * len(SPEC))  # plain union of private-frame maps (no alignment)
+    PRIV['union'] = [Pu] * len(SPEC)
+    Mt = AbstractGraph.merge([dict(nodes=AL.apply(Gt[j], np.asarray(m['nodes'], float) / PRIV['ra'][j]).tolist(), edges=m['edges']) for j, m in enumerate(PRIV['msg'])], Mref.r, cost=A.cost, scales=[1.0] * len(SPEC))
+    PRIV['truealign'] = []  # control: the same merge with the true alignment (isolates alignment error from everything else)
+    for j in range(len(SPEC)):
+        g = AbstractGraph(PRIV['r'][j]); g.C = (AL.apply(Inv(Gt[j]), Mt.C) * PRIV['ra'][j]).astype(np.float32); g.count = [1] * len(g.C); g.edges = dict(Mt.edges); PRIV['truealign'].append(g)
+    PRIV['diag'] = dict(private=A.private, map_margin=mm, align_mode=A.align_mode, fleet=fs, pairs=pairs, align_err_units=err, aligned=[float(x) < float(np.mean(PRIV['r'])) for x in err],
+                        G=[g.tolist() for g in G], G_true=[g.tolist() for g in Gt], merged_nodes=len(Mref.C), merged_edges=len(Mref.edges), merged_parts=int(max(Mref.components())) + 1,
+                        bytes_per_agent=[int(16 * len(Pp) + 16 * len(Ff) + 8 * len(m['nodes']) * 2 + 24 * len(m['edges'])) for Pp, Ff, m in zip(PRIV['P'], PRIV['F'], PRIV['msg'])], seconds=round(time.time() - t0, 1))
+    print('private frames:', A.private, '| fleet', fs, '| alignment error per agent (maze units)', [round(x, 2) for x in err], '| merged', len(Mref.C), 'nodes', len(Mref.edges), 'edges', PRIV['diag']['merged_parts'], 'parts', f'({PRIV["diag"]["seconds"]}s)', flush=True)
 xmsgs, xscales, xradii, xkinds = [], [], [], []  # map-only senders (--extra), maze domain
 rng = np.random.default_rng(1000 + A.seed)
 for q, kind, level in EXTRA:
@@ -179,7 +217,7 @@ parts_after = [int(max(g.components())) + 1 for g in amerged_all]
 amerged = amerged_all[0]
 asingle = AbstractGraph.merge([amsgs[A.source]], radii[A.source], cost=A.cost, scales=[scales[A.source]])  # single-source baseline: one agent's graph, frozen
 asame = [AbstractGraph.merge([m for m, sp in zip(amsgs, SPEC) if sp[1] == e], float(np.mean([r for r, sp in zip(radii, SPEC) if sp[1] == e])), cost=A.cost, scales=[sc for sc, sp in zip(scales, SPEC) if sp[1] == e]) for _, e, _, _ in SPEC]
-out = dict(cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
+out = dict(private_diag=PRIV['diag'] if PRIV else None, cmd=' '.join(sys.argv), start=time.strftime('%Y-%m-%dT%H:%M:%S'), args=vars(A), spec=SPEC, agents=[],
            graph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges'])) for m in msgs], merged=dict(nodes=len(merged.nodes), edges=len(merged.edges)),
            agraph_sizes=[dict(nodes=len(m['nodes']), edges=len(m['edges']), radius=r, scale=sc) for m, r, sc in zip(amsgs, radii, scales)], amerged=[dict(nodes=len(g.C), edges=len(g.edges)) for g in amerged_all],
            amerged_parts_before_bridge=parts_before, amerged_parts_after_bridge=parts_after, bridge_edges_added=bridged, bridge=A.bridge, margin=A.margin,
@@ -266,6 +304,11 @@ for j, (d, e, q, st) in enumerate(SPEC):
         elif arm == 'oracle': plan = wrap(oracle_map(e, scales[j]).planner(radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac))  # ground-truth maze graph + the same controller
         elif arm == 'agraph_verify':  # merged map + receiver-side verification (online edge pruning when the controller fails to complete a planned hop)
             VG = amerged_all[j]; plan = wrap(VG.verifying_planner(radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac)); r['verify_graph'] = VG
+        elif arm in ('agraph_private', 'agraph_aligned', 'agraph_privlocal', 'agraph_truealign'):  # the agent plans in its own private coordinates and converts the subgoal back for its controller
+            Gs = dict(agraph_private=PRIV['union'][j], agraph_aligned=PRIV['aligned'][j], agraph_privlocal=PRIV['local'][j], agraph_truealign=PRIV['truealign'][j])[arm]; Tj = PRIV['T'][j]; Tji = np.linalg.inv(Tj)
+            def plan(ob, g, P_=Gs.planner(PRIV['r'][j] / A.radius_frac), Tj=Tj, Tji=Tji):
+                zo = AL.apply(Tj, np.asarray(ob[:2], float)[None])[0]; zg = AL.apply(Tj, np.asarray(g[:2], float)[None])[0]
+                w, ok = P_(np.asarray(zo, np.float32), np.asarray(zg, np.float32)); return AL.apply(Tji, np.asarray(w, float)[:2][None])[0].astype(np.float32), ok
         elif arm.startswith('agraph'):
             Gs = dict(agraph_local=agraphs[j].local_planner_costs(), agraph_merged=amerged_all[j], agraph_samebody=asame[j], agraph_single=asingle)[arm]
             reach = radii[j] * A.reach_mult if A.reach_mult > 0 else radii[j] / A.radius_frac; plan = wrap(Gs.planner(reach, index=True), Gs) if A.stock else wrap(Gs.planner(reach))  # reach = this agent's median horizon displacement
