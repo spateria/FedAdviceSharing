@@ -20,7 +20,7 @@ def route(S, Y, tg):
     tg[..., 0] = np.where(outpk, S, tg[..., 0]); tg[..., 1] = np.where(outpk, 0.0, tg[..., 1])
     return tg
 
-def rollout(kind, bodies, dirs, make_decider, B=100, T=600, seed=0, noise=0.0):
+def rollout(kind, bodies, dirs, make_decider, B=100, T=600, seed=0, noise=0.0, return_decs=False):
     """Runs B episodes in parallel. make_decider(b, rng) -> stateful decider for env b. Returns channel log (T+1, B, n, 2), finish step per env (-1 if not)."""
     torch.manual_seed(seed); rng = np.random.default_rng(seed)
     env = make(kind, bodies, dirs, B, seed); env.reset()
@@ -39,4 +39,4 @@ def rollout(kind, bodies, dirs, make_decider, B=100, T=600, seed=0, noise=0.0):
         tg = route(S, Y, tg)
         acts = [act(a, dirs[k], tg[:, k], noise, rng) for k, a in enumerate(env.agents)]
         env.step(acts)
-    return log, fin
+    return (log, fin, decs) if return_decs else (log, fin)
