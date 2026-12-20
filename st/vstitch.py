@@ -1,0 +1,155 @@
+# Federated value stitching, first test (2026-12-20). Point medium maze, the 4 quadrant agents of the paper (results/region_rel, alone_*).
+# Each agent's learned value V_j(s, g) is trusted only where the agent has data. Agent side: V_j and a coverage classifier c_j (own channel points
+# vs uniform points in the maze box). Server side, no data: query points Z (uniform, covered by some agent) and bridge points B (covered by >= 2 agents);
+#   D0(x, y)  = min over agents j covering both x and y of d_j(x, y)          (no chaining: best single agent)
+#   D(b, g)   = Bellman-Ford over bridges: min(D0(b, g), min_b' d(b, b') + D(b', g))
+#   Dst(z, g) = min(D0(z, g), min_b d(z, b) + D(b, g))                          (chained through overlaps)
+# then a network D_theta(z, g) is fitted to Dst (the learned global value). Diagnostic: Spearman correlation with the true maze geodesic for pairs
+# in different quadrants, and the share of pairs with a finite estimate. Usage: vstitch.py <seed> [--nz 2000 --nb 400]. Output results/vstitch/vstitch_s<seed>.json
+import sys, os, json, time, argparse, numpy as np
+IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jax, jax.numpy as jnp, flax, optax
+from utils.env_utils import make_env_and_datasets
+from hiql_xy import HIQLXY, get_config
+from regions import traj_bounds, region_runs, maze_centre, action_map
+from scipy.stats import spearmanr
+ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
+ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
+ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent')
+A = ap.parse_args(); t0 = time.time(); ENV = 'pointmaze-medium-navigate-v0'; GAMMA = 0.99
+env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); assert O.shape[1] == 2
+src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
+cfg = get_config(); cfg.rel_low = True; tmpl = HIQLXY.create(0, O[:1], np.asarray(train['actions'][:1]), cfg)
+lo, hi = O.min(0) - 0.5, O.max(0) + 0.5
+vf = jax.jit(lambda ag, s, g: ag.V(s, g))
+def steps(ag, S, G):
+    out = []
+    for i in range(0, len(S), 65536):
+        v = np.clip(np.asarray(vf(ag, S[i:i + 65536], G[i:i + 65536]), np.float64), -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
+    return np.concatenate(out)
+# ---- agent side: value and coverage classifier
+class MLP(flax.linen.Module):
+    @flax.linen.compact
+    def __call__(self, x):
+        for h in (64, 64): x = jnp.tanh(flax.linen.Dense(h)(x))
+        return flax.linen.Dense(1)(x)[..., 0]
+def coverage(P, seed):
+    rng = np.random.default_rng(seed); net = MLP(); p = net.init(jax.random.PRNGKey(seed), jnp.zeros((1, 2))); opt = optax.adam(3e-3); st = opt.init(p)
+    sc = lambda X: (X - (lo + hi) / 2) / ((hi - lo) / 2)
+    def loss(p, X, y): return optax.sigmoid_binary_cross_entropy(net.apply(p, sc(X)), y).mean()
+    @jax.jit
+    def upd(p, st, X, y): l, g = jax.value_and_grad(loss)(p, X, y); u, st = opt.update(g, st); return optax.apply_updates(p, u), st, l
+    for _ in range(3000):
+        Xp = P[rng.integers(0, len(P), 256)]; Xn = rng.uniform(lo, hi, (256, 2)); X = np.concatenate([Xp, Xn]).astype(np.float32); y = np.r_[np.ones(256), np.zeros(256)].astype(np.float32)
+        p, st, l = upd(p, st, X, y)
+    return lambda X: np.asarray(jax.nn.sigmoid(net.apply(p, sc(np.asarray(X, np.float32)))))
+AG, COV = [], []
+for q in range(4):
+    p = flax.serialization.from_bytes(tmpl.network.params, open(f'{A.dir}/alone_s{A.seed}_a{q}_step{A.step}.msgpack', 'rb').read()); AG.append(tmpl.replace(network=tmpl.network.replace(params=p)))
+    idx = np.concatenate(region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV))); COV.append(coverage(O[idx], A.seed * 10 + q))
+print(f'agents and coverage ready ({time.time()-t0:.0f}s)', flush=True)
+# ---- server side: query and bridge points, no agent data
+rng = np.random.default_rng(1000 + A.seed); U = rng.uniform(lo, hi, (200000, 2)).astype(np.float32); C = np.stack([c(U) for c in COV], 1) > A.trust
+Z = U[C.any(1)][:A.nz]; Bp = U[C.sum(1) >= 2][:A.nb]; CZ = np.stack([c(Z) for c in COV], 1) > A.trust; CB = np.stack([c(Bp) for c in COV], 1) > A.trust
+def local(X, Y, CX, CY):
+    """min over agents covering both endpoints of that agent's step estimate; inf where no agent covers both."""
+    D = np.full((len(X), len(Y)), np.inf)
+    for j in range(4):
+        ix, iy = np.flatnonzero(CX[:, j]), np.flatnonzero(CY[:, j])
+        if len(ix) == 0 or len(iy) == 0: continue
+        S = np.repeat(X[ix], len(iy), 0); G = np.tile(Y[iy], (len(ix), 1)); d = steps(AG[j], S, G).reshape(len(ix), len(iy))
+        D[np.ix_(ix, iy)] = np.minimum(D[np.ix_(ix, iy)], d)
+    return D
+D0 = local(Z, Z, CZ, CZ); DZB = local(Z, Bp, CZ, CB); DBB = local(Bp, Bp, CB, CB); DBZ = local(Bp, Z, CB, CZ)
+DB = DBZ.copy()
+for it in range(30):  # Bellman-Ford over bridges, goal set Z
+    new = np.minimum(DB, np.min(DBB[:, :, None] + DB[None, :, :], axis=1))
+    if np.allclose(new, DB, equal_nan=True): break
+    DB = new
+Dst = np.minimum(D0, np.min(DZB[:, :, None] + DB[None, :, :], axis=1)) if len(Z) * len(Bp) * len(Z) < 3e9 else None
+print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}', flush=True)
+# ---- learned global value D_theta(z, g) fitted to the chained targets
+class Glob(flax.linen.Module):
+    @flax.linen.compact
+    def __call__(self, x):
+        for h in (256, 256, 256): x = jax.nn.gelu(flax.linen.Dense(h)(x))
+        return flax.linen.Dense(1)(x)[..., 0]
+fin = np.argwhere(np.isfinite(Dst)); tr = fin[rng.permutation(len(fin))]; ntr = int(0.9 * len(tr)); te = tr[ntr:]; tr = tr[:ntr]
+sc = lambda X: (X - (lo + hi) / 2) / ((hi - lo) / 2)
+gnet = Glob(); gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 4))); gopt = optax.adam(1e-3); gst = gopt.init(gp)
+def gin(I): return np.concatenate([sc(Z[I[:, 0]]), sc(Z[I[:, 1]])], 1).astype(np.float32)
+@jax.jit
+def gupd(p, st, X, y):
+    l, g = jax.value_and_grad(lambda p: ((gnet.apply(p, X) - y) ** 2).mean())(p); u, st = gopt.update(g, st); return optax.apply_updates(p, u), st, l
+for k in range(20000):
+    I = tr[rng.integers(0, len(tr), 1024)]; gp, gst, l = gupd(gp, gst, gin(I), (Dst[I[:, 0], I[:, 1]] / 100).astype(np.float32))
+Dth = lambda I: np.asarray(gnet.apply(gp, gin(I))) * 100
+# ---- diagnostic: true geodesic (maze cells, BFS) for pairs in different quadrants
+cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV]; u = cells['unit']
+free = {(i, j): np.array(xy) for i, j, w, xy in cells['cells'] if not w}; keys = list(free); P = np.array([free[k] for k in keys])
+import collections
+def bfs(s):
+    dist = {s: 0}; dq = collections.deque([s])
+    while dq:
+        c = dq.popleft()
+        for di, dj in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            n = (c[0] + di, c[1] + dj)
+            if n in free and n not in dist: dist[n] = dist[c] + 1; dq.append(n)
+    return dist
+BF = {k: bfs(k) for k in keys}
+cell = lambda X: [keys[i] for i in np.argmin(((X[:, None] - P[None]) ** 2).sum(-1), 1)]
+cz = cell(Z); cen = np.array(maze_centre(ENV)); quad = ((Z[:, 0] > cen[0]).astype(int) + 2 * (Z[:, 1] > cen[1]).astype(int))
+pairs = te[quad[te[:, 0]] != quad[te[:, 1]]]
+allp = np.array([(i, j) for i in range(0, len(Z), 7) for j in range(3, len(Z), 11) if quad[i] != quad[j]])
+truth = lambda I: np.array([BF[cz[i]].get(cz[j], np.nan) * u for i, j in I])
+res = dict(cmd=' '.join(sys.argv), seed=A.seed, nz=len(Z), nb=len(Bp), trust=A.trust)
+for name, est in (('one_hop_D0', lambda I: D0[I[:, 0], I[:, 1]]), ('chained_table', lambda I: Dst[I[:, 0], I[:, 1]]), ('chained_network', Dth)):
+    e = est(allp); t = truth(allp); f = np.isfinite(e) & np.isfinite(t)
+    res[name] = dict(finite_share=float(f.mean()), spearman=float(spearmanr(e[f], t[f])[0]) if f.sum() > 10 else None)
+    print(name, res[name], flush=True)
+# ---- control: the agent's private low-level controller is handed the candidate within reach that minimises the value estimate to the goal
+if A.episodes:
+    lowf = jax.jit(lambda ag, ob, w: jnp.clip(ag.network.select('low_actor')(*ag.low_in(ob, w), temperature=0.0).mode(), -1, 1))
+    glob1 = jax.jit(lambda X: gnet.apply(gp, X) * 100)
+    disc = np.random.default_rng(5).normal(size=(96, 2)); disc = disc / np.linalg.norm(disc, axis=1, keepdims=True) * np.sqrt(np.random.default_rng(6).uniform(0.05, 1, (96, 1)))
+    REACH = []
+    for q in range(4):
+        idx = region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV)); dd = [np.linalg.norm(O[r[25:]] - O[r[:-25]], axis=1) for r in idx if len(r) > 25]
+        REACH.append(float(np.median(np.concatenate(dd))))
+    def pick(arm, q, z, g):
+        if np.linalg.norm(g - z) <= REACH[q]: return g
+        W = (z + REACH[q] * disc).astype(np.float32); ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)
+        if not ok.any(): return g
+        W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
+        if arm == 'vgraph':
+            dist = graph_dist(g); near = np.linalg.norm(NP - z, axis=1) <= REACH[q]; near &= np.isfinite(dist)
+            return NP[near][int(np.argmin(dist[near]))].astype(np.float32) if near.any() else g
+        if arm == 'vstitch': sc_ = np.asarray(glob1(np.concatenate([sc(W), sc(G)], 1)))
+        else: sc_ = steps(AG[q], W, G)  # vlocal: the agent's own value only
+        return W[int(np.argmin(sc_))]
+    from scipy.sparse.csgraph import dijkstra
+    NP = np.concatenate([Z, Bp]); CN = np.concatenate([CZ, CB]); WNN = local(NP, NP, CN, CN); WNN[WNN > A.cutoff] = np.inf; np.fill_diagonal(WNN, np.inf)
+    GRAPH = {}
+    def graph_dist(g):
+        key = tuple(np.round(g, 3))
+        if key not in GRAPH:  # graph on the same local values (SoRB-style): Dijkstra from every node to the goal
+            cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; dg = local(NP, g[None].astype(np.float32), CN, cg)[:, 0]; dg[dg > A.cutoff] = np.inf
+            M_ = np.full((len(NP) + 1, len(NP) + 1), np.inf); M_[:len(NP), :len(NP)] = WNN; M_[:len(NP), -1] = dg
+            M_[~np.isfinite(M_)] = 0; GRAPH[key] = dijkstra(M_.T, directed=True, indices=len(NP))[:len(NP)]
+        return GRAPH[key]
+    res['control'] = {}; res['reach'] = REACH
+    for arm in A.arms.split(','):
+        per = []
+        for q in range(4):
+            M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
+            for task in range(1, 6):
+                for e in range(A.episodes):
+                    ob, info = env.reset(options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32); done = False; n = 0; w = g
+                    while not done:
+                        if n % 5 == 0: w = pick(arm, q, np.asarray(ob, np.float32), g)
+                        a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
+                    sr.append(float(info['success']))
+            per.append(float(np.mean(sr)))
+        res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per))); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
+res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
