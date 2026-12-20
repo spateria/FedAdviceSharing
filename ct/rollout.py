@@ -20,7 +20,7 @@ def follow(S, Y, tg, dirs):
             tg[:, k, 0] = np.where(close, np.minimum(tg[:, k, 0], S[:, i] - GAP), tg[:, k, 0])
     return tg
 
-def clear_passing(S, Y, tg, dirs):
+def clear_passing(S, Y, tg, dirs, G):
     """Shared rule (every arm): an agent standing beside the centreline (|y| > 0.15) does not move towards the centre or advance while an opposing
     agent on the centreline (|y| < 0.15) is within 0.45 of it along the corridor. It may still move away from the centre (to a holding spot or pocket).
     Fix of 2026-12-21: a released queued agent or a returning yielder cut back to the centreline into the side of the agent still passing it."""
@@ -29,7 +29,7 @@ def clear_passing(S, Y, tg, dirs):
         beside = np.abs(Y[:, k]) > 0.15
         for i in range(n):
             if dirs[i] == dirs[k]: continue
-            passing = beside & (np.abs(Y[:, i]) < 0.15) & (np.abs(X[:, i] - X[:, k]) < 0.45)
+            passing = beside & (np.abs(Y[:, i]) < 0.15) & (np.abs(X[:, i] - X[:, k]) < 0.45) & (S[:, i] < G[i] - 0.15)  # a finished opposing agent at its goal does not block
             towards = (np.abs(tg[:, k, 1]) < np.abs(Y[:, k]) - 0.02) | (tg[:, k, 0] > S[:, k] + 0.02)
             frz = passing & towards
             tg[:, k, 0] = np.where(frz, S[:, k], tg[:, k, 0]); tg[:, k, 1] = np.where(frz, Y[:, k], tg[:, k, 1])
@@ -75,7 +75,7 @@ def rollout(kind, bodies, dirs, make_decider, B=100, T=600, seed=0, noise=0.0, r
         tg = np.zeros((B, n, 2), np.float32)
         for b in range(B):
             tg[b] = [(g, 0.0) for g in G] if fin[b] >= 0 else decs[b](S[b], Y[b], t)
-        tg = clear_passing(S, Y, follow(S, Y, route(S, Y, tg), dirs), dirs)
+        tg = clear_passing(S, Y, follow(S, Y, route(S, Y, tg), dirs), dirs, G)
         acts = [act(a, dirs[k], tg[:, k], noise, rng) for k, a in enumerate(env.agents)]
         env.step(acts)
     return (log, fin, decs, con) if return_decs else (log, fin, con)

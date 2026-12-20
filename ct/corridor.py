@@ -55,7 +55,7 @@ class Corridor(BaseScenario):
         u = lambda lo, hi: lo + (hi - lo) * torch.rand(n, generator=g)
         front = {1: u(1.3, 2.1), -1: u(1.3, 2.1)}; seen = {1: 0, -1: 0}
         for a, d in zip(self.world.agents, self.dirs):
-            s0 = -front[d] - 0.45 * seen[d]; seen[d] += 1
+            s0 = torch.clamp(-front[d] - 0.45 * seen[d], min=-(L - R - 0.05)); seen[d] += 1  # inside the corridor (fix 2026-12-21: the third agent could spawn behind the back wall)
             pos = torch.stack([d * s0, (torch.rand(n, generator=g) - 0.5) * 0.06], 1).to(dev)
             a.set_pos(pos if env_index is None else pos[0], batch_index=env_index)
             if a.body == 'diff':
