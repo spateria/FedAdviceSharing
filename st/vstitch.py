@@ -4,7 +4,7 @@
 #   D0(x, y)  = min over agents j covering both x and y of d_j(x, y)          (no chaining: best single agent)
 #   D(b, g)   = Bellman-Ford over bridges: min(D0(b, g), min_b' d(b, b') + D(b', g))
 #   Dst(z, g) = min(D0(z, g), min_b d(z, b) + D(b, g))                          (chained through overlaps)
-# then a network D_theta(z, g) is fitted to Dst (the learned global value). Diagnostic: Spearman correlation with the true maze geodesic for pairs
+# then a network D_theta(z, g) is fitted to Dst (the learned global value). Arms: vlocal (own value), vgraph (Dijkstra on the local values), vstitch (global net), vcentral (pooled agent's value, the centralised reference). Diagnostic: Spearman correlation with the true maze geodesic for pairs
 # in different quadrants, and the share of pairs with a finite estimate. Usage: vstitch.py <seed> [--nz 2000 --nb 400]. Output results/vstitch/vstitch_s<seed>.json
 import sys, os, json, time, argparse, numpy as np
 IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,7 +15,7 @@ from regions import traj_bounds, region_runs, maze_centre, action_map
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
-ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent')
+ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file')
 A = ap.parse_args(); t0 = time.time(); ENV = 'pointmaze-medium-navigate-v0'; GAMMA = 0.99
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); assert O.shape[1] == 2
 src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
@@ -47,7 +47,10 @@ AG, COV = [], []
 for q in range(4):
     p = flax.serialization.from_bytes(tmpl.network.params, open(f'{A.dir}/alone_s{A.seed}_a{q}_step{A.step}.msgpack', 'rb').read()); AG.append(tmpl.replace(network=tmpl.network.replace(params=p)))
     idx = np.concatenate(region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV))); COV.append(coverage(O[idx], A.seed * 10 + q))
-print(f'agents and coverage ready ({time.time()-t0:.0f}s)', flush=True)
+CEN = None  # centralised reference (rule 3): the pooled agent, trained on every region's data, read out the same way
+if os.path.exists(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack'):
+    p = flax.serialization.from_bytes(tmpl.network.params, open(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack', 'rb').read()); CEN = tmpl.replace(network=tmpl.network.replace(params=p))
+print(f'agents and coverage ready ({time.time()-t0:.0f}s), centralised reference {"found" if CEN is not None else "missing"}', flush=True)
 # ---- server side: query and bridge points, no agent data
 rng = np.random.default_rng(1000 + A.seed); U = rng.uniform(lo, hi, (200000, 2)).astype(np.float32); C = np.stack([c(U) for c in COV], 1) > A.trust
 Z = U[C.any(1)][:A.nz]; Bp = U[C.sum(1) >= 2][:A.nb]; CZ = np.stack([c(Z) for c in COV], 1) > A.trust; CB = np.stack([c(Bp) for c in COV], 1) > A.trust
@@ -103,7 +106,9 @@ pairs = te[quad[te[:, 0]] != quad[te[:, 1]]]
 allp = np.array([(i, j) for i in range(0, len(Z), 7) for j in range(3, len(Z), 11) if quad[i] != quad[j]])
 truth = lambda I: np.array([BF[cz[i]].get(cz[j], np.nan) * u for i, j in I])
 res = dict(cmd=' '.join(sys.argv), seed=A.seed, nz=len(Z), nb=len(Bp), trust=A.trust)
-for name, est in (('one_hop_D0', lambda I: D0[I[:, 0], I[:, 1]]), ('chained_table', lambda I: Dst[I[:, 0], I[:, 1]]), ('chained_network', Dth)):
+ests = [('one_hop_D0', lambda I: D0[I[:, 0], I[:, 1]]), ('chained_table', lambda I: Dst[I[:, 0], I[:, 1]]), ('chained_network', Dth)]
+if CEN is not None: ests.append(('centralised_value', lambda I: steps(CEN, Z[I[:, 0]], Z[I[:, 1]])))
+for name, est in ests:
     e = est(allp); t = truth(allp); f = np.isfinite(e) & np.isfinite(t)
     res[name] = dict(finite_share=float(f.mean()), spearman=float(spearmanr(e[f], t[f])[0]) if f.sum() > 10 else None)
     print(name, res[name], flush=True)
@@ -118,7 +123,9 @@ if A.episodes:
         REACH.append(float(np.median(np.concatenate(dd))))
     def pick(arm, q, z, g):
         if np.linalg.norm(g - z) <= REACH[q]: return g
-        W = (z + REACH[q] * disc).astype(np.float32); ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)
+        W = (z + REACH[q] * disc).astype(np.float32)
+        if arm == 'vcentral': return W[int(np.argmin(steps(CEN, W, np.repeat(g[None], len(W), 0).astype(np.float32))))]  # no coverage filter: the pooled agent saw every region
+        ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)
         if not ok.any(): return g
         W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
         if arm == 'vgraph':
@@ -139,6 +146,7 @@ if A.episodes:
         return GRAPH[key]
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
+        if arm == 'vcentral' and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
         per = []
         for q in range(4):
             M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
@@ -152,4 +160,4 @@ if A.episodes:
             per.append(float(np.mean(sr)))
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per))); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
 res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
-json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
+json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
