@@ -7,6 +7,34 @@ def make(kind, bodies, dirs, B, seed):
     return vmas.make_env(scenario=Corridor(), num_envs=B, device='cpu', continuous_actions=True, seed=seed,
                          kind=kind, bodies=bodies, dirs=dirs, gen=g)
 
+GAP = 0.35  # following distance between same-direction teammates (agent diameter 0.2)
+
+def follow(S, Y, tg, dirs):
+    """Shared car-following rule (every arm): an agent does not drive its target s past (teammate ahead in its own direction) - GAP when that teammate
+    is within 0.5 ahead and laterally within 0.2 (fix of 2026-12-21: queued agents released after the opposing agent passed tailgated and pushed the leader)."""
+    tg = tg.copy(); n = len(dirs)
+    for k in range(n):
+        for i in range(n):
+            if i == k or dirs[i] != dirs[k]: continue
+            close = (S[:, i] > S[:, k]) & (S[:, i] - S[:, k] < 0.5) & (np.abs(Y[:, i] - Y[:, k]) < 0.2) & (tg[:, k, 0] > S[:, k])
+            tg[:, k, 0] = np.where(close, np.minimum(tg[:, k, 0], S[:, i] - GAP), tg[:, k, 0])
+    return tg
+
+def clear_passing(S, Y, tg, dirs):
+    """Shared rule (every arm): an agent standing beside the centreline (|y| > 0.15) does not move towards the centre or advance while an opposing
+    agent on the centreline (|y| < 0.15) is within 0.45 of it along the corridor. It may still move away from the centre (to a holding spot or pocket).
+    Fix of 2026-12-21: a released queued agent or a returning yielder cut back to the centreline into the side of the agent still passing it."""
+    tg = tg.copy(); n = len(dirs); X = S * np.array(dirs)[None]
+    for k in range(n):
+        beside = np.abs(Y[:, k]) > 0.15
+        for i in range(n):
+            if dirs[i] == dirs[k]: continue
+            passing = beside & (np.abs(Y[:, i]) < 0.15) & (np.abs(X[:, i] - X[:, k]) < 0.45)
+            towards = (np.abs(tg[:, k, 1]) < np.abs(Y[:, k]) - 0.02) | (tg[:, k, 0] > S[:, k] + 0.02)
+            frz = passing & towards
+            tg[:, k, 0] = np.where(frz, S[:, k], tg[:, k, 0]); tg[:, k, 1] = np.where(frz, Y[:, k], tg[:, k, 1])
+    return tg
+
 def route(S, Y, tg):
     """Door-mouth waypoints: an agent outside the door that must go through it first lines up with the opening; an agent inside the door that must leave sideways first steps out along the centreline."""
     from .corridor import D
@@ -47,7 +75,7 @@ def rollout(kind, bodies, dirs, make_decider, B=100, T=600, seed=0, noise=0.0, r
         tg = np.zeros((B, n, 2), np.float32)
         for b in range(B):
             tg[b] = [(g, 0.0) for g in G] if fin[b] >= 0 else decs[b](S[b], Y[b], t)
-        tg = route(S, Y, tg)
+        tg = clear_passing(S, Y, follow(S, Y, route(S, Y, tg), dirs), dirs)
         acts = [act(a, dirs[k], tg[:, k], noise, rng) for k, a in enumerate(env.agents)]
         env.step(acts)
     return (log, fin, decs, con) if return_decs else (log, fin, con)

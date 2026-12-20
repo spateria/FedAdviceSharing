@@ -20,12 +20,18 @@ def active_pair(S, dirs):
     i, j = best[1], best[-1]
     return (i, j) if (S[i], -i) >= (S[j], -j) else (j, i)
 
+def queue_spot(S, dirs, k, G):
+    """Holding target of a queued agent k: the holding spot WAIT moved 0.5 m back per same-direction unpassed agent ahead of it, so a yielder
+    backing out to WAIT and the agents queued behind it never share a spot (fix of 2026-12-21; before it every queued agent was sent to WAIT itself)."""
+    rank = sum(1 for i, d in enumerate(dirs) if i != k and d == dirs[k] and S[i] < PASS_S and S[i] > S[k])
+    spot = WAIT[0] - 0.5 * rank
+    return (min(G[k], spot), WAIT[1]) if S[k] < spot + 0.05 else (S[k], WAIT[1])
+
 def hold_others(T, S, dirs, pair, G):
     """Coordinated arms: unpassed agents outside the active pair wait before the door (the same queue rule in every coordinated arm)."""
     for k in range(len(dirs)):
         if k in pair or S[k] >= PASS_S: continue
-        if S[k] < WAIT[0] + 0.05: T[k] = (min(G[k], WAIT[0]), WAIT[1])
-        else: T[k] = (S[k], WAIT[1])
+        T[k] = queue_spot(S, dirs, k, G)
     return T
 
 class Naive:

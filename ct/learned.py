@@ -3,7 +3,7 @@
 # A team's habit (convention) is which travel direction yields: 'E' or 'W'. Teams learn by outcome-weighted behaviour cloning from their own recorded episodes.
 import numpy as np, torch, torch.nn as nn
 from .corridor import D, POCKET
-from .team import PASS_S, WAIT, goals
+from .team import PASS_S, WAIT, goals, queue_spot
 
 INTENTS = ['go', 'wait', 'pocket', 'back']; GO, WT, PK, BK = range(4)
 NF = 7
@@ -43,7 +43,7 @@ class Teacher:
         n = len(self.dirs); T = [(g, 0.0) for g in self.G]; lab = [None] * n
         e = [k for k in range(n) if meeting(S, Y, self.dirs, k) is not None]
         for k in range(n):
-            if behind(S, Y, self.dirs, k): T[k] = (min(self.G[k], WAIT[0]), WAIT[1]) if S[k] < WAIT[0] + 0.05 else (S[k], WAIT[1])
+            if behind(S, Y, self.dirs, k): T[k] = queue_spot(S, self.dirs, k, self.G)
         if len(e) == 2:
             a, b = e; gap = abs(self.dirs[a] * S[a] + self.dirs[b] * S[b]); trig = self.rand[2] if self.explore else 2.0
             if self.pair != (a, b) and gap < trig:
@@ -68,7 +68,7 @@ class Learned:
     def __call__(self, S, Y, t):
         n = len(self.dirs); T = [(g, 0.0) for g in self.G]
         for k in range(n):
-            if behind(S, Y, self.dirs, k): T[k] = (min(self.G[k], WAIT[0]), WAIT[1]) if S[k] < WAIT[0] + 0.05 else (S[k], WAIT[1]); continue
+            if behind(S, Y, self.dirs, k): T[k] = queue_spot(S, self.dirs, k, self.G); continue
             o = meeting(S, Y, self.dirs, k)
             if o is None: self.commit[k] = None; continue
             if self.commit[k] is not None and self.commit[k][1] == o: it = self.commit[k][0]
