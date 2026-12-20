@@ -7,6 +7,7 @@ def make(kind, bodies, dirs, B, seed):
     return vmas.make_env(scenario=Corridor(), num_envs=B, device='cpu', continuous_actions=True, seed=seed,
                          kind=kind, bodies=bodies, dirs=dirs, gen=g)
 
+PASS_WIN = 0.8  # an agent beside the centreline holds still while an opposing agent on the centreline is within this distance along the corridor
 GAP = 0.35  # following distance between same-direction teammates (agent diameter 0.2)
 
 def follow(S, Y, tg, dirs):
@@ -29,7 +30,7 @@ def clear_passing(S, Y, tg, dirs, G):
         beside = np.abs(Y[:, k]) > 0.15
         for i in range(n):
             if dirs[i] == dirs[k]: continue
-            passing = beside & (np.abs(Y[:, i]) < 0.15) & (np.abs(X[:, i] - X[:, k]) < 0.45) & (S[:, i] < G[i] - 0.15)  # a finished opposing agent at its goal does not block
+            passing = beside & (np.abs(Y[:, i]) < 0.15) & (np.abs(X[:, i] - X[:, k]) < PASS_WIN) & (S[:, i] < G[i] - 0.15)  # a finished opposing agent at its goal does not block
             towards = (np.abs(tg[:, k, 1]) < np.abs(Y[:, k]) - 0.02) | (tg[:, k, 0] > S[:, k] + 0.02)
             frz = passing & towards
             tg[:, k, 0] = np.where(frz, S[:, k], tg[:, k, 0]); tg[:, k, 1] = np.where(frz, Y[:, k], tg[:, k, 1])
