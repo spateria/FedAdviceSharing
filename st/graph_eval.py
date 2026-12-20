@@ -347,6 +347,8 @@ for j, (d, e, q, st) in enumerate(SPEC):
         elif arm in ('agraph_private', 'agraph_aligned', 'agraph_privlocal', 'agraph_truealign'):  # the agent plans in its own private coordinates and converts the subgoal back for its controller
             Gs = dict(agraph_private=PRIV['union'][j], agraph_aligned=PRIV['aligned'][j], agraph_privlocal=PRIV['local'][j], agraph_truealign=PRIV['truealign'][j])[arm]; Tj = PRIV['T'][j]; Tji = np.linalg.inv(Tj)
             def plan(ob, g, P_=Gs.planner(PRIV['r'][j] / A.radius_frac), Tj=Tj, Tji=Tji):
+                if A.private_frame != 'none':  # the agent already observes its private frame (pilot.py --private_frame): plan and hand the subgoal in that frame
+                    w, ok = P_(np.asarray(ob[:2], np.float32), np.asarray(g[:2], np.float32)); return np.asarray(w, np.float32)[:2], ok
                 zo = AL.apply(Tj, np.asarray(ob[:2], float)[None])[0]; zg = AL.apply(Tj, np.asarray(g[:2], float)[None])[0]
                 w, ok = P_(np.asarray(zo, np.float32), np.asarray(zg, np.float32)); return AL.apply(Tji, np.asarray(w, float)[:2][None])[0].astype(np.float32), ok
         elif arm in ('lgraph_local', 'lgraph_union', 'lgraph_aligned'):  # learned private latent maps: own, plain union, server-aligned
