@@ -119,7 +119,7 @@ if CEN is not None:  # centralised chaining check: the same chaining and fit app
     NETS['vcfit'] = fit(Dc0, allz); NETS['vcstitch'] = fit(Dcst, allz)
 print(f'networks fitted ({time.time()-t0:.0f}s)', flush=True)
 # ---- diagnostic: true geodesic (maze cells, BFS) for pairs in different quadrants
-cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV.replace('antmaze', 'pointmaze')]; u = cells['unit']  # medium point and medium ant share one layout
+cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV if ENV in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json'))) else ENV.replace('antmaze', 'pointmaze')]; u = cells['unit']  # medium point and medium ant share one layout; large ant has its own entry
 free = {(i, j): np.array(xy) for i, j, w, xy in cells['cells'] if not w}; keys = list(free); P = np.array([free[k] for k in keys])
 import collections
 def bfs(s):
