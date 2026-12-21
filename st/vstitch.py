@@ -15,7 +15,7 @@ from regions import traj_bounds, region_runs, maze_centre, action_map
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
-ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
+ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); XY = O[:, :2]
 src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
@@ -24,11 +24,11 @@ lo, hi = XY.min(0) - 0.5, XY.max(0) + 0.5
 vf = jax.jit(lambda ag, s, g: ag.V(s, g))
 from scipy.spatial import cKDTree
 def make_lift(P):
-    """Channel point (x-y) -> full state for the value: the nearest state of the holder's own data, x-y set to the point. Identity on point."""
-    if P.shape[1] == 2: return lambda X: np.asarray(X, np.float32)
+    """Channel point (x-y) -> full state for the value: the nearest state of the holder's own data (rank-th nearest), x-y set to the point. Identity on point."""
+    if P.shape[1] == 2: return lambda X, rank=0: np.asarray(X, np.float32)
     tree = cKDTree(P[:, :2])
-    def lift(X):
-        X = np.asarray(X, np.float32); S_ = P[tree.query(X)[1]].copy(); S_[:, :2] = X; return S_.astype(np.float32)
+    def lift(X, rank=0):
+        X = np.asarray(X, np.float32); S_ = P[tree.query(X, k=rank + 1)[1].reshape(len(X), -1)[:, rank]].copy(); S_[:, :2] = X; return S_.astype(np.float32)
     return lift
 def val(k, X, Y):
     """Step estimate of holder k (0..3 an agent, 'c' the pooled agent) from channel points X to Y (paired rows)."""
@@ -73,8 +73,11 @@ def local(X, Y, CX, CY, central=False):
     for j, cx, cy in hold:
         ix, iy = np.flatnonzero(cx), np.flatnonzero(cy)
         if len(ix) == 0 or len(iy) == 0: continue
-        ag, lf = (CEN, LIFTC) if j == 'c' else (AG[j], LIFT[j]); LX, LY = lf(X[ix]), lf(Y[iy])
-        d = np.concatenate([steps(ag, np.repeat(LX[a:a + 64], len(iy), 0), np.tile(LY, (len(LX[a:a + 64]), 1))) for a in range(0, len(ix), 64)]).reshape(len(ix), len(iy))
+        ag, lf = (CEN, LIFTC) if j == 'c' else (AG[j], LIFT[j]); d = 0
+        for rk in range(A.lift_k if X.shape[1] != O.shape[1] or O.shape[1] != 2 else 1):  # ant: mean over the k nearest body poses (paired ranks), less pose noise in the targets
+            LX, LY = lf(X[ix], rk), lf(Y[iy], rk)
+            d = d + np.concatenate([steps(ag, np.repeat(LX[a:a + 64], len(iy), 0), np.tile(LY, (len(LX[a:a + 64]), 1))) for a in range(0, len(ix), 64)]).reshape(len(ix), len(iy))
+        d = d / (A.lift_k if O.shape[1] != 2 else 1)
         D[np.ix_(ix, iy)] = np.minimum(D[np.ix_(ix, iy)], d)
     return D
 def chain(central=False):
@@ -89,9 +92,12 @@ D0, Dst = chain()
 if CEN is not None: Dc0, Dcst = chain(True); print(f'centralised tables: finite Dc0 {np.isfinite(Dc0).mean():.2f}, chaining shortens {(Dcst < Dc0 - 1e-6).mean():.2f} of pairs', flush=True)
 print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}', flush=True)
 # ---- learned global value D_theta(z, g) fitted to the chained targets
+FB = np.random.default_rng(77).normal(0, A.fsig, (2, A.fourier)).astype(np.float32) if A.fourier else None  # shared by state and goal coordinates
 class Glob(flax.linen.Module):
     @flax.linen.compact
     def __call__(self, x):
+        if FB is not None:
+            ps = [x[..., :2] @ FB, x[..., 2:] @ FB]; x = jnp.concatenate([x] + [f(p_) for p_ in ps for f in (jnp.sin, jnp.cos)], -1)
         for h in (256, 256, 256): x = jax.nn.gelu(flax.linen.Dense(h)(x))
         return flax.linen.Dense(1)(x)[..., 0]
 sc = lambda X: (X - (lo + hi) / 2) / ((hi - lo) / 2)
@@ -102,7 +108,7 @@ def gupd(p, st, X, y):
     l, g = jax.value_and_grad(lambda p: ((gnet.apply(p, X) - y) ** 2).mean())(p); u, st = gopt.update(g, st); return optax.apply_updates(p, u), st, l
 def fit(T, tr):
     gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 4))); gst = gopt.init(gp); r_ = np.random.default_rng(2000 + A.seed)
-    for k in range(20000):
+    for k in range(A.fit_steps):
         I = tr[r_.integers(0, len(tr), 1024)]; gp, gst, l = gupd(gp, gst, gin(I), (T[I[:, 0], I[:, 1]] / 100).astype(np.float32))
     return gp
 fin = np.argwhere(np.isfinite(Dst)); tr = fin[rng.permutation(len(fin))]; ntr = int(0.9 * len(tr)); te = tr[ntr:]; tr = tr[:ntr]
@@ -140,6 +146,24 @@ for name, est in ests:
     res[name] = dict(finite_share=float(f.mean()), spearman=float(spearmanr(e[f], t[f])[0]) if f.sum() > 10 else None)
     res[name]['by_goal_quadrant'] = [float(spearmanr(e[f & (quad[allp[:, 1]] == q)], t[f & (quad[allp[:, 1]] == q)])[0]) if (f & (quad[allp[:, 1]] == q)).sum() > 10 else None for q in range(4)]
     print(name, res[name], flush=True)
+# ---- local step quality (offline): from z toward g, the candidate each estimate picks within the mean reach, scored by the pooled agent's value
+# (progress = Vc(z, g) - Vc(pick, g) in steps; higher is better) and by the true geodesic of the pick's cell (cells closer to g).
+if CEN is not None:
+    disc0 = np.random.default_rng(5).normal(size=(96, 2)); disc0 = disc0 / np.linalg.norm(disc0, axis=1, keepdims=True) * np.sqrt(np.random.default_rng(6).uniform(0.05, 1, (96, 1)))
+    rch = float(np.median(np.concatenate([np.linalg.norm(XY[r[25:]] - XY[r[:-25]], axis=1) for q in range(4) for r in region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV)) if len(r) > 25])))
+    rr = np.random.default_rng(9); LP = {}; far = [(i, j) for i, j in zip(rr.integers(0, len(Z), 4000), rr.integers(0, len(Z), 4000)) if BF[cz[i]].get(cz[j], 0) >= 2][:400]
+    picks = {k: [] for k in ['vcentral'] + list(NETS)}
+    for i, j in far:
+        z, g = Z[i], Z[j]; W = (z + rch * disc0).astype(np.float32); W = W[(np.stack([c(W) for c in COV], 1) > A.trust).any(1)]
+        if len(W) == 0: continue
+        G = np.repeat(g[None], len(W), 0).astype(np.float32); vc = val('c', W, G); base = float(val('c', z[None], g[None])[0]); gc = cell(g[None])[0]
+        for k in picks:
+            sc_ = vc if k == 'vcentral' else np.asarray(gnet.apply(NETS[k], np.concatenate([sc(W), sc(G)], 1)))
+            w = int(np.argmin(sc_)); picks[k].append((base - vc[w], BF[cell(W[w:w + 1])[0]].get(gc, np.nan) - BF[cz[i]].get(gc, np.nan)))
+    for k, v in picks.items():
+        v = np.array(v, float); LP[k] = dict(progress_steps=float(np.nanmean(v[:, 0])), cells_closer=float(np.nanmean(v[:, 1] < 0)), cells_farther=float(np.nanmean(v[:, 1] > 0)), n=len(v))
+        print('local step', k, LP[k], flush=True)
+    res['local_step'] = LP; res['local_reach'] = rch
 # ---- control: the agent's private low-level controller is handed the candidate within reach that minimises the value estimate to the goal
 if A.episodes:
     lowf = jax.jit(lambda ag, ob, w: jnp.clip(ag.network.select('low_actor')(*ag.low_in(ob, w), temperature=0.0).mode(), -1, 1))
