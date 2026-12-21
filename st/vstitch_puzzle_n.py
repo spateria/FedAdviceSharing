@@ -9,7 +9,7 @@
 # The agent's private low actor gets the pick; re-pick when the lights change or after --hold steps. No press rule and no transition graph are used by any arm.
 # Arms: vstitch (federated network), vtable (federated chained table; cannot score a goal no agent visited), vcentral (pooled agent's value on real-state
 # lifts, any configuration), vcstitch (same chaining and fit on the pooled value), direct. Truth for diagnostics only: lights-out press count (BFS).
-import sys, os, json, time, argparse, itertools, numpy as np
+import sys, os, json, time, argparse, itertools, collections, functools, numpy as np
 IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, jax.numpy as jnp, flax, optax
 from utils.env_utils import make_env_and_datasets
@@ -22,7 +22,7 @@ ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teachin
 ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
 ap.add_argument('--nz', type=int, default=1500); ap.add_argument('--nb', type=int, default=400); ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=30000)
 ap.add_argument('--ham', type=int, default=5); ap.add_argument('--reach_mult', type=float, default=2.0); ap.add_argument('--progress', type=float, default=0.5); ap.add_argument('--hold', type=int, default=50)
-ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
+ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
 NB = PR.set_size(ENV); NC = 1 << NB; ON, OFF = list(PR.ON), list(PR.OFF); side = int(round(NB ** 0.5))
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations'])
@@ -38,7 +38,9 @@ vf = jax.jit(lambda ag, s, g: ag.V(s, g))
 def steps(ag, S, G):
     out = []
     for i in range(0, len(S), 65536):
-        v = np.clip(np.asarray(vf(ag, S[i:i + 65536], G[i:i + 65536]), np.float64), -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
+        s_, g_ = S[i:i + 65536], G[i:i + 65536]; n = len(s_); P = max(1024, 1 << (n - 1).bit_length())  # pad to a power of two: few jit shapes
+        if P > n: s_, g_ = np.concatenate([s_, np.repeat(s_[-1:], P - n, 0)]), np.concatenate([g_, np.repeat(g_[-1:], P - n, 0)])
+        v = np.clip(np.asarray(vf(ag, s_, g_), np.float64)[:n], -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
     return np.concatenate(out) if out else np.zeros(0)
 def load(f): p = flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read()); return tmpl.replace(network=tmpl.network.replace(params=p))
 def holder(idx, seed):
@@ -47,18 +49,40 @@ def holder(idx, seed):
     cov = np.zeros(NC, bool); cov[cs[keep]] = True; r = np.random.default_rng(seed); EXI = np.full((NC, A.lift_k), -1, np.int64)
     for c, s_, n_ in zip(cs[keep], st[keep], n[keep]): EXI[c] = idx[o[s_ + r.integers(0, n_, A.lift_k)]]
     return cov, EXI
-AG, COVJ, EXJ, GAP = [], [], [], []
+AG, COVJ, EXJ, GAP = [], [], [], []; FL = collections.Counter()
 for q in range(4):
     runs = PR.puzzle_region_runs(O, starts, ends, src, q, A.margin, 20); idx = np.concatenate(runs); cov, exi = holder(idx, A.seed * 10 + q)
     AG.append(load(f'{A.dir}/alone_s{A.seed}_a{q}_step{A.step}.msgpack')); COVJ.append(cov); EXJ.append(exi)
     for r_ in runs:
         ch = np.flatnonzero(np.diff(CODE[r_]) != 0)
         if len(ch) > 1: GAP += np.diff(ch).tolist()
+        FL.update((CODE[r_][ch] ^ CODE[r_][ch + 1]).tolist())
 COV = np.stack(COVJ, 1)
 CEN = load(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack'); COVC, EXC = holder(np.concatenate([np.arange(starts[t], ends[t] + 1) for t in src]), A.seed * 10 + 9)
 GAPM = float(np.median(GAP)); REACH = A.reach_mult * GAPM
 print(f'agents ready ({time.time()-t0:.0f}s): covered per agent {COV.sum(0).tolist()}, union {COV.any(1).sum()} of {NC}, >=2 agents {(COV.sum(1) >= 2).sum()}; median light-change gap {GAPM:.0f}, reach {REACH:.0f}', flush=True)
+FLIPS = sorted(int(m) for m, n in FL.items() if n >= 3)
+BASIS = []  # GF(2) echelon basis of the observed flip patterns: (pivot bit, vector), fully reduced
+for v in FLIPS:
+    for p_, b_ in BASIS:
+        if (v >> p_) & 1: v ^= b_
+    if v:
+        p_ = v.bit_length() - 1; BASIS = [(q_, b_ ^ v if (b_ >> p_) & 1 else b_) for q_, b_ in BASIS] + [(p_, v)]
+def syn(c):
+    """reachability class under the observed press effects: c reduced by the flip basis (equal iff c1 ^ c2 is a sum of observed flips)"""
+    c = np.array(c, np.int64, copy=True)
+    for p_, b_ in BASIS: c = np.where((c >> p_) & 1, c ^ b_, c)
+    return c
+print('flip basis rank', len(BASIS), 'classes', 1 << (NB - len(BASIS)), flush=True)
 def local(X, Y, central=False):
+    """with --classes: only same-class blocks are evaluated (other entries inf)"""
+    X, Y = np.asarray(X), np.asarray(Y)
+    if not A.classes: return local_raw(X, Y, central)
+    D = np.full((len(X), len(Y)), np.inf); sx, sy = syn(X), syn(Y)
+    for k in np.intersect1d(sx, sy):
+        ix, iy = np.flatnonzero(sx == k), np.flatnonzero(sy == k); D[np.ix_(ix, iy)] = local_raw(X[ix], Y[iy], central)
+    return D
+def local_raw(X, Y, central=False):
     """offline one-hop table on exemplar lifts: min over holders covering both configurations (central: the pooled agent on its own visited configurations)."""
     X, Y = np.asarray(X), np.asarray(Y); D = np.full((len(X), len(Y)), np.inf)
     hold = [('c', COVC)] if central else [(j, COV[:, j]) for j in range(4)]
@@ -74,14 +98,29 @@ def local(X, Y, central=False):
 rng = np.random.default_rng(1000 + A.seed)
 Zall = np.flatnonzero(COV.any(1)); Ball = np.flatnonzero(COV.sum(1) >= 2)
 Z = rng.choice(Zall, min(A.nz, len(Zall)), replace=False); Bp = rng.choice(Ball, min(A.nb, len(Ball)), replace=False)
+def minplus_dense(P, Q, ch=32):
+    """(P min-plus Q)[i, j] = min_k P[i, k] + Q[k, j], in row chunks"""
+    return np.concatenate([np.min(P[i:i + ch, :, None] + Q[None, :, :], axis=1) for i in range(0, len(P), ch)]) if len(P) and len(Q) else np.full((len(P), Q.shape[1]), np.inf)
+def minplus(P, Q, rs=None, ms=None, cs=None):
+    """with class labels of rows, middles and columns: block-diagonal min-plus (cross-class entries are inf)"""
+    if rs is None: return minplus_dense(P, Q)
+    out = np.full((P.shape[0], Q.shape[1]), np.inf)
+    for k in np.unique(rs):
+        r, m, c = np.flatnonzero(rs == k), np.flatnonzero(ms == k), np.flatnonzero(cs == k)
+        if len(m) and len(c): out[np.ix_(r, c)] = minplus_dense(P[np.ix_(r, m)], Q[np.ix_(m, c)])
+    return out
+LAB = (syn(Z), syn(Bp), syn(Bp), syn(Z)) if A.classes else (None, None, None, None)  # rows / middles / columns for the two min-plus products
 def chain(central=False):
     D0 = local(Z, Z, central); DBB = local(Bp, Bp, central); DZB = local(Z, Bp, central); DB = local(Bp, Z, central)
+    if A.edge_max > 0:
+        for M in (DBB, DZB, DB): M[M > A.edge_max] = np.inf
     for it in range(100):
-        new = np.minimum(DB, np.min(DBB[:, :, None] + DB[None, :, :], axis=1))
+        new = np.minimum(DB, minplus(DBB, DB, *LAB[1:]))
         if np.allclose(new, DB, equal_nan=True): break
         DB = new
-    return D0, np.minimum(D0, np.concatenate([np.min(DZB[i:i + 100, :, None] + DB[None, :, :], axis=1) for i in range(0, len(Z), 100)])), DBB
+    return D0, np.minimum(D0, minplus(DZB, DB, LAB[0], LAB[1], LAB[3])), DBB
 D0, Dst, DBBF = chain(); Dc0, Dcst, DBBC = chain(True)
+if A.dump: np.savez_compressed(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/p44_tables{A.tag}_s{A.seed}.npz'), Z=Z, B=Bp, D0=D0, Dst=Dst, Dc0=Dc0, Dcst=Dcst, DBB=DBBF, DBBC=DBBC, COV=COV, COVC=COVC); sys.exit(0)
 print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}; centralised Dc0 {np.isfinite(Dc0).mean():.2f}', flush=True)
 class Glob(flax.linen.Module):
     @flax.linen.compact
@@ -120,6 +159,7 @@ def true_to(g):
 res = dict(cmd=' '.join(sys.argv), seed=A.seed, env=ENV, nz=len(Z), nb=len(Bp), covered=COV.sum(0).tolist(), union=int(COV.any(1).sum()), reach=REACH, gap=GAPM)
 band = lambda c: np.digitize(bits(c).sum(-1), [b[0] for b in PR.BANDS[1:]])
 gi = rng.choice(len(Z), 60, replace=False); ii = np.repeat(np.arange(len(Z)), len(gi)); jj = np.tile(gi, len(Z)); keep = (ii != jj) & (band(Z[ii]) != band(Z[jj])); ii, jj = ii[keep], jj[keep]
+t = np.array([true_to(int(Z[j]))[Z[i]] for i, j in zip(ii, jj)], float); keep = t >= 0; ii, jj = ii[keep], jj[keep]; res["reachable_pair_share"] = float(keep.mean())  # 4x4: lights-out splits configurations into 16 classes; unreachable pairs have no truth
 t = np.array([true_to(int(Z[j]))[Z[i]] for i, j in zip(ii, jj)], float)
 ests = dict(one_hop_D0=D0[ii, jj], chained_table=Dst[ii, jj], centralised_one_hop=Dc0[ii, jj], centralised_chained_table=Dcst[ii, jj], vstitch_network=net('vstitch', Z[ii], Z[jj]), vcstitch_network=net('vcstitch', Z[ii], Z[jj]))
 for k, e in ests.items():
@@ -130,21 +170,27 @@ for task in range(1, 6):
     ob, info = env.reset(options=dict(task_id=task)); EG.append((task, int(code(ob)), int(code(info['goal'])), np.asarray(info['goal'], np.float32)))
 res['goals'] = [dict(task=t_, start=s_, goal=g_, goal_visited=bool(COV.any(1)[g_]), true_presses=int(true_to(g_)[s_])) for t_, s_, g_, _ in EG]
 for t_, s_, g_, gob in EG:
-    zz = Z[:600]; tt = true_to(g_)[zz].astype(float); e1 = net('vstitch', zz, np.full(len(zz), g_)); e2 = steps(CEN, O[EXC[zz, 0]], np.repeat(gob[None], len(zz), 0))
+    zz = Z[true_to(g_)[Z] >= 0][:600]; tt = true_to(g_)[zz].astype(float); e1 = net('vstitch', zz, np.full(len(zz), g_)); e2 = steps(CEN, O[EXC[zz, 0]], np.repeat(gob[None], len(zz), 0))
     res.setdefault('goal_rank', []).append(dict(task=t_, vstitch=float(spearmanr(e1, tt)[0]), vcentral=float(spearmanr(e2, tt)[0])))
 print('goals', res['goals'], '\ngoal rank', res['goal_rank'], flush=True)
 # ---- readout
-MASKS = np.array([sum(1 << i for i in comb) for k in range(1, A.ham + 1) for comb in itertools.combinations(range(NB), k)], np.int64)
+res['flips'] = FLIPS; print('observed light-flip patterns (>=3 events):', len(FLIPS), 'singles', sum(bin(m).count('1') == 1 for m in FLIPS), flush=True)
+if A.cands == 'flips':
+    MASKS = np.unique([functools.reduce(lambda a, b: a ^ b, comb) for k in range(1, A.ham + 1) for comb in itertools.combinations(FLIPS, k)]); MASKS = MASKS[MASKS != 0].astype(np.int64)
+else:
+    MASKS = np.array([sum(1 << i for i in comb) for k in range(1, A.ham + 1) for comb in itertools.combinations(range(NB), k)], np.int64)
+print('candidate masks', len(MASKS), flush=True)
 DBG = {}
+def cap(M): return np.where(M > A.edge_max, np.inf, M) if A.edge_max > 0 else M
 def chained_to(cands, g):
     if g not in DBG:
-        db = local(Bp, [g])[:, 0]
+        db = cap(local(Bp, [g])[:, 0])
         for it in range(100):
             new = np.minimum(db, np.min(DBBF + db[None, :], 1))
             if np.allclose(new, db, equal_nan=True): break
             db = new
         DBG[g] = db
-    return np.minimum(local(cands, [g])[:, 0], np.min(local(cands, Bp) + DBG[g][None, :], 1))
+    return np.minimum(local(cands, [g])[:, 0], np.min(cap(local(cands, Bp)) + DBG[g][None, :], 1))
 def pick(arm, ob, cur, g, gob):
     if cur == g: return g
     W = cur ^ MASKS
