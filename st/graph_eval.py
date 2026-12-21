@@ -64,7 +64,7 @@ if A.domain == 'scene':
 elif A.domain == 'cube':
     from cube_regions import configure, cube_region_runs, channel, channel_of, set_regions; configure(cfg); set_regions(A.regions, A.n_agents); gchan = channel_of('cube'); GROUND = False
 elif A.domain == 'puzzle':
-    from puzzle_regions import configure, puzzle_region_runs, channel, channel_of; configure(cfg, 'lights', A.obj_local); gchan = channel_of('lights'); GROUND = False
+    from puzzle_regions import configure, puzzle_region_runs, channel, channel_of, set_size; set_size(A.env); configure(cfg, 'lights', A.obj_local); gchan = channel_of('lights'); GROUND = False
 if A.stock:
     from agents.hiql import HIQLAgent, get_config as stock_config; scfg = stock_config(); scfg.subgoal_steps = 10; scfg.high_alpha = 3.0; scfg.low_alpha = 3.0
 cpu = jax.devices('cpu')[0]

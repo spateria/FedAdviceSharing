@@ -11,6 +11,15 @@ KINDS = dict(lights=(ON, tuple([1.] * N_BTN)), objects=(ON, tuple([1.] * N_BTN))
 KIND = 'lights'; CH, SCALE = KINDS[KIND]
 BANDS = [(0, 3), (4, 4), (5, 5), (6, 9)]
 
+SIZE_BANDS = {9: [(0, 3), (4, 4), (5, 5), (6, 9)], 16: [(0, 6), (7, 7), (8, 8), (9, 16)]}  # 4x4: same design as 3x3 (low tail, two middle counts, high tail)
+
+def set_size(env_name):
+    """puzzle-3x3 (9 buttons) or puzzle-4x4 (16 buttons, 83-d observation): resets the button indices and the bands in place (imported names stay valid)."""
+    global N_BTN, KINDS, CH, SCALE
+    n = 16 if '4x4' in env_name else 9; N_BTN = n
+    ON[:] = [20 + 4 * i for i in range(n)]; OFF[:] = [19 + 4 * i for i in range(n)]; BANDS[:] = SIZE_BANDS[n]
+    KINDS = dict(lights=(ON, tuple([1.] * n)), objects=(ON, tuple([1.] * n))); CH, SCALE = KINDS[KIND]; return n
+
 def set_channel(kind):
     global KIND, CH, SCALE; KIND = kind if kind in KINDS else 'lights'; CH, SCALE = KINDS[KIND]; return CH
 
