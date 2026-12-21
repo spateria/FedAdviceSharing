@@ -15,7 +15,7 @@ from regions import traj_bounds, region_runs, maze_centre, action_map
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
-ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
+ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--hop_max', type=float, default=0.0, help='readout: >0 keeps only candidates whose one-hop step estimate from the current point (covering agents\' values; the pooled value for the centralised arms) is at most this many steps (drops points across a thin wall)'); ap.add_argument('--tasks', default='1,2,3,4,5'); ap.add_argument('--skip_diag', action='store_true', help='skip the offline local-step and dead-end checks'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); XY = O[:, :2]
 src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
@@ -81,13 +81,26 @@ def local(X, Y, CX, CY, central=False):
         D[np.ix_(ix, iy)] = np.minimum(D[np.ix_(ix, iy)], d)
     return D
 def chain(central=False):
-    D0 = local(Z, Z, CZ, CZ, central); DZB = local(Z, Bp, CZ, CB, central); DBB = local(Bp, Bp, CB, CB, central); DBZ = local(Bp, Z, CB, CZ, central)
+    D0 = local(Z, Z, CZ, CZ, central); DZB = local(Z, Bp, CZ, CB, central); DBB = local(Bp, Bp, CB, CB, central); DBZ = local(Bp, Z, CB, CZ, central); DBBS[central] = DBB
     DB = DBZ.copy()
     for it in range(30):  # Bellman-Ford over bridges, goal set Z
         new = np.minimum(DB, np.min(DBB[:, :, None] + DB[None, :, :], axis=1))
         if np.allclose(new, DB, equal_nan=True): break
         DB = new
     return D0, np.minimum(D0, np.concatenate([np.min(DZB[i:i + 100, :, None] + DB[None, :, :], axis=1) for i in range(0, len(Z), 100)]))  # chunked: memory
+DBBS = {}; DBG = {}
+def chained_to(X, g, central=False):
+    """The chained table evaluated online for one goal g (no network): min(one-hop(x, g), min_b one-hop(x, b) + D(b, g)), D(b, g) by Bellman-Ford over the bridges."""
+    X = np.asarray(X, np.float32); g2 = np.asarray(g, np.float32)[None]; cg = np.stack([c(g2) for c in COV], 1) > A.trust; CX_ = np.stack([c(X) for c in COV], 1) > A.trust
+    key = (central, tuple(np.round(g2[0], 3)))
+    if key not in DBG:
+        db = local(Bp, g2, CB, cg, central)[:, 0]
+        for it in range(100):
+            new = np.minimum(db, np.min(DBBS[central] + db[None, :], 1))
+            if np.allclose(new, db, equal_nan=True): break
+            db = new
+        DBG[key] = db
+    return np.minimum(local(X, g2, CX_, cg, central)[:, 0], np.min(local(X, Bp, CX_, CB, central) + DBG[key][None, :], 1))
 D0, Dst = chain()
 if CEN is not None: Dc0, Dcst = chain(True); print(f'centralised tables: finite Dc0 {np.isfinite(Dc0).mean():.2f}, chaining shortens {(Dcst < Dc0 - 1e-6).mean():.2f} of pairs', flush=True)
 print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}', flush=True)
@@ -148,7 +161,7 @@ for name, est in ests:
     print(name, res[name], flush=True)
 # ---- local step quality (offline): from z toward g, the candidate each estimate picks within the mean reach, scored by the pooled agent's value
 # (progress = Vc(z, g) - Vc(pick, g) in steps; higher is better) and by the true geodesic of the pick's cell (cells closer to g).
-if CEN is not None:
+if CEN is not None and not A.skip_diag:
     disc0 = np.random.default_rng(5).normal(size=(96, 2)); disc0 = disc0 / np.linalg.norm(disc0, axis=1, keepdims=True) * np.sqrt(np.random.default_rng(6).uniform(0.05, 1, (96, 1)))
     rch = float(np.median(np.concatenate([np.linalg.norm(XY[r[25:]] - XY[r[:-25]], axis=1) for q in range(4) for r in region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV)) if len(r) > 25])))
     rr = np.random.default_rng(9); LP = {}; far = [(i, j) for i, j in zip(rr.integers(0, len(Z), 4000), rr.integers(0, len(Z), 4000)) if BF[cz[i]].get(cz[j], 0) >= 2][:400]
@@ -168,6 +181,24 @@ if CEN is not None:
         v = np.array(v, float); LP[k] = dict(progress_steps=float(np.nanmean(v[:, 0])), cells_closer=float(np.nanmean(v[:, 1] < 0)), cells_farther=float(np.nanmean(v[:, 1] > 0)), n=len(v))
         print('local step', k, LP[k], flush=True)
     res['local_step'] = LP; res['local_reach'] = rch
+# ---- dead ends: for each task goal, maze cells (covered by some agent, not the goal cell) where the estimate is a local minimum over the 4 neighbour cells.
+# A dead end traps the greedy readout. Estimates: the fitted networks, the chained tables evaluated online (no network), the one-hop table, the pooled value.
+if CEN is not None and not A.skip_diag:
+    cov_cell = (np.stack([c(P.astype(np.float32)) for c in COV], 1) > A.trust).any(1); DE = {}
+    for task in range(1, 6):
+        _, info = env.reset(options=dict(task_id=task), seed=0); g = np.asarray(info['goal'], np.float32)[:2]; gc = cell(g[None])[0]; G = np.repeat(g[None], len(P), 0).astype(np.float32)
+        Pf = P.astype(np.float32); cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; CP = np.stack([c(Pf) for c in COV], 1) > A.trust
+        E = {k: np.asarray(gnet.apply(NETS[k], np.concatenate([sc(Pf), sc(G)], 1))) * 100 for k in NETS}
+        E['chained_table'] = chained_to(Pf, g); E['centralised_chained_table'] = chained_to(Pf, g, True); E['one_hop'] = local(Pf, g[None], CP, cg)[:, 0]; E['vcentral'] = val('c', Pf, G)
+        for k, v in E.items():
+            v = np.where(cov_cell, v, np.inf); kidx = {kk: i for i, kk in enumerate(keys)}; mins = []
+            for i, kk in enumerate(keys):
+                if kk == gc or not np.isfinite(v[i]): continue
+                nb = [kidx[(kk[0] + a, kk[1] + b)] for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0)) if (kk[0] + a, kk[1] + b) in kidx]
+                if all(v[n] >= v[i] for n in nb): mins.append(P[i].round(1).tolist())
+            DE.setdefault(k, []).append(dict(task=task, n_minima=len(mins), cells=mins, finite=int(np.isfinite(v).sum())))
+    res['dead_ends'] = DE
+    for k, v in DE.items(): print('dead ends', k, [d['n_minima'] for d in v], v[0]['cells'], flush=True)
 # ---- control: the agent's private low-level controller is handed the candidate within reach that minimises the value estimate to the goal
 if A.episodes:
     lowf = jax.jit(lambda ag, ob, w: jnp.clip(ag.network.select('low_actor')(*ag.low_in(ob, w), temperature=0.0).mode(), -1, 1))
@@ -182,6 +213,10 @@ if A.episodes:
         W = (z + REACH[q] * disc).astype(np.float32); ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)  # every arm, the centralised one included, picks only candidates some agent's data covers (keeps wall points out)
         if not ok.any(): return g
         W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
+        if A.hop_max > 0 and arm not in ('vgraph', 'vlocal'):
+            hp = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
+            keep = hp <= A.hop_max
+            if keep.any(): W, G = W[keep], G[keep]
         if arm == 'vgraph':
             dist = graph_dist(g); near = np.linalg.norm(NP - z, axis=1) <= REACH[q]; near &= np.isfinite(dist)
             return NP[near][int(np.argmin(dist[near]))].astype(np.float32) if near.any() else g
@@ -192,6 +227,7 @@ if A.episodes:
             sc_ = np.where(np.isfinite(hop), hop, 1e4) + dg
         elif arm in NETS: sc_ = np.asarray(globn(NETS[arm], np.concatenate([sc(W), sc(G)], 1)))  # vstitch, vcfit, vcstitch: a fitted global network
         elif arm == 'vcentral': sc_ = val('c', W, G)  # the pooled agent's value
+        elif arm in ('vtable', 'vctable'): sc_ = chained_to(W, g, arm == 'vctable')  # the chained table itself, no network (federated, or on the pooled value)
         else: sc_ = val(q, W, G)  # vlocal: the agent's own value only
         return W[int(np.argmin(sc_))]
     from scipy.sparse.csgraph import dijkstra
@@ -206,11 +242,11 @@ if A.episodes:
         return GRAPH[key]
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
-        if arm in ('vcentral', 'vcfit', 'vcstitch', 'vcstitch_h') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
+        if arm in ('vcentral', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
         per = []; eps = []
         for q in range(4):
             M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
-            for task in range(1, 6):
+            for task in [int(t_) for t_ in A.tasks.split(',')]:
                 for e in range(A.episodes):
                     ob, info = env.reset(options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]; done = False; n = 0; w = g; s0 = np.asarray(ob[:2], float)
                     while not done:
@@ -218,6 +254,6 @@ if A.episodes:
                         a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
                     sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, start=s0.round(2).tolist(), end=np.asarray(ob[:2], float).round(2).tolist(), goal=g.astype(float).round(2).tolist()))
             per.append(float(np.mean(sr)))
-        res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in range(1, 6)] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
+        res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
 res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
