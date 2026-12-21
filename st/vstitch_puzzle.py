@@ -23,7 +23,7 @@ ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teachin
 ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
 ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--reach_mult', type=float, default=1.5)
 ap.add_argument('--hold', type=int, default=50); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vtable,vcentral,vcstitch')
-ap.add_argument('--tag', default=''); ap.add_argument('--readout', default='greedy', choices=['greedy', 'nearest'], help='greedy: lowest score within reach; nearest: among candidates within reach whose score beats the current configuration by --progress x the median press time, the one nearest by the covering agents\' one-hop value (no candidate in reach: the nearest configuration)'); ap.add_argument('--progress', type=float, default=0.5)
+ap.add_argument('--tag', default=''); ap.add_argument('--readout', default='greedy', choices=['greedy', 'nearest'], help='greedy: lowest score within reach; nearest: among candidates within reach whose score beats the current configuration by --progress x the median press time, the one nearest by the covering agents\' one-hop value (no candidate in reach: the nearest configuration)'); ap.add_argument('--progress', type=float, default=0.5); ap.add_argument('--hop_fallback', action='store_true', help='readout: where no holder covers both the current and a candidate configuration, the hop is the arm\'s own global estimate (stitched network / chained table)'); ap.add_argument('--trace_offline', action='store_true', help='per task: the pick chain from the start configuration, assuming every pick is reached (true press counts printed)')
 A = ap.parse_args(); t0 = time.time(); ENV = 'puzzle-3x3-play-v0'; GAMMA = 0.99
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations'])
 cfg = get_config(); configure(cfg, 'lights', 'all'); cfg.rel_low = True; tmpl = HIQLXY.create(0, O[:1], np.asarray(train['actions'][:1]), cfg)
@@ -144,7 +144,11 @@ if True:
         return np.minimum(local(cands, [gcode], central)[:, 0], np.min(local(cands, Bp, central) + DBG[key][None, :], 1))
     def pick(arm, q, cur, gcode):
         if cur == gcode: return gcode
-        hop = local([cur], Z, arm in ('vcentral', 'vcfit', 'vcstitch'))[0]; ok = (hop <= REACH) & (Z != cur)
+        hop = local([cur], Z, arm in ('vcentral', 'vcfit', 'vcstitch'))[0]
+        if A.hop_fallback and arm in ('vstitch', 'vtable'):
+            gap = ~np.isfinite(hop)
+            if gap.any(): hop[gap] = np.asarray(netf(NETS['vstitch'], gin(np.full(gap.sum(), cur), Z[gap]))) if arm == 'vstitch' else np.array([chained_to([cur], int(z_))[0] for z_ in Z[gap]])
+        ok = (hop <= REACH) & (Z != cur)
         if arm == 'vlocal': ok &= COV[Z, q]
         if gcode in set(Z[ok].tolist()): return gcode
         if not ok.any():
@@ -182,6 +186,18 @@ if True:
         print('pick check', k, res['pick_check'][k], flush=True)
     res['control'] = {}
     if not A.episodes: A.arms = ''
+    if A.trace_offline:
+        res['trace'] = {}
+        for task in range(1, 6):
+            ob, info = env.reset(options=dict(task_id=task)); c0, gc = int(code(ob)), int(code(info['goal']))
+            for arm in ('vstitch', 'vtable', 'vcentral', 'vcstitch'):
+                for q in range(4):
+                    cur = c0; path = [cur]
+                    for _ in range(12):
+                        if cur == gc: break
+                        cur = pick(arm, q, cur, gc); path.append(cur)
+                    tr_ = [int(TRUE[c, gc]) for c in path]; res['trace'][f'{task}_{arm}_{q}'] = dict(path=path, presses_to_goal=tr_, covered_by=[COV[c].astype(int).tolist() for c in path])
+                    if q == 0: print('trace task', task, 'start', c0, 'goal', gc, 'lights', int(bits(gc).sum()), arm, 'presses to goal', tr_, 'cover', [''.join(map(str, COV[c].astype(int))) for c in path[:6]], flush=True)
     for arm in [a_ for a_ in A.arms.split(',') if a_]:
         per = []; eps = []
         for q in range(4):
