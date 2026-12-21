@@ -152,13 +152,17 @@ if CEN is not None:
     disc0 = np.random.default_rng(5).normal(size=(96, 2)); disc0 = disc0 / np.linalg.norm(disc0, axis=1, keepdims=True) * np.sqrt(np.random.default_rng(6).uniform(0.05, 1, (96, 1)))
     rch = float(np.median(np.concatenate([np.linalg.norm(XY[r[25:]] - XY[r[:-25]], axis=1) for q in range(4) for r in region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV)) if len(r) > 25])))
     rr = np.random.default_rng(9); LP = {}; far = [(i, j) for i, j in zip(rr.integers(0, len(Z), 4000), rr.integers(0, len(Z), 4000)) if BF[cz[i]].get(cz[j], 0) >= 2][:400]
-    picks = {k: [] for k in ['vcentral'] + list(NETS)}
+    picks = {k: [] for k in ['vcentral'] + list(NETS) + (['vstitch_h', 'vcstitch_h'] if 'vcstitch' in NETS else [])}
     for i, j in far:
         z, g = Z[i], Z[j]; W = (z + rch * disc0).astype(np.float32); W = W[(np.stack([c(W) for c in COV], 1) > A.trust).any(1)]
         if len(W) == 0: continue
         G = np.repeat(g[None], len(W), 0).astype(np.float32); vc = val('c', W, G); base = float(val('c', z[None], g[None])[0]); gc = cell(g[None])[0]
         for k in picks:
-            sc_ = vc if k == 'vcentral' else np.asarray(gnet.apply(NETS[k], np.concatenate([sc(W), sc(G)], 1)))
+            if k == 'vcentral': sc_ = vc
+            elif k.endswith('_h'):
+                hop = local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0] if k == 'vstitch_h' else val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W)
+                sc_ = np.where(np.isfinite(hop), hop, 1e4) + np.asarray(gnet.apply(NETS[k[:-2]], np.concatenate([sc(W), sc(G)], 1)))
+            else: sc_ = np.asarray(gnet.apply(NETS[k], np.concatenate([sc(W), sc(G)], 1)))
             w = int(np.argmin(sc_)); picks[k].append((base - vc[w], BF[cell(W[w:w + 1])[0]].get(gc, np.nan) - BF[cz[i]].get(gc, np.nan)))
     for k, v in picks.items():
         v = np.array(v, float); LP[k] = dict(progress_steps=float(np.nanmean(v[:, 0])), cells_closer=float(np.nanmean(v[:, 1] < 0)), cells_farther=float(np.nanmean(v[:, 1] > 0)), n=len(v))
@@ -181,7 +185,12 @@ if A.episodes:
         if arm == 'vgraph':
             dist = graph_dist(g); near = np.linalg.norm(NP - z, axis=1) <= REACH[q]; near &= np.isfinite(dist)
             return NP[near][int(np.argmin(dist[near]))].astype(np.float32) if near.any() else g
-        if arm in NETS: sc_ = np.asarray(globn(NETS[arm], np.concatenate([sc(W), sc(G)], 1)))  # vstitch, vcfit, vcstitch: a fitted global network
+        if arm in ('vstitch_h', 'vcstitch_h'):  # one-step lookahead: hop cost from z to w (covering agents' values, or the pooled value) + the global network from w to g
+            dg = np.asarray(globn(NETS[arm[:-2]], np.concatenate([sc(W), sc(G)], 1)))
+            if arm == 'vstitch_h': hop = local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
+            else: hop = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W)
+            sc_ = np.where(np.isfinite(hop), hop, 1e4) + dg
+        elif arm in NETS: sc_ = np.asarray(globn(NETS[arm], np.concatenate([sc(W), sc(G)], 1)))  # vstitch, vcfit, vcstitch: a fitted global network
         elif arm == 'vcentral': sc_ = val('c', W, G)  # the pooled agent's value
         else: sc_ = val(q, W, G)  # vlocal: the agent's own value only
         return W[int(np.argmin(sc_))]
@@ -197,7 +206,7 @@ if A.episodes:
         return GRAPH[key]
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
-        if arm in ('vcentral', 'vcfit', 'vcstitch') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
+        if arm in ('vcentral', 'vcfit', 'vcstitch', 'vcstitch_h') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
         per = []; eps = []
         for q in range(4):
             M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
