@@ -8,7 +8,7 @@ from .learned import Teacher, Learned, Pol, as_fn, dataset, train, fedavg, align
 
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--B', type=int, default=100); ap.add_argument('--T', type=int, default=600)
 ap.add_argument('--data_batches', type=int, default=3); ap.add_argument('--ov', type=float, default=0.01, help='an episode is clean if no agent-agent penetration exceeds this (metres)')
-ap.add_argument('--tag', default='c'); A = ap.parse_args()
+ap.add_argument('--tag', default='c'); ap.add_argument('--habit_probes', default='meet', help='meet (meeting-region probes) | uniform (the gate1e probes)'); ap.add_argument('--align_only', action='store_true', help='stop after the alignment (smoke checks)'); A = ap.parse_args()
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEAMS = [dict(name='T1', bodies=['holo'] * 2, dirs=[1, -1], seen=['P'], conv='E'), dict(name='T2', bodies=['diff'] * 2, dirs=[1, -1], seen=['R'], conv='W'),
          dict(name='T3', bodies=['holo'] * 3, dirs=[1, 1, -1], seen=['R'], conv='E'), dict(name='T4', bodies=['diff'] * 3, dirs=[1, 1, -1], seen=['P'], conv='W')]
@@ -32,8 +32,10 @@ for i, tm in enumerate(TEAMS):
 # 2. servers
 pooled = Pol(); train(pooled, *[np.concatenate(z) for z in zip(*DS)], seed=A.seed * 10 + 9)   # centralised: one learner on everyone's rows
 fa = fedavg(DS, seed=A.seed)
-ours, info = align_distill(fns, cov, seed=A.seed); noal = distill_noalign(fns, cov, seed=A.seed)
+os.makedirs(f'{H}/results/nets', exist_ok=True); torch.save([n_.state_dict() for n_ in nets], f'{H}/results/nets/gate1{A.tag}_s{A.seed}_teams.pt')  # team policies, for later server-side checks without retraining
+ours, info = align_distill(fns, cov, seed=A.seed, habit_probes=A.habit_probes); noal = distill_noalign(fns, cov, seed=A.seed)
 out['align'] = info; print('alignment', info, flush=True)
+if A.align_only: print('DONE (align_only)', flush=True); sys.exit(0)
 G = dict(pooled=as_fn(pooled), fedavg=as_fn(fa), distill_noalign=as_fn(noal), ours=as_fn(ours))
 ARMS = ['naive', 'oracle', 'own'] + list(G)
 def decider(arm, dirs, kind, pols):

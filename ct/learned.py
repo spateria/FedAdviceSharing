@@ -129,13 +129,24 @@ def probes(n, rng):
     Xo = np.stack([S[:, 1], Y[:, 1], S[:, 0], Y[:, 0], -d, kP, np.ones(n)], 1).astype(np.float32)  # the same meeting from the other agent's view
     return X, Xo
 
+def meet_probes(n, rng):
+    """Probe meetings at the moment a habit decides (2026-12-21): both agents on the centreline, nobody yielding yet, at the start of a meeting,
+    i.e. in the environment's spawn band for front agents (1.3 to 2.1 m before the door, corridor.py; public environment definition, no team data).
+    Uniform probes put most of their mass where every habit says 'go' (agents past the door, already tucked in) or where the teams never were
+    (both near the door centre), so the habit did not show. Band chosen after inspecting seed-0 smoke-run team policies (small data)."""
+    S = rng.uniform(-2.1, -1.3, (n, 2)); Y = rng.normal(0, 0.03, (n, 2))
+    d = rng.choice([-1.0, 1.0], n); kP = rng.integers(0, 2, n).astype(np.float32)
+    X = np.stack([S[:, 0], Y[:, 0], S[:, 1], Y[:, 1], d, kP, np.ones(n)], 1).astype(np.float32)
+    Xo = np.stack([S[:, 1], Y[:, 1], S[:, 0], Y[:, 0], -d, kP, np.ones(n)], 1).astype(np.float32)
+    return X, Xo
+
 def swap(X): X = X.copy(); X[:, 4] = -X[:, 4]; return X  # the direction relabelling (east <-> west): the convention symmetry
 
 def joint(f, X, Xo, g):
     """A team's joint decision on each probe meeting (my intent, other's intent), after relabelling by g (0 = identity, 1 = swap)."""
     t = swap if g else (lambda z: z); return f(t(X)).argmax(1), f(t(Xo)).argmax(1)
 
-def align_distill(team_fns, coverage, seed=0, n=20000, steps=3000):
+def align_distill(team_fns, coverage, seed=0, n=20000, steps=3000, habit_probes='meet'):
     """Ours: (1) pick for every team the relabelling (identity or east-west swap) under which its joint decisions agree most with the
     reference team's, on probe meetings of door types both teams have seen (coverage); (2) distil one policy from the relabelled teams,
     each probe answered by the teams that have seen its door type. No team data reaches the server."""
@@ -144,11 +155,12 @@ def align_distill(team_fns, coverage, seed=0, n=20000, steps=3000):
     # Habit sign (2026-12-21): on probe meetings of the door types a team has seen, the share of meetings in which the east-bound agent is the one
     # that yields (pocket, back or wait) while the other goes. It does not depend on the door type, so teams that share no door type can still be
     # aligned: a team is relabelled when its habit sign is opposite to the reference team's.
-    habit = []
+    habit = []; HX, HXo = meet_probes(n, np.random.default_rng(seed + 7)) if habit_probes == 'meet' else (X, Xo); hkind = HX[:, 5].astype(int)
     for k, f in enumerate(team_fns):
-        m = np.array([coverage[k].get(kd, 0) > 0 for kd in ('R', 'P')])[kind]
-        me, ot = f(X[m]).argmax(1), f(Xo[m]).argmax(1); d = X[m][:, 4]            # d = +1: the 'me' view is the east-bound agent
-        east_y = np.where(d > 0, me != GO, ot != GO); west_y = np.where(d > 0, ot != GO, me != GO); one = east_y != west_y
+        m = np.array([coverage[k].get(kd, 0) > 0 for kd in ('R', 'P')])[hkind]
+        me, ot = f(HX[m]).argmax(1), f(HXo[m]).argmax(1); d = HX[m][:, 4]            # d = +1: the 'me' view is the east-bound agent
+        yl = lambda z: np.isin(z, [PK, BK])  # a yield is pocket or back; on pocket doors the passer's 'wait' is not a yield
+        east_y = np.where(d > 0, yl(me), yl(ot)); west_y = np.where(d > 0, yl(ot), yl(me)); one = east_y != west_y
         habit.append(float(east_y[one].mean()) if one.sum() > 20 else float('nan'))
     for k in range(K):
         if k != ref and not np.isnan(habit[k]) and not np.isnan(habit[ref]): g[k] = int((habit[k] > 0.5) != (habit[ref] > 0.5)); placed.add(k)
