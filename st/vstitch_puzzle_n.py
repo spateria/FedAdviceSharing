@@ -22,7 +22,7 @@ ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teachin
 ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
 ap.add_argument('--nz', type=int, default=1500); ap.add_argument('--nb', type=int, default=400); ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=30000)
 ap.add_argument('--ham', type=int, default=5); ap.add_argument('--reach_mult', type=float, default=2.0); ap.add_argument('--progress', type=float, default=0.5); ap.add_argument('--hold', type=int, default=50)
-ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
+ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--gfeat', default='pair', choices=['pair', 'xor'], help='global network input: pair = bits of both configurations; xor = bits of their difference only (the light channel is translation-invariant under XOR: a press flips the same pattern everywhere; a structural prior, declared)'); ap.add_argument('--fit_on', default='chained', choices=['chained', 'onehop'], help='table the global networks are fitted to: the chained table (default) or the one-hop table'); ap.add_argument('--dump_holders', action='store_true', help='save the per-holder one-hop tables (each agent and the pooled agent; Z x Z, B x B, Z x B, B x Z) to results/vstitch/p44_holders<tag>_s<seed>.npz and stop: offline chaining experiments'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
 NB = PR.set_size(ENV); NC = 1 << NB; ON, OFF = list(PR.ON), list(PR.OFF); side = int(round(NB ** 0.5))
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations'])
@@ -119,6 +119,22 @@ def chain(central=False):
         if np.allclose(new, DB, equal_nan=True): break
         DB = new
     return D0, np.minimum(D0, minplus(DZB, DB, LAB[0], LAB[1], LAB[3])), DBB
+if A.dump_holders:
+    def per_holder(X, Y):
+        """one table per holder (agents 0-3, then the pooled agent); inf where the holder does not cover both configurations"""
+        X, Y = np.asarray(X), np.asarray(Y); out = np.full((5, len(X), len(Y)), np.inf, np.float32)
+        for h in range(5):
+            cv = COVC if h == 4 else COV[:, h]; ix, iy = np.flatnonzero(cv[X]), np.flatnonzero(cv[Y])
+            if len(ix) == 0 or len(iy) == 0: continue
+            ag, exi = (CEN, EXC) if h == 4 else (AG[h], EXJ[h]); d = 0
+            for k in range(A.lift_k):
+                SX, SY = O[exi[X[ix], k]], O[exi[Y[iy], k]]
+                d = d + np.concatenate([steps(ag, np.repeat(SX[a:a + 256], len(iy), 0), np.tile(SY, (len(SX[a:a + 256]), 1))) for a in range(0, len(ix), 256)]).reshape(len(ix), len(iy))
+            out[h][np.ix_(ix, iy)] = d / A.lift_k
+        return out
+    T_ = dict(ZZ=per_holder(Z, Z), BB=per_holder(Bp, Bp), ZB=per_holder(Z, Bp), BZ=per_holder(Bp, Z))
+    np.savez_compressed(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/p44_holders{A.tag}_s{A.seed}.npz'), Z=Z, B=Bp, COV=COV, COVC=COVC, FLIPS=np.array(FLIPS), gap=GAPM, **T_)
+    print(f'holder tables saved ({time.time()-t0:.0f}s)', flush=True); sys.exit(0)
 D0, Dst, DBBF = chain(); Dc0, Dcst, DBBC = chain(True)
 if A.dump: np.savez_compressed(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/p44_tables{A.tag}_s{A.seed}.npz'), Z=Z, B=Bp, D0=D0, Dst=Dst, Dc0=Dc0, Dcst=Dcst, DBB=DBBF, DBBC=DBBC, COV=COV, COVC=COVC); sys.exit(0)
 print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}; centralised Dc0 {np.isfinite(Dc0).mean():.2f}', flush=True)
@@ -128,16 +144,16 @@ class Glob(flax.linen.Module):
         for h in (256, 256, 256): x = jax.nn.gelu(flax.linen.Dense(h)(x))
         return flax.linen.Dense(1)(x)[..., 0]
 gnet = Glob(); gopt = optax.adam(1e-3)
-def gin(cx, cy): return np.concatenate([bits(cx) * 2 - 1, bits(cy) * 2 - 1], -1).astype(np.float32)
+def gin(cx, cy): return (bits(np.asarray(cx) ^ np.asarray(cy)) * 2 - 1).astype(np.float32) if A.gfeat == 'xor' else np.concatenate([bits(cx) * 2 - 1, bits(cy) * 2 - 1], -1).astype(np.float32)
 @jax.jit
 def gupd(p, st, X, y):
     l, g = jax.value_and_grad(lambda p: ((gnet.apply(p, X) - y) ** 2).mean())(p); u, st = gopt.update(g, st); return optax.apply_updates(p, u), st, l
 def fit(T):
-    tr = np.argwhere(np.isfinite(T)); gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 2 * NB))); gst = gopt.init(gp); r_ = np.random.default_rng(2000 + A.seed)
+    tr = np.argwhere(np.isfinite(T)); gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, NB if A.gfeat == 'xor' else 2 * NB))); gst = gopt.init(gp); r_ = np.random.default_rng(2000 + A.seed)
     for k in range(A.fit_steps):
         I = tr[r_.integers(0, len(tr), 1024)]; gp, gst, l = gupd(gp, gst, gin(Z[I[:, 0]], Z[I[:, 1]]), (T[I[:, 0], I[:, 1]] / 100).astype(np.float32))
     return gp
-NETS = {'vstitch': fit(Dst), 'vcstitch': fit(Dcst)}
+NETS = {'vstitch': fit(Dst if A.fit_on == 'chained' else D0), 'vcstitch': fit(Dcst if A.fit_on == 'chained' else Dc0)}
 netf = jax.jit(lambda p, X: gnet.apply(p, X) * 100)
 def net(arm, cx, cy): return np.asarray(netf(NETS[arm], gin(cx, cy)))
 print(f'networks fitted ({time.time()-t0:.0f}s)', flush=True)
