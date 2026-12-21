@@ -15,13 +15,24 @@ from regions import traj_bounds, region_runs, maze_centre, action_map
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
-ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file')
-A = ap.parse_args(); t0 = time.time(); ENV = 'pointmaze-medium-navigate-v0'; GAMMA = 0.99
-env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); assert O.shape[1] == 2
+ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
+A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
+env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); XY = O[:, :2]
 src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
 cfg = get_config(); cfg.rel_low = True; tmpl = HIQLXY.create(0, O[:1], np.asarray(train['actions'][:1]), cfg)
-lo, hi = O.min(0) - 0.5, O.max(0) + 0.5
+lo, hi = XY.min(0) - 0.5, XY.max(0) + 0.5
 vf = jax.jit(lambda ag, s, g: ag.V(s, g))
+from scipy.spatial import cKDTree
+def make_lift(P):
+    """Channel point (x-y) -> full state for the value: the nearest state of the holder's own data, x-y set to the point. Identity on point."""
+    if P.shape[1] == 2: return lambda X: np.asarray(X, np.float32)
+    tree = cKDTree(P[:, :2])
+    def lift(X):
+        X = np.asarray(X, np.float32); S_ = P[tree.query(X)[1]].copy(); S_[:, :2] = X; return S_.astype(np.float32)
+    return lift
+def val(k, X, Y):
+    """Step estimate of holder k (0..3 an agent, 'c' the pooled agent) from channel points X to Y (paired rows)."""
+    ag, lf = (CEN, LIFTC) if k == 'c' else (AG[k], LIFT[k]); return steps(ag, lf(X), lf(Y))
 def steps(ag, S, G):
     out = []
     for i in range(0, len(S), 65536):
@@ -43,33 +54,39 @@ def coverage(P, seed):
         Xp = P[rng.integers(0, len(P), 256)]; Xn = rng.uniform(lo, hi, (256, 2)); X = np.concatenate([Xp, Xn]).astype(np.float32); y = np.r_[np.ones(256), np.zeros(256)].astype(np.float32)
         p, st, l = upd(p, st, X, y)
     return lambda X: np.asarray(jax.nn.sigmoid(net.apply(p, sc(np.asarray(X, np.float32)))))
-AG, COV = [], []
+AG, COV, LIFT = [], [], []
 for q in range(4):
     p = flax.serialization.from_bytes(tmpl.network.params, open(f'{A.dir}/alone_s{A.seed}_a{q}_step{A.step}.msgpack', 'rb').read()); AG.append(tmpl.replace(network=tmpl.network.replace(params=p)))
-    idx = np.concatenate(region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV))); COV.append(coverage(O[idx], A.seed * 10 + q))
-CEN = None  # centralised reference (rule 3): the pooled agent, trained on every region's data, read out the same way
+    idx = np.concatenate(region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV))); COV.append(coverage(XY[idx], A.seed * 10 + q)); LIFT.append(make_lift(O[idx]))
+LIFTC = make_lift(O); CEN = None  # centralised reference (rule 3): the pooled agent, trained on every region's data, read out the same way
 if os.path.exists(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack'):
     p = flax.serialization.from_bytes(tmpl.network.params, open(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack', 'rb').read()); CEN = tmpl.replace(network=tmpl.network.replace(params=p))
 print(f'agents and coverage ready ({time.time()-t0:.0f}s), centralised reference {"found" if CEN is not None else "missing"}', flush=True)
 # ---- server side: query and bridge points, no agent data
 rng = np.random.default_rng(1000 + A.seed); U = rng.uniform(lo, hi, (200000, 2)).astype(np.float32); C = np.stack([c(U) for c in COV], 1) > A.trust
 Z = U[C.any(1)][:A.nz]; Bp = U[C.sum(1) >= 2][:A.nb]; CZ = np.stack([c(Z) for c in COV], 1) > A.trust; CB = np.stack([c(Bp) for c in COV], 1) > A.trust
-def local(X, Y, CX, CY):
-    """min over agents covering both endpoints of that agent's step estimate; inf where no agent covers both."""
+def local(X, Y, CX, CY, central=False):
+    """min over agents covering both endpoints of that agent's step estimate; inf where no agent covers both.
+    central=True: the pooled agent is the only holder and covers every point some agent covers (the centralised reference of the same operator)."""
     D = np.full((len(X), len(Y)), np.inf)
-    for j in range(4):
-        ix, iy = np.flatnonzero(CX[:, j]), np.flatnonzero(CY[:, j])
+    hold = [('c', CX.any(1), CY.any(1))] if central else [(j, CX[:, j], CY[:, j]) for j in range(4)]
+    for j, cx, cy in hold:
+        ix, iy = np.flatnonzero(cx), np.flatnonzero(cy)
         if len(ix) == 0 or len(iy) == 0: continue
-        S = np.repeat(X[ix], len(iy), 0); G = np.tile(Y[iy], (len(ix), 1)); d = steps(AG[j], S, G).reshape(len(ix), len(iy))
+        ag, lf = (CEN, LIFTC) if j == 'c' else (AG[j], LIFT[j]); LX, LY = lf(X[ix]), lf(Y[iy])
+        d = np.concatenate([steps(ag, np.repeat(LX[a:a + 64], len(iy), 0), np.tile(LY, (len(LX[a:a + 64]), 1))) for a in range(0, len(ix), 64)]).reshape(len(ix), len(iy))
         D[np.ix_(ix, iy)] = np.minimum(D[np.ix_(ix, iy)], d)
     return D
-D0 = local(Z, Z, CZ, CZ); DZB = local(Z, Bp, CZ, CB); DBB = local(Bp, Bp, CB, CB); DBZ = local(Bp, Z, CB, CZ)
-DB = DBZ.copy()
-for it in range(30):  # Bellman-Ford over bridges, goal set Z
-    new = np.minimum(DB, np.min(DBB[:, :, None] + DB[None, :, :], axis=1))
-    if np.allclose(new, DB, equal_nan=True): break
-    DB = new
-Dst = np.minimum(D0, np.min(DZB[:, :, None] + DB[None, :, :], axis=1)) if len(Z) * len(Bp) * len(Z) < 3e9 else None
+def chain(central=False):
+    D0 = local(Z, Z, CZ, CZ, central); DZB = local(Z, Bp, CZ, CB, central); DBB = local(Bp, Bp, CB, CB, central); DBZ = local(Bp, Z, CB, CZ, central)
+    DB = DBZ.copy()
+    for it in range(30):  # Bellman-Ford over bridges, goal set Z
+        new = np.minimum(DB, np.min(DBB[:, :, None] + DB[None, :, :], axis=1))
+        if np.allclose(new, DB, equal_nan=True): break
+        DB = new
+    return D0, np.minimum(D0, np.concatenate([np.min(DZB[i:i + 100, :, None] + DB[None, :, :], axis=1) for i in range(0, len(Z), 100)]))  # chunked: memory
+D0, Dst = chain()
+if CEN is not None: Dc0, Dcst = chain(True); print(f'centralised tables: finite Dc0 {np.isfinite(Dc0).mean():.2f}, chaining shortens {(Dcst < Dc0 - 1e-6).mean():.2f} of pairs', flush=True)
 print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}', flush=True)
 # ---- learned global value D_theta(z, g) fitted to the chained targets
 class Glob(flax.linen.Module):
@@ -77,18 +94,26 @@ class Glob(flax.linen.Module):
     def __call__(self, x):
         for h in (256, 256, 256): x = jax.nn.gelu(flax.linen.Dense(h)(x))
         return flax.linen.Dense(1)(x)[..., 0]
-fin = np.argwhere(np.isfinite(Dst)); tr = fin[rng.permutation(len(fin))]; ntr = int(0.9 * len(tr)); te = tr[ntr:]; tr = tr[:ntr]
 sc = lambda X: (X - (lo + hi) / 2) / ((hi - lo) / 2)
-gnet = Glob(); gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 4))); gopt = optax.adam(1e-3); gst = gopt.init(gp)
+gnet = Glob(); gopt = optax.adam(1e-3)
 def gin(I): return np.concatenate([sc(Z[I[:, 0]]), sc(Z[I[:, 1]])], 1).astype(np.float32)
 @jax.jit
 def gupd(p, st, X, y):
     l, g = jax.value_and_grad(lambda p: ((gnet.apply(p, X) - y) ** 2).mean())(p); u, st = gopt.update(g, st); return optax.apply_updates(p, u), st, l
-for k in range(20000):
-    I = tr[rng.integers(0, len(tr), 1024)]; gp, gst, l = gupd(gp, gst, gin(I), (Dst[I[:, 0], I[:, 1]] / 100).astype(np.float32))
-Dth = lambda I: np.asarray(gnet.apply(gp, gin(I))) * 100
+def fit(T, tr):
+    gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 4))); gst = gopt.init(gp); r_ = np.random.default_rng(2000 + A.seed)
+    for k in range(20000):
+        I = tr[r_.integers(0, len(tr), 1024)]; gp, gst, l = gupd(gp, gst, gin(I), (T[I[:, 0], I[:, 1]] / 100).astype(np.float32))
+    return gp
+fin = np.argwhere(np.isfinite(Dst)); tr = fin[rng.permutation(len(fin))]; ntr = int(0.9 * len(tr)); te = tr[ntr:]; tr = tr[:ntr]
+gp = fit(Dst, tr); Dth = lambda I: np.asarray(gnet.apply(gp, gin(I))) * 100
+NETS = {'vstitch': gp}
+if CEN is not None:  # centralised chaining check: the same chaining and fit applied to the pooled agent's value (vcstitch), and the fit alone without chaining (vcfit)
+    allz = np.argwhere(np.isfinite(Dc0)); allz = allz[rng.permutation(len(allz))]
+    NETS['vcfit'] = fit(Dc0, allz); NETS['vcstitch'] = fit(Dcst, allz)
+print(f'networks fitted ({time.time()-t0:.0f}s)', flush=True)
 # ---- diagnostic: true geodesic (maze cells, BFS) for pairs in different quadrants
-cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV]; u = cells['unit']
+cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV.replace('antmaze', 'pointmaze')]; u = cells['unit']  # medium point and medium ant share one layout
 free = {(i, j): np.array(xy) for i, j, w, xy in cells['cells'] if not w}; keys = list(free); P = np.array([free[k] for k in keys])
 import collections
 def bfs(s):
@@ -107,19 +132,22 @@ allp = np.array([(i, j) for i in range(0, len(Z), 7) for j in range(3, len(Z), 1
 truth = lambda I: np.array([BF[cz[i]].get(cz[j], np.nan) * u for i, j in I])
 res = dict(cmd=' '.join(sys.argv), seed=A.seed, nz=len(Z), nb=len(Bp), trust=A.trust)
 ests = [('one_hop_D0', lambda I: D0[I[:, 0], I[:, 1]]), ('chained_table', lambda I: Dst[I[:, 0], I[:, 1]]), ('chained_network', Dth)]
-if CEN is not None: ests.append(('centralised_value', lambda I: steps(CEN, Z[I[:, 0]], Z[I[:, 1]])))
+if CEN is not None:
+    ests.append(('centralised_value', lambda I: val('c', Z[I[:, 0]], Z[I[:, 1]]))); ests.append(('centralised_chained_table', lambda I: Dcst[I[:, 0], I[:, 1]]))
+    for k_ in ('vcfit', 'vcstitch'): ests.append((f'centralised_{k_}_network', lambda I, k_=k_: np.asarray(gnet.apply(NETS[k_], gin(I))) * 100))
 for name, est in ests:
     e = est(allp); t = truth(allp); f = np.isfinite(e) & np.isfinite(t)
     res[name] = dict(finite_share=float(f.mean()), spearman=float(spearmanr(e[f], t[f])[0]) if f.sum() > 10 else None)
+    res[name]['by_goal_quadrant'] = [float(spearmanr(e[f & (quad[allp[:, 1]] == q)], t[f & (quad[allp[:, 1]] == q)])[0]) if (f & (quad[allp[:, 1]] == q)).sum() > 10 else None for q in range(4)]
     print(name, res[name], flush=True)
 # ---- control: the agent's private low-level controller is handed the candidate within reach that minimises the value estimate to the goal
 if A.episodes:
     lowf = jax.jit(lambda ag, ob, w: jnp.clip(ag.network.select('low_actor')(*ag.low_in(ob, w), temperature=0.0).mode(), -1, 1))
-    glob1 = jax.jit(lambda X: gnet.apply(gp, X) * 100)
+    globn = jax.jit(lambda p, X: gnet.apply(p, X) * 100)
     disc = np.random.default_rng(5).normal(size=(96, 2)); disc = disc / np.linalg.norm(disc, axis=1, keepdims=True) * np.sqrt(np.random.default_rng(6).uniform(0.05, 1, (96, 1)))
     REACH = []
     for q in range(4):
-        idx = region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV)); dd = [np.linalg.norm(O[r[25:]] - O[r[:-25]], axis=1) for r in idx if len(r) > 25]
+        idx = region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV)); dd = [np.linalg.norm(XY[r[25:]] - XY[r[:-25]], axis=1) for r in idx if len(r) > 25]
         REACH.append(float(np.median(np.concatenate(dd))))
     def pick(arm, q, z, g):
         if np.linalg.norm(g - z) <= REACH[q]: return g
@@ -129,9 +157,9 @@ if A.episodes:
         if arm == 'vgraph':
             dist = graph_dist(g); near = np.linalg.norm(NP - z, axis=1) <= REACH[q]; near &= np.isfinite(dist)
             return NP[near][int(np.argmin(dist[near]))].astype(np.float32) if near.any() else g
-        if arm == 'vstitch': sc_ = np.asarray(glob1(np.concatenate([sc(W), sc(G)], 1)))
-        elif arm == 'vcentral': sc_ = steps(CEN, W, G)  # the pooled agent's value
-        else: sc_ = steps(AG[q], W, G)  # vlocal: the agent's own value only
+        if arm in NETS: sc_ = np.asarray(globn(NETS[arm], np.concatenate([sc(W), sc(G)], 1)))  # vstitch, vcfit, vcstitch: a fitted global network
+        elif arm == 'vcentral': sc_ = val('c', W, G)  # the pooled agent's value
+        else: sc_ = val(q, W, G)  # vlocal: the agent's own value only
         return W[int(np.argmin(sc_))]
     from scipy.sparse.csgraph import dijkstra
     NP = np.concatenate([Z, Bp]); CN = np.concatenate([CZ, CB]); WNN = local(NP, NP, CN, CN); WNN[WNN > A.cutoff] = np.inf; np.fill_diagonal(WNN, np.inf)
@@ -145,18 +173,18 @@ if A.episodes:
         return GRAPH[key]
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
-        if arm == 'vcentral' and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
-        per = []
+        if arm in ('vcentral', 'vcfit', 'vcstitch') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
+        per = []; eps = []
         for q in range(4):
             M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
             for task in range(1, 6):
                 for e in range(A.episodes):
-                    ob, info = env.reset(options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32); done = False; n = 0; w = g
+                    ob, info = env.reset(options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]; done = False; n = 0; w = g; s0 = np.asarray(ob[:2], float)
                     while not done:
-                        if n % 5 == 0: w = pick(arm, q, np.asarray(ob, np.float32), g)
+                        if n % 5 == 0: w = pick(arm, q, np.asarray(ob, np.float32)[:2], g)
                         a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
-                    sr.append(float(info['success']))
+                    sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, start=s0.round(2).tolist(), end=np.asarray(ob[:2], float).round(2).tolist(), goal=g.astype(float).round(2).tolist()))
             per.append(float(np.mean(sr)))
-        res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per))); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
+        res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in range(1, 6)] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
 res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
