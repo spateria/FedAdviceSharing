@@ -5,7 +5,7 @@ def traj_bounds(train):
     ends = np.nonzero(train['valids'] == 0)[0]  # compact format: terminals marks the last two states, valids==0 only the last
     starts = np.concatenate([[0], ends[:-1] + 1]); return starts, ends
 
-CENTRE = {'medium': (10., 10.), 'large': (18., 12.)}  # quadrant split point per maze size (midpoint of the dataset's x-y extent)
+CENTRE = {'medium': (10., 10.), 'large': (18., 12.), 'giant': (26., 18.)}  # quadrant split point per maze size (midpoint of the dataset's x-y extent)
 
 def maze_centre(env_name):
     return next(c for k, c in CENTRE.items() if k in env_name)

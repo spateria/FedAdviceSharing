@@ -1,0 +1,196 @@
+# Federated value stitching on puzzle-NxN (2026-12-21), the scalable version of st/vstitch_puzzle.py for puzzle-4x4 (16 lights, 65536 configurations,
+# of which the data visits about 23400; 4 of the 5 evaluation goals are never visited, so a map whose nodes are visited configurations cannot hold them).
+# Agent side: V_j(s, g) and coverage = the configurations its band data visits (>= --min_visits states); lift = one of its own states with that configuration.
+# Server side, no data: Z (--nz covered configurations, sampled), B (--nb configurations covered by >= 2 agents, sampled); one-hop table D0 (min over
+# agents covering both), Bellman-Ford over B, chained table Dst, and a network D_theta(config, goal config) fitted to Dst: the learned global value.
+# Readout (identical for all arms): candidates = configurations within --ham light flips of the current one; hop(current, candidate) = the arm's one-hop
+# estimate (federated: an agent covering both, else the arm's own global estimate; centralised: the pooled value on the current state with the lights set);
+# among candidates with hop <= reach whose score beats the current one by --progress x the median light-change time, the nearest; else the lowest score.
+# The agent's private low actor gets the pick; re-pick when the lights change or after --hold steps. No press rule and no transition graph are used by any arm.
+# Arms: vstitch (federated network), vtable (federated chained table; cannot score a goal no agent visited), vcentral (pooled agent's value on real-state
+# lifts, any configuration), vcstitch (same chaining and fit on the pooled value), direct. Truth for diagnostics only: lights-out press count (BFS).
+import sys, os, json, time, argparse, itertools, numpy as np
+IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jax, jax.numpy as jnp, flax, optax
+from utils.env_utils import make_env_and_datasets
+from hiql_xy import HIQLXY, get_config
+from regions import traj_bounds, action_map
+import puzzle_regions as PR
+from scipy.stats import spearmanr
+ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--env', default='puzzle-4x4-play-v0')
+ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/puzzle44_rel_ev_ol')); ap.add_argument('--step', type=int, default=200000)
+ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
+ap.add_argument('--nz', type=int, default=1500); ap.add_argument('--nb', type=int, default=400); ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=30000)
+ap.add_argument('--ham', type=int, default=5); ap.add_argument('--reach_mult', type=float, default=2.0); ap.add_argument('--progress', type=float, default=0.5); ap.add_argument('--hold', type=int, default=50)
+ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
+A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
+NB = PR.set_size(ENV); NC = 1 << NB; ON, OFF = list(PR.ON), list(PR.OFF); side = int(round(NB ** 0.5))
+env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations'])
+cfg = get_config(); PR.configure(cfg, 'lights', 'all'); cfg.rel_low = True; tmpl = HIQLXY.create(0, O[:1], np.asarray(train['actions'][:1]), cfg)
+src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
+BITS = 1 << np.arange(NB)
+def code(X): return (np.rint(np.asarray(X)[..., ON]).astype(np.int64) * BITS).sum(-1)
+def bits(c): return ((np.asarray(c)[..., None] >> np.arange(NB)) & 1).astype(np.float32)
+def with_lights(S, c):
+    S = np.array(S, np.float32, copy=True); b = bits(c); S[..., ON] = b; S[..., OFF] = 1 - b; return S
+CODE = code(O)
+vf = jax.jit(lambda ag, s, g: ag.V(s, g))
+def steps(ag, S, G):
+    out = []
+    for i in range(0, len(S), 65536):
+        v = np.clip(np.asarray(vf(ag, S[i:i + 65536], G[i:i + 65536]), np.float64), -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
+    return np.concatenate(out) if out else np.zeros(0)
+def load(f): p = flax.serialization.from_bytes(tmpl.network.params, open(f, 'rb').read()); return tmpl.replace(network=tmpl.network.replace(params=p))
+def holder(idx, seed):
+    """coverage (bool over all configurations) and lift exemplars: EX[c] = lift_k of the holder's own states with configuration c."""
+    c_ = CODE[idx]; o = np.argsort(c_, kind='stable'); cs, st, n = np.unique(c_[o], return_index=True, return_counts=True); keep = n >= A.min_visits
+    cov = np.zeros(NC, bool); cov[cs[keep]] = True; r = np.random.default_rng(seed); EXI = np.full((NC, A.lift_k), -1, np.int64)
+    for c, s_, n_ in zip(cs[keep], st[keep], n[keep]): EXI[c] = idx[o[s_ + r.integers(0, n_, A.lift_k)]]
+    return cov, EXI
+AG, COVJ, EXJ, GAP = [], [], [], []
+for q in range(4):
+    runs = PR.puzzle_region_runs(O, starts, ends, src, q, A.margin, 20); idx = np.concatenate(runs); cov, exi = holder(idx, A.seed * 10 + q)
+    AG.append(load(f'{A.dir}/alone_s{A.seed}_a{q}_step{A.step}.msgpack')); COVJ.append(cov); EXJ.append(exi)
+    for r_ in runs:
+        ch = np.flatnonzero(np.diff(CODE[r_]) != 0)
+        if len(ch) > 1: GAP += np.diff(ch).tolist()
+COV = np.stack(COVJ, 1)
+CEN = load(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack'); COVC, EXC = holder(np.concatenate([np.arange(starts[t], ends[t] + 1) for t in src]), A.seed * 10 + 9)
+GAPM = float(np.median(GAP)); REACH = A.reach_mult * GAPM
+print(f'agents ready ({time.time()-t0:.0f}s): covered per agent {COV.sum(0).tolist()}, union {COV.any(1).sum()} of {NC}, >=2 agents {(COV.sum(1) >= 2).sum()}; median light-change gap {GAPM:.0f}, reach {REACH:.0f}', flush=True)
+def local(X, Y, central=False):
+    """offline one-hop table on exemplar lifts: min over holders covering both configurations (central: the pooled agent on its own visited configurations)."""
+    X, Y = np.asarray(X), np.asarray(Y); D = np.full((len(X), len(Y)), np.inf)
+    hold = [('c', COVC)] if central else [(j, COV[:, j]) for j in range(4)]
+    for j, cv in hold:
+        ix, iy = np.flatnonzero(cv[X]), np.flatnonzero(cv[Y])
+        if len(ix) == 0 or len(iy) == 0: continue
+        ag, exi = (CEN, EXC) if j == 'c' else (AG[j], EXJ[j]); d = 0
+        for k in range(A.lift_k):
+            SX, SY = O[exi[X[ix], k]], O[exi[Y[iy], k]]
+            d = d + np.concatenate([steps(ag, np.repeat(SX[a:a + 256], len(iy), 0), np.tile(SY, (len(SX[a:a + 256]), 1))) for a in range(0, len(ix), 256)]).reshape(len(ix), len(iy))
+        D[np.ix_(ix, iy)] = np.minimum(D[np.ix_(ix, iy)], d / A.lift_k)
+    return D
+rng = np.random.default_rng(1000 + A.seed)
+Zall = np.flatnonzero(COV.any(1)); Ball = np.flatnonzero(COV.sum(1) >= 2)
+Z = rng.choice(Zall, min(A.nz, len(Zall)), replace=False); Bp = rng.choice(Ball, min(A.nb, len(Ball)), replace=False)
+def chain(central=False):
+    D0 = local(Z, Z, central); DBB = local(Bp, Bp, central); DZB = local(Z, Bp, central); DB = local(Bp, Z, central)
+    for it in range(100):
+        new = np.minimum(DB, np.min(DBB[:, :, None] + DB[None, :, :], axis=1))
+        if np.allclose(new, DB, equal_nan=True): break
+        DB = new
+    return D0, np.minimum(D0, np.concatenate([np.min(DZB[i:i + 100, :, None] + DB[None, :, :], axis=1) for i in range(0, len(Z), 100)])), DBB
+D0, Dst, DBBF = chain(); Dc0, Dcst, DBBC = chain(True)
+print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}; centralised Dc0 {np.isfinite(Dc0).mean():.2f}', flush=True)
+class Glob(flax.linen.Module):
+    @flax.linen.compact
+    def __call__(self, x):
+        for h in (256, 256, 256): x = jax.nn.gelu(flax.linen.Dense(h)(x))
+        return flax.linen.Dense(1)(x)[..., 0]
+gnet = Glob(); gopt = optax.adam(1e-3)
+def gin(cx, cy): return np.concatenate([bits(cx) * 2 - 1, bits(cy) * 2 - 1], -1).astype(np.float32)
+@jax.jit
+def gupd(p, st, X, y):
+    l, g = jax.value_and_grad(lambda p: ((gnet.apply(p, X) - y) ** 2).mean())(p); u, st = gopt.update(g, st); return optax.apply_updates(p, u), st, l
+def fit(T):
+    tr = np.argwhere(np.isfinite(T)); gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 2 * NB))); gst = gopt.init(gp); r_ = np.random.default_rng(2000 + A.seed)
+    for k in range(A.fit_steps):
+        I = tr[r_.integers(0, len(tr), 1024)]; gp, gst, l = gupd(gp, gst, gin(Z[I[:, 0]], Z[I[:, 1]]), (T[I[:, 0], I[:, 1]] / 100).astype(np.float32))
+    return gp
+NETS = {'vstitch': fit(Dst), 'vcstitch': fit(Dcst)}
+netf = jax.jit(lambda p, X: gnet.apply(p, X) * 100)
+def net(arm, cx, cy): return np.asarray(netf(NETS[arm], gin(cx, cy)))
+print(f'networks fitted ({time.time()-t0:.0f}s)', flush=True)
+# ---- truth (diagnostics only): lights-out press count on the side x side grid, BFS from a goal over all configurations
+PRESS = []
+for i in range(NB):
+    m = 1 << i; r, c = divmod(i, side)
+    for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        if 0 <= r + dr < side and 0 <= c + dc < side: m |= 1 << ((r + dr) * side + c + dc)
+    PRESS.append(m)
+TRUEC = {}
+def true_to(g):
+    if g not in TRUEC:
+        d = np.full(NC, -1, np.int64); d[g] = 0; fr = np.array([g]); k = 0
+        while len(fr):
+            k += 1; nb = np.unique((fr[:, None] ^ np.array(PRESS)[None]).ravel()); nb = nb[d[nb] < 0]; d[nb] = k; fr = nb
+        TRUEC[g] = d
+    return TRUEC[g]
+res = dict(cmd=' '.join(sys.argv), seed=A.seed, env=ENV, nz=len(Z), nb=len(Bp), covered=COV.sum(0).tolist(), union=int(COV.any(1).sum()), reach=REACH, gap=GAPM)
+band = lambda c: np.digitize(bits(c).sum(-1), [b[0] for b in PR.BANDS[1:]])
+gi = rng.choice(len(Z), 60, replace=False); ii = np.repeat(np.arange(len(Z)), len(gi)); jj = np.tile(gi, len(Z)); keep = (ii != jj) & (band(Z[ii]) != band(Z[jj])); ii, jj = ii[keep], jj[keep]
+t = np.array([true_to(int(Z[j]))[Z[i]] for i, j in zip(ii, jj)], float)
+ests = dict(one_hop_D0=D0[ii, jj], chained_table=Dst[ii, jj], centralised_one_hop=Dc0[ii, jj], centralised_chained_table=Dcst[ii, jj], vstitch_network=net('vstitch', Z[ii], Z[jj]), vcstitch_network=net('vcstitch', Z[ii], Z[jj]))
+for k, e in ests.items():
+    f = np.isfinite(e); res[k] = dict(finite_share=float(f.mean()), spearman_cross_band=float(spearmanr(e[f], t[f])[0]) if f.sum() > 10 else None); print(k, res[k], flush=True)
+# unseen goals: the evaluation goals, scored from covered configurations by the network and by the pooled value (real-state lifts), against the truth
+EG = []
+for task in range(1, 6):
+    ob, info = env.reset(options=dict(task_id=task)); EG.append((task, int(code(ob)), int(code(info['goal'])), np.asarray(info['goal'], np.float32)))
+res['goals'] = [dict(task=t_, start=s_, goal=g_, goal_visited=bool(COV.any(1)[g_]), true_presses=int(true_to(g_)[s_])) for t_, s_, g_, _ in EG]
+for t_, s_, g_, gob in EG:
+    zz = Z[:600]; tt = true_to(g_)[zz].astype(float); e1 = net('vstitch', zz, np.full(len(zz), g_)); e2 = steps(CEN, O[EXC[zz, 0]], np.repeat(gob[None], len(zz), 0))
+    res.setdefault('goal_rank', []).append(dict(task=t_, vstitch=float(spearmanr(e1, tt)[0]), vcentral=float(spearmanr(e2, tt)[0])))
+print('goals', res['goals'], '\ngoal rank', res['goal_rank'], flush=True)
+# ---- readout
+MASKS = np.array([sum(1 << i for i in comb) for k in range(1, A.ham + 1) for comb in itertools.combinations(range(NB), k)], np.int64)
+DBG = {}
+def chained_to(cands, g):
+    if g not in DBG:
+        db = local(Bp, [g])[:, 0]
+        for it in range(100):
+            new = np.minimum(db, np.min(DBBF + db[None, :], 1))
+            if np.allclose(new, db, equal_nan=True): break
+            db = new
+        DBG[g] = db
+    return np.minimum(local(cands, [g])[:, 0], np.min(local(cands, Bp) + DBG[g][None, :], 1))
+def pick(arm, ob, cur, g, gob):
+    if cur == g: return g
+    W = cur ^ MASKS
+    if arm in ('vcentral', 'vcstitch'):
+        hop = steps(CEN, np.repeat(with_lights(ob, cur)[None], len(W), 0), with_lights(np.repeat(ob[None], len(W), 0), W))
+    else:
+        hop = local([cur], W)[0]; gap = ~np.isfinite(hop)
+        if gap.any(): hop[gap] = net('vstitch', np.full(gap.sum(), cur), W[gap])
+    ok = hop <= REACH
+    if (W[ok] == g).any(): return g
+    if not ok.any(): ok = hop <= np.min(hop) + 1e-6
+    W, H = W[ok], hop[ok]
+    if arm in NETS: sc_ = net(arm, W, np.full(len(W), g)); here = float(net(arm, np.array([cur]), np.array([g]))[0])
+    elif arm == 'vtable': sc_ = chained_to(W, g); here = float(chained_to([cur], g)[0])
+    else: sc_ = steps(CEN, with_lights(np.repeat(ob[None], len(W), 0), W), np.repeat(gob[None], len(W), 0)); here = float(steps(CEN, ob[None], gob[None])[0])
+    sc_ = np.where(np.isfinite(sc_), sc_, 1e6); prog = sc_ < here - A.progress * GAPM
+    if prog.any(): return int(W[prog][int(np.argmin(H[prog]))])
+    return int(W[int(np.argmin(sc_))])
+# offline pick check: from the evaluation starts (real states) and from random covered configurations (exemplar states), one-press share and closer share
+PK = {}
+for t_, s_, g_, gob in EG:
+    ob, _ = env.reset(options=dict(task_id=t_)); ob = np.asarray(ob, np.float32)
+    for arm in ('vstitch', 'vcentral', 'vtable'):
+        cur = s_; path = [cur]
+        for _ in range(16):
+            if cur == g_: break
+            cur = pick(arm, with_lights(ob, cur), cur, g_, gob); path.append(cur)
+        tr_ = [int(true_to(g_)[c]) for c in path]; PK[f'{t_}_{arm}'] = tr_; print('trace task', t_, arm, 'presses to goal', tr_, flush=True)
+res['trace'] = PK
+lowf = jax.jit(lambda ag, ob, w: jnp.clip(ag.network.select('low_actor')(*ag.low_in(ob, w), temperature=0.0).mode(), -1, 1))
+res['control'] = {}
+for arm in [a_ for a_ in A.arms.split(',') if a_ and A.episodes]:
+    per = []; eps = []
+    for q in range(4):
+        M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
+        for task in range(1, 6):
+            for e in range(A.episodes):
+                ob, info = env.reset(options=dict(task_id=task)); gob = np.asarray(info['goal'], np.float32); g = int(code(gob)); ob = np.asarray(ob, np.float32); cur = int(code(ob)); c0 = cur
+                w = g if arm == 'direct' else pick(arm, ob, cur, g, gob); since = 0; npk = 1; done = False; n = 0
+                while not done:
+                    c_now = int(code(ob))
+                    if arm != 'direct' and (c_now != cur or since >= A.hold): cur = c_now; w = pick(arm, ob, cur, g, gob); since = 0; npk += 1
+                    a = np.asarray(lowf(AG[q], ob, bits(w))); ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); ob = np.asarray(ob, np.float32); done = term or trunc; n += 1; since += 1
+                sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, picks=npk, start_presses=int(true_to(g)[c0]), end_presses=int(true_to(g)[int(code(ob))])))
+        per.append(float(np.mean(sr)))
+    res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t_])) for t_ in range(1, 6)] for q in range(4)], episodes=eps)
+    print('control', arm, {k: v for k, v in res['control'][arm].items() if k != 'episodes'}, f'({time.time()-t0:.0f}s)', flush=True)
+res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
