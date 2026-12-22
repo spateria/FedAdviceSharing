@@ -1,6 +1,6 @@
-# The channel composition benchmark (region splits of OGBench)
+# The lesson sharing benchmark (region splits of OGBench)
 
-The paper (`~/next_work/docs/paper/main.tex`) releases the following as a benchmark for the channel composition problem: agents with private bodies, private controllers and private data from one region each, sharing nothing but a coarse situation channel, must compose through a server one model of the world in the channel that every agent can act on everywhere with its own controller.
+The paper (`~/next_work/docs/paper/main.tex`) releases the following as a benchmark for the lesson sharing problem: agents with private bodies, private controllers and private data from one region each must reach goals anywhere, including regions they never saw, by exchanging through a server only messages another agent can act on without the sender's body, data or parameters. Composition in a shared situation channel (the federated abstract world model) is the approach the paper tests; the benchmark is open to methods that do not use a channel.
 
 ## Settings
 
