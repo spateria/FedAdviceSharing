@@ -49,14 +49,14 @@ def holder(idx, seed):
     cov = np.zeros(NC, bool); cov[cs[keep]] = True; r = np.random.default_rng(seed); EXI = np.full((NC, A.lift_k), -1, np.int64)
     for c, s_, n_ in zip(cs[keep], st[keep], n[keep]): EXI[c] = idx[o[s_ + r.integers(0, n_, A.lift_k)]]
     return cov, EXI
-AG, COVJ, EXJ, GAP = [], [], [], []; FL = collections.Counter()
+AG, COVJ, EXJ, GAP = [], [], [], []; FL = collections.Counter(); MAPE = set()  # merged map: observed board transitions (directed, as observed), union over agents
 for q in range(4):
     runs = PR.puzzle_region_runs(O, starts, ends, src, q, A.margin, 20); idx = np.concatenate(runs); cov, exi = holder(idx, A.seed * 10 + q)
     AG.append(load(f'{A.dir}/alone_s{A.seed}_a{q}_step{A.step}.msgpack')); COVJ.append(cov); EXJ.append(exi)
     for r_ in runs:
         ch = np.flatnonzero(np.diff(CODE[r_]) != 0)
         if len(ch) > 1: GAP += np.diff(ch).tolist()
-        FL.update((CODE[r_][ch] ^ CODE[r_][ch + 1]).tolist())
+        FL.update((CODE[r_][ch] ^ CODE[r_][ch + 1]).tolist()); MAPE.update(zip(CODE[r_][ch].tolist(), CODE[r_][ch + 1].tolist()))
 COV = np.stack(COVJ, 1)
 CEN = load(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack'); COVC, EXC = holder(np.concatenate([np.arange(starts[t], ends[t] + 1) for t in src]), A.seed * 10 + 9)
 GAPM = float(np.median(GAP)); REACH = A.reach_mult * GAPM
@@ -207,8 +207,32 @@ def chained_to(cands, g):
             db = new
         DBG[g] = db
     return np.minimum(local(cands, [g])[:, 0], np.min(cap(local(cands, Bp)) + DBG[g][None, :], 1))
+MAPADJ, MAPREV = collections.defaultdict(set), collections.defaultdict(set)
+for a_, b_ in MAPE: MAPADJ[a_].add(b_); MAPREV[b_].add(a_)
+print(f'merged map: {len(set(MAPADJ) | set(MAPREV))} boards, {len(MAPE)} observed transitions', flush=True)
+MAPD = {}; HYB = collections.Counter()
+def map_step(cur, g):
+    """hybrid arm: next board on the merged map's shortest path to g, or None when cur or g is off the map or not connected"""
+    if g not in MAPD:
+        d = {g: 0}; fr = [g]
+        while fr:
+            nf = []
+            for b_ in fr:
+                for a_ in MAPREV[b_]:
+                    if a_ not in d: d[a_] = d[b_] + 1; nf.append(a_)
+            fr = nf
+        MAPD[g] = d
+    d = MAPD[g]
+    if cur not in d: return None
+    nx = [s_ for s_ in MAPADJ[cur] if s_ in d]
+    return int(min(nx, key=lambda s_: d[s_])) if nx else None
 def pick(arm, ob, cur, g, gob):
     if cur == g: return g
+    if arm == 'vhybrid':
+        # follow the map only where its path is no longer than the stitched value's own estimate (plus one press): a map path through sparse random-play data can be a long detour
+        nx = map_step(cur, g)
+        if nx is not None and MAPD[g][cur] * GAPM <= float(net('vstitch', np.array([cur]), np.array([g]))[0]) + GAPM: HYB['map'] += 1; return nx
+        HYB['value'] += 1; arm = 'vstitch'
     W = cur ^ MASKS
     if arm in ('vcentral', 'vcstitch'):
         hop = steps(CEN, np.repeat(with_lights(ob, cur)[None], len(W), 0), with_lights(np.repeat(ob[None], len(W), 0), W))
@@ -229,7 +253,7 @@ def pick(arm, ob, cur, g, gob):
 PK = {}
 for t_, s_, g_, gob in EG:
     ob, _ = env.reset(options=dict(task_id=t_)); ob = np.asarray(ob, np.float32)
-    for arm in ('vstitch', 'vcentral', 'vtable'):
+    for arm in ('vstitch', 'vcentral', 'vtable') + (('vhybrid',) if 'vhybrid' in A.arms else ()):
         cur = s_; path = [cur]
         for _ in range(16):
             if cur == g_: break
@@ -254,5 +278,5 @@ for arm in [a_ for a_ in A.arms.split(',') if a_ and A.episodes]:
         per.append(float(np.mean(sr)))
     res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t_])) for t_ in range(1, 6)] for q in range(4)], episodes=eps)
     print('control', arm, {k: v for k, v in res['control'][arm].items() if k != 'episodes'}, f'({time.time()-t0:.0f}s)', flush=True)
-res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+res['hybrid_picks'] = dict(HYB); res['map_size'] = dict(boards=len(set(MAPADJ) | set(MAPREV)), transitions=len(MAPE)); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
