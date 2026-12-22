@@ -33,7 +33,42 @@ Every run logs its command, git commit, seed and start time at the top of its lo
 3. Evaluate every agent on the full task set of the environment (five OGBench tasks), 50 episodes per task; report the fleet mean and the worst agent over agents and seeds.
 4. Pair every sharing arm with its noise control on the same agents and seeds: alone, and the agent's own map or own value without the server.
 5. Mark reimplemented baselines as reimplementations. Report failures (seeds, tasks, bodies) as they are.
+6. Report where the gain lands: success split by whether the task's goal (and start) lies in the agent's own region (`st/region_split.py`, writes `results/vstitch/region_split.json` and `docs/paper/gen/table_split.tex`). A method that only helps on routes through other regions and one that helps inside the agent's own region are different results.
 
 ## Known ceilings
 
 Puzzle 4x4: the data visits 23400 of 65536 boards; four of the five evaluation goals and one start are never visited, so no map of observed transitions holds a path for any task (`st/p44_map_ceiling.py`, `results/vstitch/map_ceiling_4x4.json`). Any map arm scores 0.00 there by construction; the value arms are the test.
+
+## Methods compared so far (paper, appendix table "Methods compared on the benchmark")
+
+Settings: P medium point, A medium ant, L large ant, G giant ant, 3 puzzle 3x3, 4 puzzle 4x4, M mixed point and ant fleet. (r) = reimplementation.
+
+| Group | Method | What crosses the server | Settings |
+| --- | --- | --- | --- |
+| No sharing | alone (own HIQL policy) | nothing | P A L G 3 4 M |
+| No sharing | direct goal (own controller, goal as subgoal) | nothing | P A L 3 4 |
+| No sharing | own map | nothing | P A L G 3 4 M |
+| No sharing | own value under the readout; own Dijkstra (SoRB-style) | nothing | P A |
+| No sharing | TTGS on own data (Opryshko et al. 2026) (r) | nothing | P A L |
+| No sharing | stock GCIQL per region (OGBench code) | nothing | 3 |
+| Centralised | pooled agent: own policy; with our planner; with TTGS (r) | all data | P A L G 3 4 (TTGS P A L) |
+| Centralised | pooled agent: own value; chained; fitted only | all data | P A 3 4 (fitted only P) |
+| Centralised | map from pooled channel trajectories; oracle maze map | channel trajectories; the maze | P A |
+| Centralised | stock HIQL and GCIQL (OGBench code) | all data | 3 |
+| Sharing baselines | average the value head (QAvg-style) (r); average the high-level policy (PAvg-style) (r) | parameters | P |
+| Sharing baselines | shared pool of (situation, goal, subgoal) triples | triples | P |
+| Sharing baselines | share channel trajectories, state only | channel trajectories | P |
+| Sharing baselines | one agent's map for all (single source) | one map | P A L G 3 4 |
+| Sharing baselines | planner distillation into the own policy | map, then nothing | P |
+| Sharing baselines | merge by majority vote; Multi-Krum (r); credibility weight | maps | P A (faulty senders) |
+| This paper | merged map; with bridge | maps, 1 to 3 KB | P A L G 3 4 M |
+| This paper | merged map with the reliability rule | maps | P A 3 (faulty senders) |
+| This paper | merged map from private frames (alignment) | finer maps and probes | P A (L map only) |
+| This paper | stitched value | one-hop estimates on named points | P A 3 4 |
+| This paper | hybrid (map by coverage test, else value) | both | 3 4 |
+
+Gaps a reviewer will see: the parameter-averaging, triple-pool and trajectory-sharing baselines are on the medium point maze only (3 seeds, 10 episodes); the value arms are 3 seeds; no method without a channel has been run.
+
+## What a new environment needs
+
+One adapter file next to `st/regions.py`, `st/puzzle_regions.py`, `st/cube_regions.py`, `st/scene_regions.py`, with: the channel function `channel(obs)` in shared units; the region split (`*_region_runs`: contiguous runs of the source trajectories inside region j widened by a margin); the controller's reach in the channel (a hop radius or one event), which also sets the readout's candidates; and any invariance of the channel the value may use, declared in the paper. Training (`pilot.py`), map merge and evaluation (`graph_eval.py`) and value composition (`vstitch*.py`) do not change. A candidate the code supports without new adapters is any OGBench maze with another body (humanoidmaze-medium is on disk): same channel, same split, zero code change.
