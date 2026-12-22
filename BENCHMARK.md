@@ -22,7 +22,7 @@ Private bodies: the action space is permuted per agent (`regions.action_map`); t
 
 1. Training (private, per agent): `st/pilot.py` trains HIQL with the relative-channel low actor for each region and for the pooled agent. Run as `python3 -I st/pilot.py <results dir> <seed> ...` from `~/next_work`.
 2. Map composition and evaluation: `st/graph_eval.py <results dir> <seed> <step> --arms ...`. Arms: `own_high` (alone), `direct` (goal's channel value to the low actor, no map), `agraph_local` (own map), `agraph_single` (one agent's map for all), `agraph_merged` (merged map; `--bridge 3` adds the bridge), `ttgs_own` (reimplemented per-agent value graph), `agraph_pooledmap`, `oracle`, `agraph_verify`; faulty senders via `--extra`, the reliability rule via `--reliable --reliable_strict`; private coordinates via `--private_frame`.
-3. Value composition and evaluation: `st/vstitch.py <seed> --arms ...` (mazes) and `st/vstitch_puzzle_n.py <seed> --arms ...` (puzzles). Arms: `vlocal` (own value), `vgraph` (Dijkstra over own one-hop table), `vstitch` (federated: one-hop tables chained through bridge points, one network), `vcentral` (pooled agent's value, same readout), `vcstitch` (pooled table chained the same way), `vcfit`, `vtable`, `vhybrid` (map within the value gate, else `vstitch`). Puzzle flags used in the paper: `--gfeat xor --fit_on onehop --cands flips`. Readout per body is in `docs/NOTES_value_stitching.md`.
+3. Value composition and evaluation: `st/vstitch.py <seed> --arms ...` (mazes) and `st/vstitch_puzzle_n.py <seed> --arms ...` (puzzles). Arms: `vlocal` (own value), `vgraph` (Dijkstra over the fleet's one-hop table on the named points, no network; SoRB-style), `vstitch` (federated: one-hop tables chained through bridge points, one network), `vcentral` (pooled agent's value, same readout), `vcstitch` (pooled table chained the same way), `vcfit`, `vtable`, `vhybrid` (map within the value gate, else `vstitch`), `vmap` (value map: one-hop table where an agent covers both ends, else the one-hop network, edges within reach, Dijkstra readout; `--est value|data|both`; 2026-12-23, under test). Puzzle flags used in the paper: `--gfeat xor --fit_on onehop --cands flips`. Readout per body is in `docs/NOTES_value_stitching.md`.
 4. Tables: `docs/paper/make_tables.py` (maps) and `docs/paper/make_stitch_tables.py` (values, giant, 4x4) read the JSON and write `docs/paper/gen/*.tex`.
 
 Every run logs its command, git commit, seed and start time at the top of its log (`~/next_work/logs/st/`) and writes JSON next to the checkpoints or under `results/vstitch/`.
@@ -49,7 +49,8 @@ Settings: P medium point, A medium ant, H medium humanoid, L large ant, G giant 
 | No sharing | alone (own HIQL policy) | nothing | P A H L G 3 4 M |
 | No sharing | direct goal (own controller, goal as subgoal) | nothing | P A H L 3 4 |
 | No sharing | own map | nothing | P A H L G 3 4 M |
-| No sharing | own value under the readout; own Dijkstra (SoRB-style) | nothing | P A |
+| No sharing | own value under the readout | nothing | P A |
+| Sharing baselines | Dijkstra over the fleet's one-hop table, no network (SoRB-style) | one-hop estimates on named points | P A |
 | No sharing | TTGS on own data (Opryshko et al. 2026) (r) | nothing | P A L |
 | No sharing | stock GCIQL per region (OGBench code) | nothing | 3 |
 | Centralised | pooled agent: own policy; with our planner; with TTGS (r) | all data | P A H L G 3 4 (TTGS P A L) |
