@@ -8,6 +8,7 @@ The paper (`~/next_work/docs/paper/main.tex`) releases the following as a benchm
 | --- | --- | --- | --- | --- | --- | --- |
 | Medium point | pointmaze-medium-navigate-v0 | x-y | quadrants, margin 2 units | 400 | 100k | `results/region_rel` |
 | Medium ant | antmaze-medium-navigate-v0 | x-y | quadrants, margin 2 | 400 | 300k | `results/region_rel_ant` |
+| Medium humanoid | humanoidmaze-medium-navigate-v0 | x-y | quadrants, margin 2 | 400 | 500k | `results/region_rel_humanoid` |
 | Large ant | antmaze-large-navigate-v0 | x-y | quadrants, margin 2 | 400 | 300k | `results/large_rel_ant` |
 | Giant ant | antmaze-giant-navigate-v0 | x-y | quadrants, margin 2 | 1000 | 300k | `results/giant_rel_ant` |
 | Puzzle 3x3 | puzzle-3x3-play-v0 | 9 lights | bands by lights on (0-3, 4, 5, 6-9), margin one light | 1000 | 200k | `results/puzzle_rel_ev_ol` |
@@ -41,27 +42,27 @@ Puzzle 4x4: the data visits 23400 of 65536 boards; four of the five evaluation g
 
 ## Methods compared so far (paper, appendix table "Methods compared on the benchmark")
 
-Settings: P medium point, A medium ant, L large ant, G giant ant, 3 puzzle 3x3, 4 puzzle 4x4, M mixed point and ant fleet. (r) = reimplementation.
+Settings: P medium point, A medium ant, H medium humanoid, L large ant, G giant ant, 3 puzzle 3x3, 4 puzzle 4x4, M mixed point and ant fleet. (r) = reimplementation.
 
 | Group | Method | What crosses the server | Settings |
 | --- | --- | --- | --- |
-| No sharing | alone (own HIQL policy) | nothing | P A L G 3 4 M |
-| No sharing | direct goal (own controller, goal as subgoal) | nothing | P A L 3 4 |
-| No sharing | own map | nothing | P A L G 3 4 M |
+| No sharing | alone (own HIQL policy) | nothing | P A H L G 3 4 M |
+| No sharing | direct goal (own controller, goal as subgoal) | nothing | P A H L 3 4 |
+| No sharing | own map | nothing | P A H L G 3 4 M |
 | No sharing | own value under the readout; own Dijkstra (SoRB-style) | nothing | P A |
 | No sharing | TTGS on own data (Opryshko et al. 2026) (r) | nothing | P A L |
 | No sharing | stock GCIQL per region (OGBench code) | nothing | 3 |
-| Centralised | pooled agent: own policy; with our planner; with TTGS (r) | all data | P A L G 3 4 (TTGS P A L) |
+| Centralised | pooled agent: own policy; with our planner; with TTGS (r) | all data | P A H L G 3 4 (TTGS P A L) |
 | Centralised | pooled agent: own value; chained; fitted only | all data | P A 3 4 (fitted only P) |
 | Centralised | map from pooled channel trajectories; oracle maze map | channel trajectories; the maze | P A |
 | Centralised | stock HIQL and GCIQL (OGBench code) | all data | 3 |
 | Sharing baselines | average the value head (QAvg-style) (r); average the high-level policy (PAvg-style) (r) | parameters | P |
 | Sharing baselines | shared pool of (situation, goal, subgoal) triples | triples | P |
 | Sharing baselines | share channel trajectories, state only | channel trajectories | P |
-| Sharing baselines | one agent's map for all (single source) | one map | P A L G 3 4 |
+| Sharing baselines | one agent's map for all (single source) | one map | P A H L G 3 4 |
 | Sharing baselines | planner distillation into the own policy | map, then nothing | P |
 | Sharing baselines | merge by majority vote; Multi-Krum (r); credibility weight | maps | P A (faulty senders) |
-| This paper | merged map; with bridge | maps, 1 to 3 KB | P A L G 3 4 M |
+| This paper | merged map; with bridge | maps, 1 to 3 KB | P A H L G 3 4 M |
 | This paper | merged map with the reliability rule | maps | P A 3 (faulty senders) |
 | This paper | merged map from private frames (alignment) | finer maps and probes | P A (L map only) |
 | This paper | stitched value | one-hop estimates on named points | P A 3 4 |
@@ -71,4 +72,4 @@ Gaps a reviewer will see: the parameter-averaging, triple-pool and trajectory-sh
 
 ## What a new environment needs
 
-One adapter file next to `st/regions.py`, `st/puzzle_regions.py`, `st/cube_regions.py`, `st/scene_regions.py`, with: the channel function `channel(obs)` in shared units; the region split (`*_region_runs`: contiguous runs of the source trajectories inside region j widened by a margin); the controller's reach in the channel (a hop radius or one event), which also sets the readout's candidates; and any invariance of the channel the value may use, declared in the paper. Training (`pilot.py`), map merge and evaluation (`graph_eval.py`) and value composition (`vstitch*.py`) do not change. A candidate the code supports without new adapters is any OGBench maze with another body (humanoidmaze-medium is on disk): same channel, same split, zero code change.
+One adapter file next to `st/regions.py`, `st/puzzle_regions.py`, `st/cube_regions.py`, `st/scene_regions.py`, with: the channel function `channel(obs)` in shared units; the region split (`*_region_runs`: contiguous runs of the source trajectories inside region j widened by a margin); the controller's reach in the channel (a hop radius or one event), which also sets the readout's candidates; and any invariance of the channel the value may use, declared in the paper. Training (`pilot.py`), map merge and evaluation (`graph_eval.py`) and value composition (`vstitch*.py`) do not change. Done once as the generalisation check: humanoidmaze-medium (the maze adapter, no code change; 500k steps, 3 seeds, 50 episodes per task, 2026-12-23): centralised own policy 0.16, centralised with the planner 0.88; fleet alone 0.05, direct 0.00, own map 0.04, single map 0.01, merged map 0.77 (per seed 0.78 / 0.80 / 0.73, worst agent 0.67). Any other OGBench maze body would run the same way.
