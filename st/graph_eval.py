@@ -267,9 +267,10 @@ print('graph sizes', out['graph_sizes'], 'merged', out['merged'], flush=True); p
 # Fold diagnostics (x-y used only to judge the latent, never by the method): a local fold = one latent node covering x-y points spread > 2 units;
 # a merge fold = one merged node joining nodes of different agents whose x-y centres are > 4 units apart (the server glued places that are not the same place).
 out['local_fold_nodes'] = [int((nx['std'].max(1) > 2.0).sum()) for nx in node_xy]
-mf = []; G0 = amerged_all[0]
-for k in range(len(G0.C)):
-    members = [(j, nx['mean'][i]) for j, (ag, nx) in enumerate(zip(agraphs, node_xy)) for i in range(len(ag.C)) if G0.assign(ag.C[i], create=False) == k]
+mf = []; G0 = amerged_all[0]; MEMB = {}  # merged node -> [(agent, x-y mean)]; one assign per local node (the old loop re-assigned every local node once per merged node: 23k x 47k on puzzle-4x4, never finished)
+for j, (ag, nx) in enumerate(zip(agraphs, node_xy)):
+    for i in range(len(ag.C)): MEMB.setdefault(G0.assign(ag.C[i], create=False), []).append((j, nx['mean'][i]))
+for k, members in MEMB.items():
     if len({j for j, _ in members}) >= 2:
         pts = np.array([m for _, m in members]); mf.append(float(np.max(np.linalg.norm(pts[:, None] - pts[None], axis=-1))))
 out['merge_shared_nodes'] = len(mf); out['merge_fold_nodes'] = int(sum(d > 4.0 for d in mf)); out['merge_node_xy_spread'] = mf
@@ -303,6 +304,7 @@ def evaluate(env, ag, M, plan, q=0):
             succ.append(float(info['success'])); ln.append(n)
             if A.trace and A.domain in ('scene', 'cube', 'puzzle'): print(f'  trace task {task} success {int(info["success"])} steps {n} distinct_goals {len(tr["picks"])} switches {tr["switch"]} steps_on_true_goal {tr["on_goal"]} min_dist_to_pick {tr["mind"]:.2f} final_dist_to_goal {float(np.linalg.norm(gchan(ob) - gchan(g))):.2f}', flush=True)
         res.append(float(np.mean(succ))); lens.append(float(np.mean(ln)))
+        if A.episodes >= 20: print(f'  agent {q} task {task} {np.mean(succ):.2f} ({len(succ)} episodes)', flush=True)
     return res, (nopath, lens)
 
 arms = A.arms.split(',')
