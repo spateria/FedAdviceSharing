@@ -15,7 +15,7 @@ from regions import traj_bounds, region_runs, maze_centre, action_map
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
-ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--hop_max', type=float, default=0.0, help='readout: >0 keeps only candidates whose one-hop step estimate from the current point (covering agents\' values; the pooled value for the centralised arms) is at most this many steps (drops points across a thin wall)'); ap.add_argument('--tasks', default='1,2,3,4,5'); ap.add_argument('--reach_mult', type=float, default=1.0, help='control: candidate disc radius = this x the median 25-step displacement'); ap.add_argument('--skip_diag', action='store_true', help='skip the offline local-step and dead-end checks'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
+ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--vm_rad_mult', type=float, default=3.0, help='value map: only nodes within this many reach radii of the agent are candidates for the edge out of a candidate point (an edge of <= cutoff steps cannot reach farther)'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--hop_max', type=float, default=0.0, help='readout: >0 keeps only candidates whose one-hop step estimate from the current point (covering agents\' values; the pooled value for the centralised arms) is at most this many steps (drops points across a thin wall)'); ap.add_argument('--tasks', default='1,2,3,4,5'); ap.add_argument('--reach_mult', type=float, default=1.0, help='control: candidate disc radius = this x the median 25-step displacement'); ap.add_argument('--skip_diag', action='store_true', help='skip the offline local-step and dead-end checks'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); XY = O[:, :2]
 src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
@@ -222,7 +222,7 @@ if A.episodes:
         if arm == 'vmap':
             CW = np.stack([c(W) for c in COV], 1) > A.trust; hp_ = local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, CW)[0]; gp_ = ~np.isfinite(hp_)
             if gp_.any(): hp_[gp_] = onehop_net(z[None], W)[0][gp_]
-            r_ = vmap_pick(z, g, W, hp_)
+            r_ = vmap_pick(z, g, W, hp_, A.vm_rad_mult * REACH[q])
             if r_ is not None: VM['plan'] += 1; return r_.astype(np.float32)
             VM['fallback'] += 1; return W[int(np.argmin(np.asarray(globn(NETS['vstitch'], np.concatenate([sc(W), sc(G)], 1)))))]
         if arm == 'vgraph':
@@ -271,11 +271,13 @@ if A.episodes:
                 M_ = np.full((len(NP) + 1, len(NP) + 1), np.inf); M_[:len(NP), :len(NP)] = WVM; M_[:len(NP), -1] = dg; M_[~np.isfinite(M_)] = 0
                 VMD[key] = dijkstra(M_.T, directed=True, indices=len(NP))[:len(NP)]; VM[f'goal_{key}_reachable_nodes'] = int(np.isfinite(VMD[key]).sum())
             return VMD[key]
-        def vmap_pick(z, g, W, H):
-            """edges w -> n and w -> g: the fleet's table where an agent covers both ends (the agents' own value estimates, which see walls), the one-hop network only where no agent does"""
-            D = vmap_dist(g); CW = np.stack([c(W) for c in COV], 1) > A.trust; E = local(W, NP, CW, CN); gp_ = ~np.isfinite(E)
-            if gp_.any(): E[gp_] = onehop_net(W, NP)[gp_]
-            E[E > A.cutoff] = np.inf; tot = np.min(E + D[None, :], 1)
+        def vmap_pick(z, g, W, H, rad):
+            """edges w -> n and w -> g: the fleet's table where an agent covers both ends (the agents' own value estimates, which see walls), the one-hop network only where no agent does; nodes farther than rad from z are not evaluated"""
+            D = vmap_dist(g); near = np.flatnonzero((np.linalg.norm(NP - z, axis=1) <= rad) & np.isfinite(D))
+            if len(near) == 0: return None
+            CW = np.stack([c(W) for c in COV], 1) > A.trust; E = local(W, NP[near], CW, CN[near]); gp_ = ~np.isfinite(E)
+            if gp_.any(): E[gp_] = onehop_net(W, NP[near])[gp_]
+            E[E > A.cutoff] = np.inf; tot = np.min(E + D[near][None, :], 1)
             cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; eg = local(W, g[None].astype(np.float32), CW, cg)[:, 0]; gp_ = ~np.isfinite(eg)
             if gp_.any(): eg[gp_] = onehop_net(W, g[None])[:, 0][gp_]
             eg[eg > A.cutoff] = np.inf; tot = np.minimum(tot, eg); sc_ = H + tot
