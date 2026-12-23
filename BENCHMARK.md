@@ -66,8 +66,9 @@ Settings: P medium point, A medium ant, H medium humanoid, L large ant, G giant 
 | This paper | merged map; with bridge | maps, 1 to 3 KB | P A H L G 3 4 M |
 | This paper | merged map with the reliability rule | maps | P A 3 (faulty senders) |
 | This paper | merged map from private frames (alignment) | finer maps and probes | P A (L map only) |
-| This paper | stitched value | one-hop estimates on named points | P A 3 4 |
-| This paper | hybrid (map by coverage test, else value) | both | 3 4 |
+| This paper | value map (value estimator, planner readout; proposed) | one-hop estimates on covered situations | 3 4 (P A running) |
+| This paper | stitched value (global fit, greedy readout) | one-hop estimates on named points | P A 3 4 |
+| This paper | hybrid (map by coverage test, else stitched value; ablation) | both | 3 4 |
 
 Gaps a reviewer will see: the parameter-averaging, triple-pool and trajectory-sharing baselines are on the medium point maze only (3 seeds, 10 episodes); the value arms are 3 seeds; no method without a channel has been run.
 
