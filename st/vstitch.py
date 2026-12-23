@@ -37,7 +37,9 @@ def val(k, X, Y):
 def steps(ag, S, G):
     out = []
     for i in range(0, len(S), 65536):
-        v = np.clip(np.asarray(vf(ag, S[i:i + 65536], G[i:i + 65536]), np.float64), -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
+        s_, g_ = S[i:i + 65536], G[i:i + 65536]; k_ = len(s_); P_ = max(256, 1 << (k_ - 1).bit_length())  # pad to a power of two: one jit compile per bucket, not per shape (the value map's variable-size node sets recompiled for hours and leaked memory, 2026-12-23)
+        if P_ > k_: s_, g_ = np.concatenate([s_, np.repeat(s_[-1:], P_ - k_, 0)]), np.concatenate([g_, np.repeat(g_[-1:], P_ - k_, 0)])
+        v = np.clip(np.asarray(vf(ag, s_, g_), np.float64)[:k_], -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
     return np.concatenate(out)
 # ---- agent side: value and coverage classifier
 class MLP(flax.linen.Module):
@@ -322,7 +324,8 @@ if A.episodes:
                         if n % 5 == 0: w = pick(arm, q, np.asarray(ob, np.float32)[:2], g)
                         a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
                     sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, start=s0.round(2).tolist(), end=np.asarray(ob[:2], float).round(2).tolist(), goal=g.astype(float).round(2).tolist()))
-            per.append(float(np.mean(sr)))
+                print(f'  {arm} agent {q} task {task} {np.mean(sr[-A.episodes:]):.2f} ({time.time()-t0:.0f}s)', flush=True)
+            per.append(float(np.mean(sr))); print(f'  {arm} agent {q} done {per[-1]:.2f} ({time.time()-t0:.0f}s)', flush=True)
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
 res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
