@@ -127,6 +127,8 @@ def fit(T, tr):
 fin = np.argwhere(np.isfinite(Dst)); tr = fin[rng.permutation(len(fin))]; ntr = int(0.9 * len(tr)); te = tr[ntr:]; tr = tr[:ntr]
 gp = fit(Dst, tr); Dth = lambda I: np.asarray(gnet.apply(gp, gin(I))) * 100
 NETS = {'vstitch': gp}
+if 'vmap' in A.arms:  # value map: a one-hop network fitted to the one-hop table D0 (pairs some agent covers both ends of), never to chained or far targets
+    f0 = np.argwhere(np.isfinite(D0) & (D0 <= A.cutoff * 3)); NETS['onehop'] = fit(D0, f0[rng.permutation(len(f0))]); print(f'one-hop network fitted on {len(f0)} pairs <= {A.cutoff * 3:.0f} steps', flush=True)
 if CEN is not None:  # centralised chaining check: the same chaining and fit applied to the pooled agent's value (vcstitch), and the fit alone without chaining (vcfit)
     allz = np.argwhere(np.isfinite(Dc0)); allz = allz[rng.permutation(len(allz))]
     NETS['vcfit'] = fit(Dc0, allz); NETS['vcstitch'] = fit(Dcst, allz)
@@ -217,6 +219,12 @@ if A.episodes:
             hp = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
             keep = hp <= A.hop_max
             if keep.any(): W, G = W[keep], G[keep]
+        if arm == 'vmap':
+            CW = np.stack([c(W) for c in COV], 1) > A.trust; hp_ = local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, CW)[0]; gp_ = ~np.isfinite(hp_)
+            if gp_.any(): hp_[gp_] = onehop_net(z[None], W)[0][gp_]
+            r_ = vmap_pick(z, g, W, hp_)
+            if r_ is not None: VM['plan'] += 1; return r_.astype(np.float32)
+            VM['fallback'] += 1; return W[int(np.argmin(np.asarray(globn(NETS['vstitch'], np.concatenate([sc(W), sc(G)], 1)))))]
         if arm == 'vgraph':
             dist = graph_dist(g); near = np.linalg.norm(NP - z, axis=1) <= REACH[q]; near &= np.isfinite(dist)
             return NP[near][int(np.argmin(dist[near]))].astype(np.float32) if near.any() else g
@@ -240,6 +248,38 @@ if A.episodes:
             M_ = np.full((len(NP) + 1, len(NP) + 1), np.inf); M_[:len(NP), :len(NP)] = WNN; M_[:len(NP), -1] = dg
             M_[~np.isfinite(M_)] = 0; GRAPH[key] = dijkstra(M_.T, directed=True, indices=len(NP))[:len(NP)]
         return GRAPH[key]
+    # ---- value map (vmap, 2026-12-23): the composition operator with the value estimator and the planner readout. Nodes: the named points Z u B. Edge cost:
+    #      the fleet's one-hop table where an agent covers both ends, else the one-hop network; kept if <= --cutoff steps. Server: Dijkstra to the goal (goal edges
+    #      by the same rule). Agent: among its candidates w within reach, argmin hop(z, w) + D*(w), D*(w) through the cheapest network edge w -> n <= cutoff or directly w -> g.
+    VM = {}; VMD = {}
+    if 'vmap' in A.arms:
+        def onehop_net(X, Y):
+            X, Y = np.asarray(X, np.float32), np.asarray(Y, np.float32); n_, m_ = len(X), len(Y)
+            I = np.concatenate([sc(np.repeat(X, m_, 0)), sc(np.tile(Y, (n_, 1)))], 1).astype(np.float32); out = []
+            for i in range(0, len(I), 65536):
+                x_ = I[i:i + 65536]; k_ = len(x_); P_ = max(1024, 1 << (k_ - 1).bit_length())
+                if P_ > k_: x_ = np.concatenate([x_, np.repeat(x_[-1:], P_ - k_, 0)])
+                out.append(np.asarray(globn(NETS['onehop'], x_))[:k_])
+            E = np.concatenate(out).reshape(n_, m_).astype(np.float64); E[E > A.cutoff] = np.inf; return E
+        WVM = WNN.copy(); gap = ~np.isfinite(WVM); En = onehop_net(NP, NP); WVM[gap] = En[gap]; WVM[WVM > A.cutoff] = np.inf; np.fill_diagonal(WVM, np.inf)
+        VM = dict(nodes=int(len(NP)), table_edges=int(np.isfinite(WNN).sum()), edges=int(np.isfinite(WVM).sum()), cutoff=A.cutoff, plan=0, fallback=0)
+        print(f"value map: {VM['nodes']} nodes, {VM['table_edges']} table edges, {VM['edges']} edges with the one-hop network, cutoff {A.cutoff}", flush=True)
+        def vmap_dist(g):
+            key = tuple(np.round(g, 3))
+            if key not in VMD:
+                cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; dg = local(NP, g[None].astype(np.float32), CN, cg)[:, 0]; gp_ = ~np.isfinite(dg); dg[gp_] = onehop_net(NP, g[None])[:, 0][gp_]; dg[dg > A.cutoff] = np.inf
+                M_ = np.full((len(NP) + 1, len(NP) + 1), np.inf); M_[:len(NP), :len(NP)] = WVM; M_[:len(NP), -1] = dg; M_[~np.isfinite(M_)] = 0
+                VMD[key] = dijkstra(M_.T, directed=True, indices=len(NP))[:len(NP)]; VM[f'goal_{key}_reachable_nodes'] = int(np.isfinite(VMD[key]).sum())
+            return VMD[key]
+        def vmap_pick(z, g, W, H):
+            """edges w -> n and w -> g: the fleet's table where an agent covers both ends (the agents' own value estimates, which see walls), the one-hop network only where no agent does"""
+            D = vmap_dist(g); CW = np.stack([c(W) for c in COV], 1) > A.trust; E = local(W, NP, CW, CN); gp_ = ~np.isfinite(E)
+            if gp_.any(): E[gp_] = onehop_net(W, NP)[gp_]
+            E[E > A.cutoff] = np.inf; tot = np.min(E + D[None, :], 1)
+            cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; eg = local(W, g[None].astype(np.float32), CW, cg)[:, 0]; gp_ = ~np.isfinite(eg)
+            if gp_.any(): eg[gp_] = onehop_net(W, g[None])[:, 0][gp_]
+            eg[eg > A.cutoff] = np.inf; tot = np.minimum(tot, eg); sc_ = H + tot
+            return W[int(np.argmin(sc_))] if np.isfinite(sc_).any() else None
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
         if arm in ('vcentral', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
@@ -255,5 +295,5 @@ if A.episodes:
                     sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, start=s0.round(2).tolist(), end=np.asarray(ob[:2], float).round(2).tolist(), goal=g.astype(float).round(2).tolist()))
             per.append(float(np.mean(sr)))
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
-res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)

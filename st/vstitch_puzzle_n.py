@@ -22,6 +22,7 @@ ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teachin
 ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
 ap.add_argument('--nz', type=int, default=1500); ap.add_argument('--nb', type=int, default=400); ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=30000)
 ap.add_argument('--ham', type=int, default=5); ap.add_argument('--reach_mult', type=float, default=2.0); ap.add_argument('--progress', type=float, default=0.5); ap.add_argument('--hold', type=int, default=50)
+ap.add_argument('--vm_ham', type=int, default=1, help='value map: an edge is one controller call = a combination of at most this many observed press patterns (1 = one press)'); ap.add_argument('--tasks', default='1,2,3,4,5')
 ap.add_argument('--est', default='value', choices=['value', 'data', 'both'], help='vmap edge estimator: value = one-hop table / one-hop network, data = observed board transitions at one press time, both = min of the two')
 ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--gfeat', default='pair', choices=['pair', 'xor'], help='global network input: pair = bits of both configurations; xor = bits of their difference only (the light channel is translation-invariant under XOR: a press flips the same pattern everywhere; a structural prior, declared)'); ap.add_argument('--fit_on', default='chained', choices=['chained', 'onehop'], help='table the global networks are fitted to: the chained table (default) or the one-hop table'); ap.add_argument('--dump_holders', action='store_true', help='save the per-holder one-hop tables (each agent and the pooled agent; Z x Z, B x B, Z x B, B x Z) to results/vstitch/p44_holders<tag>_s<seed>.npz and stop: offline chaining experiments'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
@@ -257,19 +258,20 @@ if any(a_.startswith('vmap') for a_ in A.arms.split(',')):
     from scipy.sparse.csgraph import dijkstra as sp_dijkstra
     # nodes: every board some agent covers (>= min_visits); --est data/both: also every board on the merged map. Edges follow the candidate structure:
     # n -> n ^ m for the observed flip combinations m (1 to --ham patterns), cost = the one-hop network, kept if <= REACH (one controller call).
+    MASKS1 = np.unique([functools.reduce(lambda a, b: a ^ b, comb) for k in range(1, A.vm_ham + 1) for comb in itertools.combinations(FLIPS, k)]); MASKS1 = MASKS1[MASKS1 != 0].astype(np.int64)
     NPT = np.flatnonzero(COV.any(1))
     if A.est != 'value': NPT = np.unique(np.concatenate([NPT, np.fromiter(set(MAPADJ) | set(MAPREV), np.int64)]))
     nN = len(NPT); NIX = np.full(NC, -1, np.int64); NIX[NPT] = np.arange(nN); rows, cols, vals = [], [], []
     if A.est != 'data':
         for i in range(0, nN, 512):
-            X_ = NPT[i:i + 512]; NBR = X_[:, None] ^ MASKS[None, :]; r_, c_ = np.nonzero(NIX[NBR] >= 0)
+            X_ = NPT[i:i + 512]; NBR = X_[:, None] ^ MASKS1[None, :]; r_, c_ = np.nonzero(NIX[NBR] >= 0)
             if len(r_) == 0: continue
             e = net_b(X_[r_], NBR[r_, c_]); k = e <= REACH; rows.append(NIX[X_[r_[k]]]); cols.append(NIX[NBR[r_[k], c_[k]]]); vals.append(e[k].astype(np.float64))
         VM['value_edges'] = int(sum(len(v) for v in vals))
     if A.est != 'value':
         ab = np.array(sorted(MAPE), np.int64); rows.append(NIX[ab[:, 0]]); cols.append(NIX[ab[:, 1]]); vals.append(np.full(len(ab), GAPM)); VM['data_edges'] = int(len(ab))
     GRAPH = sparse_min(rows, cols, vals, nN); VM['nodes'] = nN; VM['edges'] = int(GRAPH.nnz)
-    print(f'value map ({time.time()-t0:.0f}s): est {A.est}, nodes {nN}, edges {GRAPH.nnz} (value {VM.get("value_edges", 0)}, data {VM.get("data_edges", 0)}), reach {REACH:.0f}', flush=True)
+    print(f'value map ({time.time()-t0:.0f}s): est {A.est}, edge masks {len(MASKS1)} (ham {A.vm_ham}), nodes {nN}, edges {GRAPH.nnz} (value {VM.get("value_edges", 0)}, data {VM.get("data_edges", 0)}), reach {REACH:.0f}', flush=True)
     def vmap_dist(g):
         """D*(n) for every node: Dijkstra on the reversed graph from a virtual goal node; edge n -> goal = one-hop network(n, g) <= REACH in the goal's class, 1e-6 if g is a node"""
         if g not in VMD:
@@ -281,11 +283,13 @@ if any(a_.startswith('vmap') for a_ in A.arms.split(',')):
         return VMD[g]
     def vmap_pick(cur, g, W, H):
         """argmin over candidates w of hop(cur, w) + D*(w); for a board off the node set, D*(w) = min over its node neighbours of edge + D*, or the direct one-hop to g"""
-        D = vmap_dist(g); tot = np.full(len(W), np.inf); isn = NIX[W] >= 0
+        D = vmap_dist(g); one = np.isin(W, cur ^ MASKS1); W, H = W[one], H[one]  # one edge = one controller call
+        if len(W) == 0: return None
+        tot = np.full(len(W), np.inf); isn = NIX[W] >= 0
         if isn.any(): tot[isn] = D[NIX[W[isn]]]
         oth = ~isn
         if oth.any():
-            Wo = W[oth]; NBR = Wo[:, None] ^ MASKS[None, :]; r_, c_ = np.nonzero(NIX[NBR] >= 0); to = np.full(len(Wo), np.inf)
+            Wo = W[oth]; NBR = Wo[:, None] ^ MASKS1[None, :]; r_, c_ = np.nonzero(NIX[NBR] >= 0); to = np.full(len(Wo), np.inf)
             if len(r_):
                 e = net_b(Wo[r_], NBR[r_, c_]).astype(np.float64); e[e > REACH] = np.inf; np.minimum.at(to, r_, e + D[NIX[NBR[r_, c_]]])
             to = np.minimum(to, onehop_net(Wo, np.array([g]))[:, 0]); tot[oth] = to
@@ -335,7 +339,7 @@ for arm in [a_ for a_ in A.arms.split(',') if a_ and A.episodes]:
     per = []; eps = []
     for q in range(4):
         M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
-        for task in range(1, 6):
+        for task in [int(t_) for t_ in A.tasks.split(',')]:
             for e in range(A.episodes):
                 ob, info = env.reset(options=dict(task_id=task)); gob = np.asarray(info['goal'], np.float32); g = int(code(gob)); ob = np.asarray(ob, np.float32); cur = int(code(ob)); c0 = cur
                 w = g if arm == 'direct' else pick(arm, ob, cur, g, gob); since = 0; npk = 1; done = False; n = 0
@@ -345,7 +349,7 @@ for arm in [a_ for a_ in A.arms.split(',') if a_ and A.episodes]:
                     a = np.asarray(lowf(AG[q], ob, bits(w))); ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); ob = np.asarray(ob, np.float32); done = term or trunc; n += 1; since += 1
                 sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, picks=npk, start_presses=int(true_to(g)[c0]), end_presses=int(true_to(g)[int(code(ob))])))
         per.append(float(np.mean(sr)))
-    res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t_])) for t_ in range(1, 6)] for q in range(4)], episodes=eps)
+    res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t_])) for t_ in [int(x_) for x_ in A.tasks.split(',')]] for q in range(4)], episodes=eps)
     print('control', arm, {k: v for k, v in res['control'][arm].items() if k != 'episodes'}, f'({time.time()-t0:.0f}s)', flush=True)
 res['hybrid_picks'] = dict(HYB); res['vmap'] = dict(VM); res['est'] = A.est; res['map_size'] = dict(boards=len(set(MAPADJ) | set(MAPREV)), transitions=len(MAPE)); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
