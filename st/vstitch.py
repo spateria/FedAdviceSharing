@@ -250,7 +250,7 @@ if A.episodes:
             if keep.any(): W, G = W[keep], G[keep]
         if arm == 'vmap':
             CW = np.stack([c(W) for c in COV], 1) > A.trust; hp_ = local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, CW)[0]; gp_ = ~np.isfinite(hp_)
-            if gp_.any(): hp_[gp_] = onehop_net(z[None], W)[0][gp_]
+            if gp_.any(): hp_[gp_] = net_ok(onehop_net(z[None], W), z[None], W)[0][gp_]
             r_ = vmap_pick(z, g, W, hp_, A.vm_rad_mult * REACH[q])
             if r_ is not None: VM['plan'] += 1; return r_.astype(np.float32)
             VM['fallback'] += 1; return W[int(np.argmin(np.asarray(globn(NETS['vstitch'], np.concatenate([sc(W), sc(G)], 1)))))]
@@ -290,13 +290,27 @@ if A.episodes:
                 if P_ > k_: x_ = np.concatenate([x_, np.repeat(x_[-1:], P_ - k_, 0)])
                 out.append(np.asarray(globn(NETS['onehop'], x_))[:k_])
             E = np.concatenate(out).reshape(n_, m_).astype(np.float64); E[E > A.cutoff] = np.inf; return E
-        WVM = WNN.copy(); gap = ~np.isfinite(WVM); En = onehop_net(NP, NP); WVM[gap] = En[gap]; WVM[WVM > A.cutoff] = np.inf; np.fill_diagonal(WVM, np.inf)
-        VM = dict(nodes=int(len(NP)), table_edges=int(np.isfinite(WNN).sum()), edges=int(np.isfinite(WVM).sum()), cutoff=A.cutoff, plan=0, fallback=0)
-        print(f"value map: {VM['nodes']} nodes, {VM['table_edges']} table edges, {VM['edges']} edges with the one-hop network, cutoff {A.cutoff}", flush=True)
+        # network-edge rule (2026-12-24, after seed 2 of the point maze): the one-hop network is trusted only inside the fleet table's own support. A network edge
+        # needs a cost of at least one step and a channel displacement no larger than any pair the fleet's table joins within the cutoff. Without it the network,
+        # fitted on pairs <= cutoff steps, extrapolated to negative costs for pairs 20 units apart (seed 2: -11 steps through three walls) and Dijkstra routed through walls.
+        _Dnn = np.linalg.norm(NP[:, None] - NP[None], axis=-1); NET_DMAX = float(_Dnn[np.isfinite(WNN)].max()); del _Dnn
+        def net_ok(E, X, Y):
+            E = np.asarray(E, np.float64).copy(); d_ = np.linalg.norm(np.asarray(X, np.float64)[:, None] - np.asarray(Y, np.float64)[None], axis=-1); E[(E < 1.0) | (d_ > NET_DMAX)] = np.inf; return E
+        WVM = WNN.copy(); gap = ~np.isfinite(WVM); En = net_ok(onehop_net(NP, NP), NP, NP); WVM[gap] = En[gap]; WVM[WVM > A.cutoff] = np.inf; np.fill_diagonal(WVM, np.inf)
+        if os.environ.get('VMAP_DUMP'):  # diagnostic (2026-12-24): save the value-map graph and the task endpoints for an offline wall check; no effect on runs without the variable
+            _T = {}
+            for _t in [int(t_) for t_ in A.tasks.split(',')]:
+                _ob, _info = env.reset(options=dict(task_id=_t), seed=0); _g = np.asarray(_info['goal'], np.float32)[:2]
+                _cg = np.stack([c(_g[None]) for c in COV], 1) > A.trust; _dg = local(NP, _g[None].astype(np.float32), CN, _cg)[:, 0]; _gp = ~np.isfinite(_dg); _dgn = onehop_net(NP, _g[None])[:, 0]
+                _T[f'start_{_t}'] = np.asarray(_ob[:2], float); _T[f'goal_{_t}'] = _g; _T[f'dg_table_{_t}'] = _dg; _T[f'dg_net_{_t}'] = _dgn
+            np.savez(os.environ['VMAP_DUMP'], NP=NP, WNN=WNN, WVM=WVM, nZ=len(Z), CN=CN, reach=np.asarray(REACH), cutoff=A.cutoff, **_T); print('VMAP_DUMP written', os.environ['VMAP_DUMP'], flush=True)
+            if os.environ.get('VMAP_DUMP_EXIT'): sys.exit(0)
+        VM = dict(nodes=int(len(NP)), table_edges=int(np.isfinite(WNN).sum()), edges=int(np.isfinite(WVM).sum()), cutoff=A.cutoff, net_dmax=NET_DMAX, net_rule='cost >= 1 step and displacement <= table max', plan=0, fallback=0)
+        print(f"value map: {VM['nodes']} nodes, {VM['table_edges']} table edges, {VM['edges']} edges with the one-hop network, cutoff {A.cutoff}, network edges within {NET_DMAX:.2f} channel units", flush=True)
         def vmap_dist(g):
             key = tuple(np.round(g, 3))
             if key not in VMD:
-                cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; dg = local(NP, g[None].astype(np.float32), CN, cg)[:, 0]; gp_ = ~np.isfinite(dg); dg[gp_] = onehop_net(NP, g[None])[:, 0][gp_]; dg[dg > A.cutoff] = np.inf
+                cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; dg = local(NP, g[None].astype(np.float32), CN, cg)[:, 0]; gp_ = ~np.isfinite(dg); dg[gp_] = net_ok(onehop_net(NP, g[None]), NP, g[None])[:, 0][gp_]; dg[dg > A.cutoff] = np.inf
                 M_ = np.full((len(NP) + 1, len(NP) + 1), np.inf); M_[:len(NP), :len(NP)] = WVM; M_[:len(NP), -1] = dg; M_[~np.isfinite(M_)] = 0
                 VMD[key] = dijkstra(M_.T, directed=True, indices=len(NP))[:len(NP)]; VM[f'goal_{key}_reachable_nodes'] = int(np.isfinite(VMD[key]).sum())
             return VMD[key]
@@ -305,10 +319,10 @@ if A.episodes:
             D = vmap_dist(g); near = np.flatnonzero((np.linalg.norm(NP - z, axis=1) <= rad) & np.isfinite(D))
             if len(near) == 0: return None
             CW = np.stack([c(W) for c in COV], 1) > A.trust; E = local(W, NP[near], CW, CN[near]); gp_ = ~np.isfinite(E)
-            if gp_.any(): E[gp_] = onehop_net(W, NP[near])[gp_]
+            if gp_.any(): E[gp_] = net_ok(onehop_net(W, NP[near]), W, NP[near])[gp_]
             E[E > A.cutoff] = np.inf; tot = np.min(E + D[near][None, :], 1)
             cg = np.stack([c(g[None]) for c in COV], 1) > A.trust; eg = local(W, g[None].astype(np.float32), CW, cg)[:, 0]; gp_ = ~np.isfinite(eg)
-            if gp_.any(): eg[gp_] = onehop_net(W, g[None])[:, 0][gp_]
+            if gp_.any(): eg[gp_] = net_ok(onehop_net(W, g[None]), W, g[None])[:, 0][gp_]
             eg[eg > A.cutoff] = np.inf; tot = np.minimum(tot, eg); sc_ = H + tot
             return W[int(np.argmin(sc_))] if np.isfinite(sc_).any() else None
     res['control'] = {}; res['reach'] = REACH
