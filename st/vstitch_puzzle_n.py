@@ -26,7 +26,7 @@ ap.add_argument('--vm_ham', type=int, default=1, help='value map: an edge is one
 ap.add_argument('--est', default='value', choices=['value', 'data', 'both'], help='vmap edge estimator: value = one-hop table / one-hop network, data = observed board transitions at one press time, both = min of the two')
 ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--gfeat', default='pair', choices=['pair', 'xor'], help='global network input: pair = bits of both configurations; xor = bits of their difference only (the light channel is translation-invariant under XOR: a press flips the same pattern everywhere; a structural prior, declared)'); ap.add_argument('--fit_on', default='chained', choices=['chained', 'onehop'], help='table the global networks are fitted to: the chained table (default) or the one-hop table'); ap.add_argument('--dump_holders', action='store_true', help='save the per-holder one-hop tables (each agent and the pooled agent; Z x Z, B x B, Z x B, B x Z) to results/vstitch/p44_holders<tag>_s<seed>.npz and stop: offline chaining experiments'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
-NB = PR.set_size(ENV); NC = 1 << NB; ON, OFF = list(PR.ON), list(PR.OFF); side = int(round(NB ** 0.5))
+NB = PR.set_size(ENV); NC = 1 << NB; ON, OFF = list(PR.ON), list(PR.OFF); _m = __import__('re').search(r'(\d)x(\d)', ENV); ROWS, COLS = (int(_m.group(1)), int(_m.group(2))) if _m else (3, 3)
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations'])
 cfg = get_config(); PR.configure(cfg, 'lights', 'all'); cfg.rel_low = True; tmpl = HIQLXY.create(0, O[:1], np.asarray(train['actions'][:1]), cfg)
 src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
@@ -162,9 +162,9 @@ print(f'networks fitted ({time.time()-t0:.0f}s)', flush=True)
 # ---- truth (diagnostics only): lights-out press count on the side x side grid, BFS from a goal over all configurations
 PRESS = []
 for i in range(NB):
-    m = 1 << i; r, c = divmod(i, side)
+    m = 1 << i; r, c = divmod(i, COLS)
     for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
-        if 0 <= r + dr < side and 0 <= c + dc < side: m |= 1 << ((r + dr) * side + c + dc)
+        if 0 <= r + dr < ROWS and 0 <= c + dc < COLS: m |= 1 << ((r + dr) * COLS + c + dc)
     PRESS.append(m)
 TRUEC = {}
 def true_to(g):

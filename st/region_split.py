@@ -8,7 +8,7 @@ import json, glob, sys, os, numpy as np
 R = sys.argv[1] if len(sys.argv) > 1 else '.'
 T = json.load(open(f'{R}/results/vstitch/task_infos.json'))
 CENTRE = {'medium': (10., 10.), 'large': (18., 12.), 'giant': (26., 18.)}
-BANDS = {9: [(0, 3), (4, 4), (5, 5), (6, 9)], 16: [(0, 6), (7, 7), (8, 8), (9, 16)]}
+BANDS = {9: [(0, 3), (4, 4), (5, 5), (6, 9)], 16: [(0, 6), (7, 7), (8, 8), (9, 16)], 20: [(0, 8), (9, 9), (10, 10), (11, 20)]}
 
 def region_of(env, key, i):
     t = T[env][i]

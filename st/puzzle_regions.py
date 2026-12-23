@@ -5,18 +5,18 @@
 # its 4-neighbours' (3 to 5 flips), so a goal several flips away is no single press and a controller cannot see the route (topology the direct goal lacks).
 # Regions = bands of the number of lights on: 0-3, 4, 5, 6-9 (about a quarter of the play steps each); agent j only sees runs whose light count stays inside
 # band j widened by `margin` lights. Every agent presses all 9 buttons inside its band, so the skill set is complete in every region (what scene lacked).
-import numpy as np
+import re, numpy as np
 N_BTN = 9; ON = [20 + 4 * i for i in range(N_BTN)]; OFF = [19 + 4 * i for i in range(N_BTN)]
 KINDS = dict(lights=(ON, tuple([1.] * N_BTN)), objects=(ON, tuple([1.] * N_BTN)))
 KIND = 'lights'; CH, SCALE = KINDS[KIND]
 BANDS = [(0, 3), (4, 4), (5, 5), (6, 9)]
 
-SIZE_BANDS = {9: [(0, 3), (4, 4), (5, 5), (6, 9)], 16: [(0, 6), (7, 7), (8, 8), (9, 16)]}  # 4x4: same design as 3x3 (low tail, two middle counts, high tail)
+SIZE_BANDS = {9: [(0, 3), (4, 4), (5, 5), (6, 9)], 16: [(0, 6), (7, 7), (8, 8), (9, 16)], 20: [(0, 8), (9, 9), (10, 10), (11, 20)]}  # 4x4 and 4x5: same design as 3x3 (low tail, two middle counts, high tail)
 
 def set_size(env_name):
     """puzzle-3x3 (9 buttons) or puzzle-4x4 (16 buttons, 83-d observation): resets the button indices and the bands in place (imported names stay valid)."""
     global N_BTN, KINDS, CH, SCALE
-    n = 16 if '4x4' in env_name else 9; N_BTN = n
+    m = re.search(r'(\d)x(\d)', env_name); n = int(m.group(1)) * int(m.group(2)) if m else 9; N_BTN = n  # puzzle-3x3, 4x4, 4x5, 4x6
     ON[:] = [20 + 4 * i for i in range(n)]; OFF[:] = [19 + 4 * i for i in range(n)]; BANDS[:] = SIZE_BANDS[n]
     KINDS = dict(lights=(ON, tuple([1.] * n)), objects=(ON, tuple([1.] * n))); CH, SCALE = KINDS[KIND]; return n
 
