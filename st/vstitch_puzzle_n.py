@@ -22,6 +22,7 @@ ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teachin
 ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
 ap.add_argument('--nz', type=int, default=1500); ap.add_argument('--nb', type=int, default=400); ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=30000)
 ap.add_argument('--ham', type=int, default=5); ap.add_argument('--reach_mult', type=float, default=2.0); ap.add_argument('--progress', type=float, default=0.5); ap.add_argument('--hold', type=int, default=50)
+ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='one-hop network: server = fitted on the server to the fleet one-hop table (min over holders); fedavg = each agent fits its own one-hop table locally and the server averages weights (FedAvg, no table crosses)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100, help='local steps per round; fed_rounds x fed_local total steps per agent'); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
 ap.add_argument('--vm_ham', type=int, default=1, help='value map: an edge is one controller call = a combination of at most this many observed press patterns (1 = one press)'); ap.add_argument('--tasks', default='1,2,3,4,5')
 ap.add_argument('--est', default='value', choices=['value', 'data', 'both'], help='vmap edge estimator: value = one-hop table / one-hop network, data = observed board transitions at one press time, both = min of the two')
 ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--gfeat', default='pair', choices=['pair', 'xor'], help='global network input: pair = bits of both configurations; xor = bits of their difference only (the light channel is translation-invariant under XOR: a press flips the same pattern everywhere; a structural prior, declared)'); ap.add_argument('--fit_on', default='chained', choices=['chained', 'onehop'], help='table the global networks are fitted to: the chained table (default) or the one-hop table'); ap.add_argument('--dump_holders', action='store_true', help='save the per-holder one-hop tables (each agent and the pooled agent; Z x Z, B x B, Z x B, B x Z) to results/vstitch/p44_holders<tag>_s<seed>.npz and stop: offline chaining experiments'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
@@ -155,8 +156,45 @@ def fit(T):
     for k in range(A.fit_steps):
         I = tr[r_.integers(0, len(tr), 1024)]; gp, gst, l = gupd(gp, gst, gin(Z[I[:, 0]], Z[I[:, 1]]), (T[I[:, 0], I[:, 1]] / 100).astype(np.float32))
     return gp
-NETS = {'vstitch': fit(Dst if A.fit_on == 'chained' else D0), 'vcstitch': fit(Dcst if A.fit_on == 'chained' else Dc0)}
+def holder_tables():
+    """one one-hop table per agent on Z (its own value on the pairs it covers, class-masked like local()); nothing is pooled"""
+    out = np.full((4, len(Z), len(Z)), np.inf, np.float32); same = (syn(Z)[:, None] == syn(Z)[None, :]) if A.classes else np.ones((len(Z), len(Z)), bool)
+    for j in range(4):
+        ix = np.flatnonzero(COV[Z, j])
+        if len(ix) == 0: continue
+        d = 0
+        for k in range(A.lift_k):
+            SX = O[EXJ[j][Z[ix], k]]
+            d = d + np.concatenate([steps(AG[j], np.repeat(SX[a:a + 256], len(ix), 0), np.tile(SX, (len(SX[a:a + 256]), 1))) for a in range(0, len(ix), 256)]).reshape(len(ix), len(ix))
+        blk = np.where(same[np.ix_(ix, ix)], d / A.lift_k, np.inf); out[j][np.ix_(ix, ix)] = blk
+    return out
+def fit_fed(PH):
+    """FedAvg of the one-hop network: every round each agent runs --fed_local Adam steps on its own one-hop pairs from the global weights; the server averages the weights (by pair count or uniformly). Only weights cross."""
+    trs = [np.argwhere(np.isfinite(T)) for T in PH]; act = [j for j in range(4) if len(trs[j])]; n = np.array([len(trs[j]) for j in act], np.float64)
+    w = n / n.sum() if A.fed_weight == 'n' else np.full(len(act), 1 / len(act))
+    gp = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, NB if A.gfeat == 'xor' else 2 * NB))); sts = {j: gopt.init(gp) for j in act}; r_ = np.random.default_rng(2000 + A.seed)
+    for rd in range(A.fed_rounds):
+        ps, ls = [], []
+        for j in act:
+            pj, stj = gp, sts[j]
+            for k in range(A.fed_local):
+                I = trs[j][r_.integers(0, len(trs[j]), 1024)]; pj, stj, l = gupd(pj, stj, gin(Z[I[:, 0]], Z[I[:, 1]]), (PH[j][I[:, 0], I[:, 1]] / 100).astype(np.float32))
+            ps.append(pj); sts[j] = stj; ls.append(float(l))
+        gp = jax.tree_util.tree_map(lambda *xs: sum(wi * x for wi, x in zip(w, xs)), *ps)
+        if rd % 50 == 0 or rd == A.fed_rounds - 1: print(f'  fedavg round {rd}: local losses {np.round(ls, 4).tolist()} ({time.time()-t0:.0f}s)', flush=True)
+    return gp
+if A.fit == 'fedavg':
+    PH = holder_tables(); print(f'holder one-hop tables ({time.time()-t0:.0f}s): finite pairs per agent {[int(np.isfinite(T).sum()) for T in PH]}, union table finite {int(np.isfinite(D0).sum())}', flush=True)
+    NETS = {'vstitch': fit_fed(PH), 'vcstitch': fit(Dcst if A.fit_on == 'chained' else Dc0)}
+else:
+    NETS = {'vstitch': fit(Dst if A.fit_on == 'chained' else D0), 'vcstitch': fit(Dcst if A.fit_on == 'chained' else Dc0)}
 netf = jax.jit(lambda p, X: gnet.apply(p, X) * 100)
+def fit_rmse(p, T):
+    """rmse of a network against the finite entries of a table on Z (diagnostic; the fleet table is the min over holders)"""
+    tr = np.argwhere(np.isfinite(T)); tr = tr[np.random.default_rng(0).choice(len(tr), min(len(tr), 200000), replace=False)] if len(tr) else tr
+    if len(tr) == 0: return float('nan')
+    pr = np.concatenate([np.asarray(netf(p, gin(Z[tr[i:i + 65536, 0]], Z[tr[i:i + 65536, 1]]))) for i in range(0, len(tr), 65536)]); return float(np.sqrt(np.mean((pr - T[tr[:, 0], tr[:, 1]]) ** 2)))
+FITQ = dict(fit=A.fit, rmse_fleet_table=fit_rmse(NETS['vstitch'], D0), rmse_central_table=fit_rmse(NETS['vstitch'], Dc0)); print('one-hop fit', FITQ, flush=True)
 def net(arm, cx, cy): return np.asarray(netf(NETS[arm], gin(cx, cy)))
 print(f'networks fitted ({time.time()-t0:.0f}s)', flush=True)
 # ---- truth (diagnostics only): lights-out press count on the side x side grid, BFS from a goal over all configurations
@@ -351,5 +389,5 @@ for arm in [a_ for a_ in A.arms.split(',') if a_ and A.episodes]:
         per.append(float(np.mean(sr)))
     res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t_])) for t_ in [int(x_) for x_ in A.tasks.split(',')]] for q in range(4)], episodes=eps)
     print('control', arm, {k: v for k, v in res['control'][arm].items() if k != 'episodes'}, f'({time.time()-t0:.0f}s)', flush=True)
-res['hybrid_picks'] = dict(HYB); res['vmap'] = dict(VM); res['est'] = A.est; res['map_size'] = dict(boards=len(set(MAPADJ) | set(MAPREV)), transitions=len(MAPE)); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+res['hybrid_picks'] = dict(HYB); res['vmap'] = dict(VM); res['est'] = A.est; res['fit'] = FITQ; res['map_size'] = dict(boards=len(set(MAPADJ) | set(MAPREV)), transitions=len(MAPE)); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)

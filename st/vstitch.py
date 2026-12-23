@@ -16,6 +16,7 @@ from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
 ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--vm_rad_mult', type=float, default=3.0, help='value map: only nodes within this many reach radii of the agent are candidates for the edge out of a candidate point (an edge of <= cutoff steps cannot reach farther)'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--hop_max', type=float, default=0.0, help='readout: >0 keeps only candidates whose one-hop step estimate from the current point (covering agents\' values; the pooled value for the centralised arms) is at most this many steps (drops points across a thin wall)'); ap.add_argument('--tasks', default='1,2,3,4,5'); ap.add_argument('--reach_mult', type=float, default=1.0, help='control: candidate disc radius = this x the median 25-step displacement'); ap.add_argument('--skip_diag', action='store_true', help='skip the offline local-step and dead-end checks'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
+ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='value map one-hop network: server = fitted on the server to the fleet one-hop table; fedavg = each agent fits its own one-hop table locally and the server averages weights (only weights cross)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); XY = O[:, :2]
 src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
@@ -127,8 +128,34 @@ def fit(T, tr):
 fin = np.argwhere(np.isfinite(Dst)); tr = fin[rng.permutation(len(fin))]; ntr = int(0.9 * len(tr)); te = tr[ntr:]; tr = tr[:ntr]
 gp = fit(Dst, tr); Dth = lambda I: np.asarray(gnet.apply(gp, gin(I))) * 100
 NETS = {'vstitch': gp}
+def holder_tables():
+    """one one-hop table per agent on Z: its own step estimate on the pairs it covers both ends of (nothing pooled)"""
+    out = np.full((4, len(Z), len(Z)), np.inf)
+    for j in range(4):
+        ix = np.flatnonzero(CZ[:, j])
+        if len(ix) == 0: continue
+        cj = np.zeros((len(ix), 4), bool); cj[:, j] = True; out[j][np.ix_(ix, ix)] = local(Z[ix], Z[ix], cj, cj)
+    return out
+def fit_fed(PH, lim):
+    """FedAvg of the one-hop network: each round every agent runs --fed_local Adam steps on its own one-hop pairs (<= lim steps) from the global weights; the server averages the weights by pair count or uniformly."""
+    trs = [np.argwhere(np.isfinite(T) & (T <= lim)) for T in PH]; act = [j for j in range(4) if len(trs[j])]; n = np.array([len(trs[j]) for j in act], np.float64)
+    w = n / n.sum() if A.fed_weight == 'n' else np.full(len(act), 1 / len(act))
+    gp_ = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 4))); sts = {j: gopt.init(gp_) for j in act}; r_ = np.random.default_rng(2000 + A.seed)
+    for rd in range(A.fed_rounds):
+        ps, ls = [], []
+        for j in act:
+            pj, stj = gp_, sts[j]
+            for k in range(A.fed_local):
+                I = trs[j][r_.integers(0, len(trs[j]), 1024)]; pj, stj, l = gupd(pj, stj, gin(I), (PH[j][I[:, 0], I[:, 1]] / 100).astype(np.float32))
+            ps.append(pj); sts[j] = stj; ls.append(float(l))
+        gp_ = jax.tree_util.tree_map(lambda *xs: sum(wi * x for wi, x in zip(w, xs)), *ps)
+        if rd % 50 == 0 or rd == A.fed_rounds - 1: print(f'  fedavg round {rd}: local losses {np.round(ls, 4).tolist()} ({time.time()-t0:.0f}s)', flush=True)
+    print(f'fedavg one-hop network: pairs per agent {n.astype(int).tolist()}', flush=True); return gp_
 if 'vmap' in A.arms:  # value map: a one-hop network fitted to the one-hop table D0 (pairs some agent covers both ends of), never to chained or far targets
-    f0 = np.argwhere(np.isfinite(D0) & (D0 <= A.cutoff * 3)); NETS['onehop'] = fit(D0, f0[rng.permutation(len(f0))]); print(f'one-hop network fitted on {len(f0)} pairs <= {A.cutoff * 3:.0f} steps', flush=True)
+    f0 = np.argwhere(np.isfinite(D0) & (D0 <= A.cutoff * 3))
+    NETS['onehop'] = fit_fed(holder_tables(), A.cutoff * 3) if A.fit == 'fedavg' else fit(D0, f0[rng.permutation(len(f0))]); print(f'one-hop network ({A.fit}) fitted; fleet table has {len(f0)} pairs <= {A.cutoff * 3:.0f} steps', flush=True)
+    pr_ = np.concatenate([np.asarray(gnet.apply(NETS['onehop'], gin(f0[i:i + 65536]))) * 100 for i in range(0, len(f0), 65536)]) if len(f0) else np.zeros(0)
+    FITQ = dict(fit=A.fit, rmse_fleet_table=float(np.sqrt(np.mean((pr_ - D0[f0[:, 0], f0[:, 1]]) ** 2))) if len(f0) else None); print('one-hop fit', FITQ, flush=True)
 if CEN is not None:  # centralised chaining check: the same chaining and fit applied to the pooled agent's value (vcstitch), and the fit alone without chaining (vcfit)
     allz = np.argwhere(np.isfinite(Dc0)); allz = allz[rng.permutation(len(allz))]
     NETS['vcfit'] = fit(Dc0, allz); NETS['vcstitch'] = fit(Dcst, allz)
@@ -297,5 +324,5 @@ if A.episodes:
                     sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, start=s0.round(2).tolist(), end=np.asarray(ob[:2], float).round(2).tolist(), goal=g.astype(float).round(2).tolist()))
             per.append(float(np.mean(sr)))
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
-res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
