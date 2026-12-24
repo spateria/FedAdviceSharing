@@ -25,7 +25,7 @@ ap.add_argument('--ham', type=int, default=5); ap.add_argument('--reach_mult', t
 ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='one-hop network: server = fitted on the server to the fleet one-hop table (min over holders); fedavg = each agent fits its own one-hop table locally and the server averages weights (FedAvg, no table crosses)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100, help='local steps per round; fed_rounds x fed_local total steps per agent'); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
 ap.add_argument('--vm_ham', type=int, default=1, help='value map: an edge is one controller call = a combination of at most this many observed press patterns (1 = one press)'); ap.add_argument('--tasks', default='1,2,3,4,5')
 ap.add_argument('--est', default='value', choices=['value', 'data', 'both'], help='vmap edge estimator: value = one-hop table / one-hop network, data = observed board transitions at one press time, both = min of the two')
-ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--gfeat', default='pair', choices=['pair', 'xor'], help='global network input: pair = bits of both configurations; xor = bits of their difference only (the light channel is translation-invariant under XOR: a press flips the same pattern everywhere; a structural prior, declared)'); ap.add_argument('--fit_on', default='chained', choices=['chained', 'onehop'], help='table the global networks are fitted to: the chained table (default) or the one-hop table'); ap.add_argument('--dump_holders', action='store_true', help='save the per-holder one-hop tables (each agent and the pooled agent; Z x Z, B x B, Z x B, B x Z) to results/vstitch/p44_holders<tag>_s<seed>.npz and stop: offline chaining experiments'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
+ap.add_argument('--classes', action='store_true', help='one-hop entries between configurations in different reachability classes (under the observed press effects) are dropped, for federated and pooled tables alike'); ap.add_argument('--dump', action='store_true', help='save the tables to results/vstitch/p44_tables<tag>_s<seed>.npz and stop'); ap.add_argument('--edge_max', type=float, default=0, help='chaining edges (bridge-bridge, query-bridge) longer than this many steps are dropped (SoRB-style max distance); 0 = keep all'); ap.add_argument('--cands', default='hamming', help='hamming = flip any 1..ham lights; flips = XOR of 1..ham distinct light-flip patterns observed at single light-change events in the agents\' data (each agent shares its set)'); ap.add_argument('--gfeat', default='pair', choices=['pair', 'xor'], help='global network input: pair = bits of both configurations; xor = bits of their difference only (the light channel is translation-invariant under XOR: a press flips the same pattern everywhere; a structural prior, declared)'); ap.add_argument('--fit_on', default='chained', choices=['chained', 'onehop'], help='table the global networks are fitted to: the chained table (default) or the one-hop table'); ap.add_argument('--dump_holders', action='store_true', help='save the per-holder one-hop tables (each agent and the pooled agent; Z x Z, B x B, Z x B, B x Z) to results/vstitch/p44_holders<tag>_s<seed>.npz and stop: offline chaining experiments'); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--hop_cap', type=int, default=0, help='value map (2026-12-24 test): >0 limits the server distance to routes of at most this many edges (1 = the direct one-hop edge to the goal only, no composition)'); ap.add_argument('--curve', type=int, default=0, help='>0: error-against-hops dump (2026-12-24). For the task goals and this many random covered boards: every node\'s composed cost, its hop count on the value map route, the true press count, the pooled value and the stitched network, saved to res["curve"]; then exit (no readout, no episodes)'); ap.add_argument('--arms', default='vstitch,vcentral,vcstitch,vtable'); ap.add_argument('--tag', default='')
 A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
 NB = PR.set_size(ENV); NC = 1 << NB; ON, OFF = list(PR.ON), list(PR.OFF); _m = __import__('re').search(r'(\d)x(\d)', ENV); ROWS, COLS = (int(_m.group(1)), int(_m.group(2))) if _m else (3, 3)
 env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations'])
@@ -310,6 +310,25 @@ if any(a_.startswith('vmap') for a_ in A.arms.split(',')):
         ab = np.array(sorted(MAPE), np.int64); rows.append(NIX[ab[:, 0]]); cols.append(NIX[ab[:, 1]]); vals.append(np.full(len(ab), GAPM)); VM['data_edges'] = int(len(ab))
     GRAPH = sparse_min(rows, cols, vals, nN); VM['nodes'] = nN; VM['edges'] = int(GRAPH.nnz)
     print(f'value map ({time.time()-t0:.0f}s): est {A.est}, edge masks {len(MASKS1)} (ham {A.vm_ham}), nodes {nN}, edges {GRAPH.nnz} (value {VM.get("value_edges", 0)}, data {VM.get("data_edges", 0)}), reach {REACH:.0f}', flush=True)
+    if A.curve:  # error against hops (2026-12-24): composed cost and route length per node, against the true press count, the pooled value and the stitched network
+        rc_ = np.random.default_rng(777 + A.seed); goals_ = [(t_, g_) for t_, _, g_, _ in EG] + [(0, int(x_)) for x_ in rc_.choice(NPT, A.curve, replace=False)]; CURVE = []
+        for t_, g in goals_:
+            eg = onehop_net(NPT, np.array([g]))[:, 0]
+            if NIX[g] >= 0: eg[NIX[g]] = 1e-6
+            k = np.isfinite(eg); col = csr_matrix((eg[k], (np.flatnonzero(k), np.zeros(int(k.sum()), int))), shape=(nN, 1))
+            Gg = sp_vstack([sp_hstack([GRAPH, col]), csr_matrix((1, nN + 1))]).tocsr()
+            D_, pred_ = sp_dijkstra(Gg.T.tocsr(), directed=True, indices=nN, return_predecessors=True); D_, pred_ = D_[:nN], pred_[:nN]
+            fin_ = np.flatnonzero(np.isfinite(D_)); hops_ = np.full(nN, -1, np.int64)
+            for n_ in fin_[np.argsort(D_[fin_])]: hops_[n_] = 1 if pred_[n_] == nN else hops_[pred_[n_]] + 1
+            sub_ = fin_ if len(fin_) <= 3000 else rc_.choice(fin_, 3000, replace=False); sub_ = sub_[hops_[sub_] > 0]; bd_ = NPT[sub_]
+            ex_ = EXC[bd_, 0].copy()
+            for j_ in range(4): ex_[(ex_ < 0) & COV[bd_, j_]] = EXJ[j_][bd_[(ex_ < 0) & COV[bd_, j_]], 0]
+            ok_ = ex_ >= 0; sub_, bd_, ex_ = sub_[ok_], bd_[ok_], ex_[ok_]
+            pooled_ = steps(CEN, O[ex_], with_lights(O[ex_], g)); far_ = net('vstitch', bd_, np.full(len(bd_), g)); tru_ = true_to(g)[bd_]
+            CURVE.append(dict(task=int(t_), goal=int(g), goal_is_node=bool(NIX[g] >= 0), n=int(len(sub_)), reachable=int(len(fin_)), hops=hops_[sub_].tolist(), composed=np.round(D_[sub_], 1).tolist(), true_presses=tru_.astype(int).tolist(), pooled=np.round(pooled_, 1).tolist(), netfar=np.round(far_, 1).tolist()))
+            print(f'  curve goal {g} (task {t_}): {len(fin_)} reachable nodes, hops 1..{int(hops_[fin_].max()) if len(fin_) else 0}', flush=True)
+        res['curve'] = CURVE; res['gap'] = GAPM; res['vmap'] = dict(VM); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+        json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('CURVE DONE', flush=True); sys.exit(0)
     def vmap_dist(g):
         """D*(n) for every node: Dijkstra on the reversed graph from a virtual goal node; edge n -> goal = one-hop network(n, g) <= REACH in the goal's class, 1e-6 if g is a node"""
         if g not in VMD:
@@ -317,7 +336,13 @@ if any(a_.startswith('vmap') for a_ in A.arms.split(',')):
             if NIX[g] >= 0: eg[NIX[g]] = 1e-6
             k = np.isfinite(eg); col = csr_matrix((eg[k], (np.flatnonzero(k), np.zeros(int(k.sum()), int))), shape=(nN, 1))
             Gg = sp_vstack([sp_hstack([GRAPH, col]), csr_matrix((1, nN + 1))]).tocsr()
-            VMD[g] = sp_dijkstra(Gg.T.tocsr(), directed=True, indices=nN)[:nN]; VM[f'goal_{g}_reachable_nodes'] = int(np.isfinite(VMD[g]).sum()); VM[f'goal_{g}_direct_edges'] = int(k.sum())
+            if A.hop_cap > 0:  # hop-capped closure: D*(n) over routes of at most --hop_cap edges (Bellman-Ford from the goal, --hop_cap rounds)
+                D_ = eg.astype(np.float64).copy(); co_ = GRAPH.tocoo(); r_, c_, v_ = co_.row, co_.col, co_.data
+                for _ in range(A.hop_cap - 1):
+                    Dn_ = D_.copy(); np.minimum.at(Dn_, r_, v_ + D_[c_]); D_ = Dn_
+                VMD[g] = D_
+            else: VMD[g] = sp_dijkstra(Gg.T.tocsr(), directed=True, indices=nN)[:nN]
+            VM[f'goal_{g}_reachable_nodes'] = int(np.isfinite(VMD[g]).sum()); VM[f'goal_{g}_direct_edges'] = int(k.sum())
         return VMD[g]
     def vmap_pick(cur, g, W, H):
         """argmin over candidates w of hop(cur, w) + D*(w); for a board off the node set, D*(w) = min over its node neighbours of edge + D*, or the direct one-hop to g"""
