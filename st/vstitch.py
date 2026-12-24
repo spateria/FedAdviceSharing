@@ -16,11 +16,16 @@ from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
 ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--vm_rad_mult', type=float, default=3.0, help='value map: only nodes within this many reach radii of the agent are candidates for the edge out of a candidate point (an edge of <= cutoff steps cannot reach farther)'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--hop_max', type=float, default=0.0, help='readout: >0 keeps only candidates whose one-hop step estimate from the current point (covering agents\' values; the pooled value for the centralised arms) is at most this many steps (drops points across a thin wall)'); ap.add_argument('--tasks', default='1,2,3,4,5'); ap.add_argument('--reach_mult', type=float, default=1.0, help='control: candidate disc radius = this x the median 25-step displacement'); ap.add_argument('--skip_diag', action='store_true', help='skip the offline local-step and dead-end checks'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
-ap.add_argument('--curve', type=int, default=0, help='>0: error-against-hops dump (2026-12-24). Needs --episodes 1 (the value map is built in the control block). For the task goals and this many random named points: every node\'s composed cost, its hop count on the value map route, the true geodesic (maze cells), the pooled value and the stitched network, plus one-hop pairs with their geodesic for the step scale; saved to the JSON, then exit'); ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='value map one-hop network: server = fitted on the server to the fleet one-hop table; fedavg = each agent fits its own one-hop table locally and the server averages weights (only weights cross)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
-A = ap.parse_args(); t0 = time.time(); ENV = A.env; GAMMA = 0.99
-env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); XY = O[:, :2]
-src = np.random.default_rng(A.seed).permutation(len(ends))[:A.n_traj]
-cfg = get_config(); cfg.rel_low = True; tmpl = HIQLXY.create(0, O[:1], np.asarray(train['actions'][:1]), cfg)
+ap.add_argument('--agents', default='', help='mixed fleet (2026-12-24): dir:env:index:step per agent, comma separated (index = checkpoint alone_s<seed>_a<index> and quadrant); default: --dir/--env/--step for agents 0..3. With --agents there is no pooled reference'); ap.add_argument('--body_scale', action='store_true', help='mixed fleet: divide each agent\'s step estimates by its steps per channel unit (25 / median 25-step displacement of its own data) over the fleet mean of that ratio, so costs add in the unit of an average body'); ap.add_argument('--reach_per_agent', default='', help='comma list overriding --reach_mult per agent'); ap.add_argument('--hop_max_per_agent', default='', help='comma list overriding --hop_max per agent'); ap.add_argument('--curve', type=int, default=0, help='>0: error-against-hops dump (2026-12-24). Needs --episodes 1 (the value map is built in the control block). For the task goals and this many random named points: every node\'s composed cost, its hop count on the value map route, the true geodesic (maze cells), the pooled value and the stitched network, plus one-hop pairs with their geodesic for the step scale; saved to the JSON, then exit'); ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='value map one-hop network: server = fitted on the server to the fleet one-hop table; fedavg = each agent fits its own one-hop table locally and the server averages weights (only weights cross)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
+A = ap.parse_args(); t0 = time.time(); GAMMA = 0.99
+SPEC = [(d_, e_, int(i_), int(s_)) for d_, e_, i_, s_ in (x.split(':') for x in A.agents.split(','))] if A.agents else [(A.dir, A.env, q, A.step) for q in range(4)]
+ENVS, TRS, OS, TMPLS, SRCS, BOUNDS = {}, {}, {}, {}, {}, {}
+for d_, e_, i_, s_ in SPEC:  # one env, dataset and network template per body; the same layout for every body of a fleet
+    if e_ in ENVS: continue
+    env_, train_, _ = make_env_and_datasets(e_); ENVS[e_] = env_; TRS[e_] = train_; OS[e_] = np.asarray(train_['observations']); BOUNDS[e_] = traj_bounds(train_)
+    cfg_ = get_config(); cfg_.rel_low = True; TMPLS[e_] = HIQLXY.create(0, OS[e_][:1], np.asarray(train_['actions'][:1]), cfg_); SRCS[e_] = np.random.default_rng(A.seed).permutation(len(BOUNDS[e_][1]))[:A.n_traj]
+ENV = SPEC[0][1]; env, train = ENVS[ENV], TRS[ENV]; starts, ends = BOUNDS[ENV]; O = OS[ENV]; XY = O[:, :2]; src = SRCS[ENV]; tmpl = TMPLS[ENV]
+RM = [float(x) for x in A.reach_per_agent.split(',')] if A.reach_per_agent else [A.reach_mult] * len(SPEC); HM = [float(x) for x in A.hop_max_per_agent.split(',')] if A.hop_max_per_agent else [A.hop_max] * len(SPEC)
 lo, hi = XY.min(0) - 0.5, XY.max(0) + 0.5
 vf = jax.jit(lambda ag, s, g: ag.V(s, g))
 from scipy.spatial import cKDTree
@@ -33,7 +38,7 @@ def make_lift(P):
     return lift
 def val(k, X, Y):
     """Step estimate of holder k (0..3 an agent, 'c' the pooled agent) from channel points X to Y (paired rows)."""
-    ag, lf = (CEN, LIFTC) if k == 'c' else (AG[k], LIFT[k]); return steps(ag, lf(X), lf(Y))
+    ag, lf = (CEN, LIFTC) if k == 'c' else (AG[k], LIFT[k]); return steps(ag, lf(X), lf(Y)) / SCALE.get(k, 1.0)
 def steps(ag, S, G):
     out = []
     for i in range(0, len(S), 65536):
@@ -57,12 +62,16 @@ def coverage(P, seed):
         Xp = P[rng.integers(0, len(P), 256)]; Xn = rng.uniform(lo, hi, (256, 2)); X = np.concatenate([Xp, Xn]).astype(np.float32); y = np.r_[np.ones(256), np.zeros(256)].astype(np.float32)
         p, st, l = upd(p, st, X, y)
     return lambda X: np.asarray(jax.nn.sigmoid(net.apply(p, sc(np.asarray(X, np.float32)))))
-AG, COV, LIFT = [], [], []
-for q in range(4):
-    p = flax.serialization.from_bytes(tmpl.network.params, open(f'{A.dir}/alone_s{A.seed}_a{q}_step{A.step}.msgpack', 'rb').read()); AG.append(tmpl.replace(network=tmpl.network.replace(params=p)))
-    idx = np.concatenate(region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV))); COV.append(coverage(XY[idx], A.seed * 10 + q)); LIFT.append(make_lift(O[idx]))
-LIFTC = make_lift(O); CEN = None  # centralised reference (rule 3): the pooled agent, trained on every region's data, read out the same way
-if os.path.exists(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack'):
+AG, COV, LIFT, AENV, LK, SPU = [], [], [], [], [], []
+for q, (d_, e_, i_, s_) in enumerate(SPEC):
+    tm_ = TMPLS[e_]; p = flax.serialization.from_bytes(tm_.network.params, open(f'{d_}/alone_s{A.seed}_a{i_}_step{s_}.msgpack', 'rb').read()); AG.append(tm_.replace(network=tm_.network.replace(params=p)))
+    tr_ = TRS[e_]; st_, en_ = BOUNDS[e_]; O_ = OS[e_]; runs_ = region_runs(tr_, st_, en_, SRCS[e_], i_, A.margin, 20, maze_centre(e_)); idx = np.concatenate(runs_)
+    COV.append(coverage(O_[idx, :2], A.seed * 10 + q)); LIFT.append(make_lift(O_[idx])); AENV.append(e_); LK.append(1 if e_.startswith('pointmaze') else A.lift_k)
+    SPU.append(25.0 / float(np.median(np.concatenate([np.linalg.norm(O_[r[25:], :2] - O_[r[:-25], :2], axis=1) for r in runs_ if len(r) > 25]))))  # steps per channel unit of this body
+SCALE = {q: SPU[q] / float(np.mean(SPU)) for q in range(len(SPEC))} if A.body_scale else {}
+print(f'bodies: {[e_.split("-")[0] for e_ in AENV]}, steps per channel unit {np.round(SPU, 2).tolist()}, cost scale {SCALE if SCALE else "none"}', flush=True)
+LIFTC = make_lift(O); CEN = None  # centralised reference (rule 3): the pooled agent, trained on every region's data, read out the same way (none for a mixed fleet)
+if not A.agents and os.path.exists(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack'):
     p = flax.serialization.from_bytes(tmpl.network.params, open(f'{A.dir}/pooled_s{A.seed}_a0_step{A.step}.msgpack', 'rb').read()); CEN = tmpl.replace(network=tmpl.network.replace(params=p))
 print(f'agents and coverage ready ({time.time()-t0:.0f}s), centralised reference {"found" if CEN is not None else "missing"}', flush=True)
 # ---- server side: query and bridge points, no agent data
@@ -77,10 +86,11 @@ def local(X, Y, CX, CY, central=False):
         ix, iy = np.flatnonzero(cx), np.flatnonzero(cy)
         if len(ix) == 0 or len(iy) == 0: continue
         ag, lf = (CEN, LIFTC) if j == 'c' else (AG[j], LIFT[j]); d = 0
-        for rk in range(A.lift_k if X.shape[1] != O.shape[1] or O.shape[1] != 2 else 1):  # ant: mean over the k nearest body poses (paired ranks), less pose noise in the targets
+        nk = (A.lift_k if O.shape[1] != 2 else 1) if j == 'c' else LK[j]
+        for rk in range(nk):  # ant: mean over the k nearest body poses (paired ranks), less pose noise in the targets
             LX, LY = lf(X[ix], rk), lf(Y[iy], rk)
             d = d + np.concatenate([steps(ag, np.repeat(LX[a:a + 64], len(iy), 0), np.tile(LY, (len(LX[a:a + 64]), 1))) for a in range(0, len(ix), 64)]).reshape(len(ix), len(iy))
-        d = d / (A.lift_k if O.shape[1] != 2 else 1)
+        d = d / nk / SCALE.get(j, 1.0)
         D[np.ix_(ix, iy)] = np.minimum(D[np.ix_(ix, iy)], d)
     return D
 def chain(central=False):
@@ -236,17 +246,18 @@ if A.episodes:
     globn = jax.jit(lambda p, X: gnet.apply(p, X) * 100)
     disc = np.random.default_rng(5).normal(size=(96, 2)); disc = disc / np.linalg.norm(disc, axis=1, keepdims=True) * np.sqrt(np.random.default_rng(6).uniform(0.05, 1, (96, 1)))
     REACH = []
-    for q in range(4):
-        idx = region_runs(train, starts, ends, src, q, A.margin, 20, maze_centre(ENV)); dd = [np.linalg.norm(XY[r[25:]] - XY[r[:-25]], axis=1) for r in idx if len(r) > 25]
-        REACH.append(A.reach_mult * float(np.median(np.concatenate(dd))))
+    for q, (d_, e_, i_, s_) in enumerate(SPEC):
+        tr_ = TRS[e_]; st_, en_ = BOUNDS[e_]; XY_ = OS[e_][:, :2]
+        idx = region_runs(tr_, st_, en_, SRCS[e_], i_, A.margin, 20, maze_centre(e_)); dd = [np.linalg.norm(XY_[r[25:]] - XY_[r[:-25]], axis=1) for r in idx if len(r) > 25]
+        REACH.append(RM[q] * float(np.median(np.concatenate(dd))))
     def pick(arm, q, z, g):
         if np.linalg.norm(g - z) <= REACH[q]: return g
         W = (z + REACH[q] * disc).astype(np.float32); ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)  # every arm, the centralised one included, picks only candidates some agent's data covers (keeps wall points out)
         if not ok.any(): return g
         W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
-        if A.hop_max > 0 and arm not in ('vgraph', 'vlocal'):
+        if HM[q] > 0 and arm not in ('vgraph', 'vlocal'):
             hp = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
-            keep = hp <= A.hop_max
+            keep = hp <= HM[q]
             if keep.any(): W, G = W[keep], G[keep]
         if arm == 'vmap':
             CW = np.stack([c(W) for c in COV], 1) > A.trust; hp_ = local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, CW)[0]; gp_ = ~np.isfinite(hp_)
@@ -349,16 +360,16 @@ if A.episodes:
         if arm in ('vcentral', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
         per = []; eps = []
         for q in range(4):
-            M = action_map(q, np.asarray(train['actions']).shape[-1]); sr = []
+            M = action_map(q, np.asarray(TRS[AENV[q]]['actions']).shape[-1]); env_ = ENVS[AENV[q]]; sr = []
             for task in [int(t_) for t_ in A.tasks.split(',')]:
                 for e in range(A.episodes):
-                    ob, info = env.reset(options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]; done = False; n = 0; w = g; s0 = np.asarray(ob[:2], float)
+                    ob, info = env_.reset(options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]; done = False; n = 0; w = g; s0 = np.asarray(ob[:2], float)
                     while not done:
                         if n % 5 == 0: w = pick(arm, q, np.asarray(ob, np.float32)[:2], g)
-                        a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
+                        a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env_.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
                     sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, start=s0.round(2).tolist(), end=np.asarray(ob[:2], float).round(2).tolist(), goal=g.astype(float).round(2).tolist()))
                 print(f'  {arm} agent {q} task {task} {np.mean(sr[-A.episodes:]):.2f} ({time.time()-t0:.0f}s)', flush=True)
             per.append(float(np.mean(sr))); print(f'  {arm} agent {q} done {per[-1]:.2f} ({time.time()-t0:.0f}s)', flush=True)
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
-res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
+res['agents'] = A.agents; res['bodies'] = AENV; res['steps_per_unit'] = SPU; res['cost_scale'] = SCALE; res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
