@@ -319,6 +319,7 @@ if A.episodes:
                 fin_ = np.flatnonzero(np.isfinite(D_)); hops_ = np.full(len(NP), -1, np.int64)
                 for n_ in fin_[np.argsort(D_[fin_])]: hops_[n_] = 1 if pred_[n_] == len(NP) else hops_[pred_[n_]] + 1
                 gc_ = cell(g[None])[0]; tru_ = np.array([BF[c_].get(gc_, np.nan) for c_ in cnp_], float) * u; sub_ = fin_[(hops_[fin_] > 0) & np.isfinite(tru_[fin_])]
+                if len(sub_) == 0: print(f'  curve goal {np.round(g, 1).tolist()} (task {t_}): no reachable node with a finite geodesic, skipped', flush=True); continue
                 G_ = np.repeat(g[None], len(sub_), 0).astype(np.float32); pooled_ = val('c', NP[sub_], G_) if CEN is not None else np.full(len(sub_), np.nan); far_ = np.asarray(gnet.apply(NETS['vstitch'], np.concatenate([sc(NP[sub_]), sc(G_)], 1))) * 100
                 CURVE.append(dict(task=int(t_), goal=g.astype(float).round(2).tolist(), n=int(len(sub_)), reachable=int(len(fin_)), hops=hops_[sub_].tolist(), composed=np.round(D_[sub_], 1).tolist(), true_geo=np.round(tru_[sub_], 2).tolist(), pooled=np.round(pooled_, 1).tolist(), netfar=np.round(far_, 1).tolist()))
                 print(f'  curve goal {np.round(g, 1).tolist()} (task {t_}): {len(fin_)} reachable nodes, hops 1..{int(hops_[fin_].max()) if len(fin_) else 0}', flush=True)
