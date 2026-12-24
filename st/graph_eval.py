@@ -12,7 +12,7 @@ IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sy
 import jax, flax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs, action_map, maze_centre, set_grid
+from regions import traj_bounds, region_runs, action_map, maze_centre, set_grid, maze_cells_key
 from subgoal_graph import SubgoalGraph
 from abstract_graph import AbstractGraph, horizon_radius
 import align as AL
@@ -109,7 +109,7 @@ def oracle_map(e, scale):
     key = (e, round(float(scale), 3))
     if key not in ORACLE:
         import json as _j; cells = _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))
-        name = e if e in cells else e.replace('antmaze', 'pointmaze')  # medium point and medium ant share one layout
+        name = maze_cells_key(e, cells)  # one layout per maze size (medium: point, ant, humanoid; navigate and stitch)
         m = cells[name]; free = {(i, j): tuple(xy) for i, j, wall, xy in m['cells'] if not wall}; u = m['unit']
         g = AbstractGraph(u * 0.55); pts = []; idx = {}
         def node(p):

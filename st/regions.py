@@ -10,6 +10,11 @@ CENTRE = {'medium': (10., 10.), 'large': (18., 12.), 'giant': (26., 18.)}  # qua
 def maze_centre(env_name):
     return next(c for k, c in CENTRE.items() if k in env_name)
 
+def maze_cells_key(env_name, cells):
+    """Key of st/maze_cells.json for this env: the exact name, else the entry of the same maze size (medium point, ant, humanoid, navigate or stitch share one layout; so do large and giant across datasets)."""
+    if env_name in cells: return env_name
+    size = env_name.split('-')[1]; return next(k for k in cells if k.split('-')[1] == size)
+
 GRID = None  # (rows, cols): fleet-size study; None = the 2x2 quadrant split at `centre` (every result before 2026-12-19)
 
 def set_grid(spec):

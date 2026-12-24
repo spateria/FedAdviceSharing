@@ -11,7 +11,7 @@ IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sy
 import jax, jax.numpy as jnp, flax, optax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
-from regions import traj_bounds, region_runs, maze_centre, action_map
+from regions import traj_bounds, region_runs, maze_centre, action_map, maze_cells_key
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--nz', type=int, default=2000); ap.add_argument('--nb', type=int, default=400)
 ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/region_rel')); ap.add_argument('--step', type=int, default=100000)
@@ -173,7 +173,7 @@ if CEN is not None:  # centralised chaining check: the same chaining and fit app
     NETS['vcfit'] = fit(Dc0, allz); NETS['vcstitch'] = fit(Dcst, allz)
 print(f'networks fitted ({time.time()-t0:.0f}s)', flush=True)
 # ---- diagnostic: true geodesic (maze cells, BFS) for pairs in different quadrants
-cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV if ENV in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json'))) else ENV.replace('antmaze', 'pointmaze')]; u = cells['unit']  # medium point and medium ant share one layout; large ant has its own entry
+cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json'))); cells = cells[maze_cells_key(ENV, cells)]; u = cells['unit']  # one layout per maze size (medium: point, ant, humanoid; navigate and stitch); large and giant ant have their own entries
 free = {(i, j): np.array(xy) for i, j, w, xy in cells['cells'] if not w}; keys = list(free); P = np.array([free[k] for k in keys])
 import collections
 def bfs(s):
