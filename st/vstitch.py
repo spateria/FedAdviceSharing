@@ -20,6 +20,8 @@ ap.add_argument('--agents', default='', help='mixed fleet (2026-12-24): dir:env:
 ap.add_argument('--ask_q', type=float, default=0.1, help='vmap_ask: quantile of cost per channel unit used as the optimistic guess for a hop not asked yet'); ap.add_argument('--ask_fit', type=int, default=2000, help='vmap_ask, vmap_node: hops each agent sends up front, to fit the gap-filling network')
 ap.add_argument('--promise', type=int, default=0, help='>0: rounds of the broken-promise test on the value map graph (needs vmap in --arms); one trip per agent and task per round')
 ap.add_argument('--n_traj_for', default='', help='source trajectories per body where they differ from --n_traj: name=N,... matched against the env name (two-door world: the ball has shorter recordings)')
+ap.add_argument('--withhold', type=float, default=0.0, help='each agent declines to answer about this share of the area it covers (2026-12-25). zone: one disc around a random covered point; scatter (control): random 1-unit cells')
+ap.add_argument('--withhold_kind', default='zone', choices=['zone', 'scatter'])
 ap.add_argument('--promise_modes', default='none,own,fleet,random', help='broken-promise arms, in order; body = failures are shared only between agents of the same body (two-door world)')
 ap.add_argument('--fedv', default='', help='averaged channel-only value (st/fed_channel_value.py): directory holding <variant>_s<seed>.msgpack; arms fedv_<variant> and fedv_<variant>_hop')
 A = ap.parse_args(); t0 = time.time(); GAMMA = 0.99
@@ -83,6 +85,16 @@ for q, (d_, e_, i_, s_) in enumerate(SPEC):
     tr_ = TRS[e_]; st_, en_ = BOUNDS[e_]; O_ = OS[e_]; runs_ = region_runs(tr_, st_, en_, SRCS[e_], i_, A.margin, 20, maze_centre(e_)); idx = np.concatenate(runs_)
     COV.append(coverage(O_[idx, :2], A.seed * 10 + q)); LIFT.append(make_lift(O_[idx])); AENV.append(e_); LK.append(1 if e_.startswith(('pointmaze', 'balldoors')) else A.lift_k)
     SPU.append(25.0 / float(np.median(np.concatenate([np.linalg.norm(O_[r[25:], :2] - O_[r[:-25], :2], axis=1) for r in runs_ if len(r) > 25]))))  # steps per channel unit of this body
+WITH = []
+if A.withhold > 0:  # the withheld area leaves the agent's coverage, so the agent reports no hop that starts or ends there. Conservative: the shared readout denies it to the owner too.
+    for q in range(NA):
+        rw = np.random.default_rng(9000 + 10 * A.seed + q); Uw = rw.uniform(lo, hi, (40000, 2)).astype(np.float32); c0 = COV[q]; Pw = Uw[c0(Uw) > A.trust]
+        if A.withhold_kind == 'zone':
+            ce = Pw[rw.integers(len(Pw))]; rad = float(np.quantile(np.linalg.norm(Pw - ce, axis=1), A.withhold)); COV[q] = (lambda X, c0=c0, ce=ce, rad=rad: c0(X) * (np.linalg.norm(np.asarray(X, np.float32) - ce, axis=1) > rad)); WITH.append(dict(agent=q, centre=ce.astype(float).round(2).tolist(), radius=rad))
+        else:
+            H = rw.uniform(size=(64, 64)) < A.withhold; COV[q] = (lambda X, c0=c0, H=H: c0(X) * (~H[np.clip(np.floor(np.asarray(X)[:, 0] - lo[0]).astype(int), 0, 63), np.clip(np.floor(np.asarray(X)[:, 1] - lo[1]).astype(int), 0, 63)])); WITH.append(dict(agent=q, cells=int(H.sum())))
+        WITH[-1]['share_withheld'] = float(1 - (COV[q](Pw) > A.trust).mean())
+    print('withheld', WITH, flush=True)
 SCALE = {q: SPU[q] / float(np.mean(SPU)) for q in range(len(SPEC))} if A.body_scale else {}
 print(f'bodies: {[e_.split("-")[0] for e_ in AENV]}, steps per channel unit {np.round(SPU, 2).tolist()}, cost scale {SCALE if SCALE else "none"}', flush=True)
 LIFTC = make_lift(O); CEN = None  # centralised reference (rule 3): the pooled agent, trained on every region's data, read out the same way (none for a mixed fleet)
@@ -513,5 +525,5 @@ if A.episodes:
             if arm in ('vmap_ask', 'vmap_node'): print('   ', arm, ASK[arm], flush=True)
             per.append(float(np.mean(sr))); print(f'  {arm} agent {q} done {per[-1]:.2f} ({time.time()-t0:.0f}s)', flush=True)
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(NA)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
-res['agents'] = A.agents; res['bodies'] = AENV; res['steps_per_unit'] = SPU; res['cost_scale'] = SCALE; res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.join(ROOT, 'results/vstitch'), exist_ok=True)
+res['withhold'] = dict(share=A.withhold, kind=A.withhold_kind, zones=WITH); res['agents'] = A.agents; res['bodies'] = AENV; res['steps_per_unit'] = SPU; res['cost_scale'] = SCALE; res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.join(ROOT, 'results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.join(ROOT, f'results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
