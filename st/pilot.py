@@ -43,6 +43,7 @@ if A.domain == 'scene': from scene_regions import configure, scene_region_runs, 
 if A.domain == 'cube': from cube_regions import configure, cube_region_runs, channel, set_regions; configure(cfg); set_regions(A.regions, A.n_agents)
 if A.domain == 'puzzle': from puzzle_regions import configure, puzzle_region_runs, channel, set_size; set_size(A.env); configure(cfg, 'lights', A.obj_local)
 if A.event_eps > 0: from event_goals import EventHGCDataset; assert A.domain in ('scene', 'cube', 'puzzle')
+if 'doors' in A.env: import bodyworld; bodyworld.install()
 env, train, _ = make_env_and_datasets(A.env)
 QS = [int(q) for q in A.quadrants.split(',')] if A.quadrants else list(range(A.n_agents)); ADIM = train['actions'].shape[-1]
 MAPS = [action_map(q, ADIM) for q in range(A.n_agents)]
