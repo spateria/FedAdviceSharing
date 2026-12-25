@@ -17,6 +17,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argume
 ap.add_argument('--dir', default=os.path.join(ROOT, 'results/region_rel')); ap.add_argument('--step', type=int, default=100000)
 ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--net_max', default='table', choices=['table', 'reach'], help='value map: longest edge the gap-filling network may add. table = the longest one-hop table edge (every result up to 2026-12-25); reach = one controller call, the mean reach of the fleet'); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--vm_rad_mult', type=float, default=3.0, help='value map: only nodes within this many reach radii of the agent are candidates for the edge out of a candidate point (an edge of <= cutoff steps cannot reach farther)'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--hop_max', type=float, default=0.0, help='readout: >0 keeps only candidates whose one-hop step estimate from the current point (covering agents\' values; the pooled value for the centralised arms) is at most this many steps (drops points across a thin wall)'); ap.add_argument('--tasks', default='1,2,3,4,5'); ap.add_argument('--reach_mult', type=float, default=1.0, help='control: candidate disc radius = this x the median 25-step displacement'); ap.add_argument('--skip_diag', action='store_true', help='skip the offline local-step and dead-end checks'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
 ap.add_argument('--agents', default='', help='mixed fleet (2026-12-24): dir:env:index:step per agent, comma separated (index = checkpoint alone_s<seed>_a<index> and quadrant); default: --dir/--env/--step for agents 0..3. With --agents there is no pooled reference'); ap.add_argument('--body_scale', action='store_true', help='mixed fleet: divide each agent\'s step estimates by its steps per channel unit (25 / median 25-step displacement of its own data) over the fleet mean of that ratio, so costs add in the unit of an average body'); ap.add_argument('--reach_per_agent', default='', help='comma list overriding --reach_mult per agent'); ap.add_argument('--hop_max_per_agent', default='', help='comma list overriding --hop_max per agent'); ap.add_argument('--curve', type=int, default=0, help='>0: error-against-hops dump (2026-12-24). Needs --episodes 1 (the value map is built in the control block). For the task goals and this many random named points: every node\'s composed cost, its hop count on the value map route, the true geodesic (maze cells), the pooled value and the stitched network, plus one-hop pairs with their geodesic for the step scale; saved to the JSON, then exit'); ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='value map one-hop network: server = fitted on the server to the fleet one-hop table; fedavg = each agent fits its own one-hop table locally and the server averages weights (only weights cross)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
+ap.add_argument('--fedv', default='', help='averaged channel-only value (st/fed_channel_value.py): directory holding <variant>_s<seed>.msgpack; arms fedv_<variant> and fedv_<variant>_hop')
 A = ap.parse_args(); t0 = time.time(); GAMMA = 0.99
 SPEC = [(d_, e_, int(i_), int(s_)) for d_, e_, i_, s_ in (x.split(':') for x in A.agents.split(','))] if A.agents else [(A.dir, A.env, q, A.step) for q in range(4)]
 ENVS, TRS, OS, TMPLS, SRCS, BOUNDS = {}, {}, {}, {}, {}, {}
@@ -46,6 +47,14 @@ def steps(ag, S, G):
         if P_ > k_: s_, g_ = np.concatenate([s_, np.repeat(s_[-1:], P_ - k_, 0)]), np.concatenate([g_, np.repeat(g_[-1:], P_ - k_, 0)])
         v = np.clip(np.asarray(vf(ag, s_, g_), np.float64)[:k_], -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
     return np.concatenate(out)
+FEDV = {}
+def fval(k, X, Y):
+    """Step estimate of the averaged channel-only value (baseline 2026-12-25), same inversion as steps()."""
+    if k not in FEDV:
+        from utils.networks import GCValue
+        net_ = GCValue(hidden_dims=(512, 512, 512), layer_norm=True, ensemble=True); p_ = flax.serialization.from_bytes(net_.init(jax.random.PRNGKey(0), jnp.zeros((1, 2)), jnp.zeros((1, 2))), open(f'{A.fedv}/{k}_s{A.seed}.msgpack', 'rb').read())
+        FEDV[k] = jax.jit(lambda s, g: net_.apply(p_, s, g).mean(0))
+    v = np.clip(np.asarray(FEDV[k](np.asarray(X, np.float32), np.asarray(Y, np.float32)), np.float64), -1 / (1 - GAMMA) * 0.999, 0.0); return np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA)
 # ---- agent side: value and coverage classifier
 class MLP(flax.linen.Module):
     @flax.linen.compact
@@ -256,7 +265,7 @@ if A.episodes:
         if not ok.any(): return g
         W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
         if HM[q] > 0 and arm not in ('vgraph', 'vlocal'):
-            hp = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
+            hp = fval(arm[5:].replace('_hop', ''), np.repeat(z[None], len(W), 0), W) if arm.startswith('fedv_') else val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
             keep = hp <= HM[q]
             if keep.any(): W, G = W[keep], G[keep]
         if arm == 'vmap':
@@ -276,6 +285,8 @@ if A.episodes:
         elif arm in NETS: sc_ = np.asarray(globn(NETS[arm], np.concatenate([sc(W), sc(G)], 1)))  # vstitch, vcfit, vcstitch: a fitted global network
         elif arm == 'vcentral': sc_ = val('c', W, G)  # the pooled agent's value
         elif arm == 'vcentral_hop': sc_ = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) + val('c', W, G)  # control (2026-12-25): the pooled value with the same hop term the value map's readout has
+        elif arm.startswith('fedv_'):  # averaged channel-only value, read like vcentral, or with the hop term (_hop)
+            k_ = arm[5:].replace('_hop', ''); sc_ = fval(k_, W, G) + (fval(k_, np.repeat(z[None], len(W), 0), W) if arm.endswith('_hop') else 0)
         elif arm in ('vtable', 'vctable'): sc_ = chained_to(W, g, arm == 'vctable')  # the chained table itself, no network (federated, or on the pooled value)
         else: sc_ = val(q, W, G)  # vlocal: the agent's own value only
         return W[int(np.argmin(sc_))]
