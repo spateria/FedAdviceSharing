@@ -18,7 +18,7 @@ Your own method:
   fleet.agents[0].channel(obs)                           the shared channel value of an observation
   score = fleet.evaluate(act)                            act(agent_index, obs, goal_obs) -> action in that agent's axes
 """
-import argparse, glob, json, os, subprocess, sys, time
+import argparse, glob, json, os, re, subprocess, sys, time
 ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.abspath(__file__)); ST = os.path.join(ROOT, 'st')
 SPEC = json.load(open(os.path.join(ROOT, 'settings.json'))); SETTINGS = SPEC['settings']
 FEATURES = ['--fourier', '256', '--fsig', '12', '--lift_k', '4', '--fit_steps', '60000']
@@ -117,7 +117,7 @@ def report(name):
         by = {}
         for f in glob.glob(f'{D}/graph_{which}_s*.json'):
             d = json.load(open(f)); v = [float(np.mean(a[arm])) for a in d['agents'] if arm in a]
-            if v: by[int(os.path.basename(f).split('_s')[-1].split('_')[0])] = v
+            if v: by[int(re.search(r'_s(\d+)_step', f).group(1))] = v
         return by
     def vals(arm):
         out = {}
