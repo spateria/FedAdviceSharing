@@ -266,7 +266,7 @@ if A.episodes:
         W = (z + REACH[q] * disc).astype(np.float32); ok = (np.stack([c(W) for c in COV], 1) > A.trust).any(1)  # every arm, the centralised one included, picks only candidates some agent's data covers (keeps wall points out)
         if not ok.any(): return g
         W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
-        if arm in ('vmap_ask', 'vmap_node'): return ask_pick(arm, q, z, g)
+        if arm in ('vmap_ask', 'vmap_node', 'vmap_bit', 'vmap_len'): return ask_pick(arm, q, z, g)
         if HM[q] > 0 and arm not in ('vgraph', 'vlocal'):
             hp = fval(arm[5:].replace('_hop', ''), np.repeat(z[None], len(W), 0), W) if arm.startswith('fedv_') else val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
             keep = hp <= HM[q]
@@ -370,7 +370,7 @@ if A.episodes:
             if gp_.any(): eg[gp_] = net_ok(onehop_net(W, g[None]), W, g[None])[:, 0][gp_]
             eg[eg > A.cutoff] = np.inf; tot = np.minimum(tot, eg); sc_ = H + tot
             return W[int(np.argmin(sc_))] if np.isfinite(sc_).any() else None
-    if 'vmap_ask' in A.arms or 'vmap_node' in A.arms:
+    if any(a_ in A.arms for a_ in ('vmap_ask', 'vmap_node', 'vmap_bit', 'vmap_len')):
         # ---- request version (2026-12-25, owner: the server mediates what agents ask and publish). The server holds the named points, one coverage bit per agent and point, the
         #      cost per unit (--ask_q quantile) and --ask_fit sampled hops per agent. A hop some agent covers at both ends is guessed at rate * length until asked; it is asked only when
         #      it lies on the best route from where the agent stands (lazy shortest paths, Dellin and Srinivasa 2016). A hop nobody covers comes from the network, up to one mean controller
@@ -387,13 +387,18 @@ if A.episodes:
                 k_ = I[i:i + 65536]; x_ = np.concatenate([sc(X[k_[:, 0]]), sc(Y[k_[:, 1]])], 1).astype(np.float32); P_ = max(1024, 1 << (len(k_) - 1).bit_length()); x_ = np.concatenate([x_, np.repeat(x_[-1:], P_ - len(k_), 0)]); E[k_[:, 0], k_[:, 1]] = np.asarray(globn(NETS['ask'], x_))[:len(k_)]
             E[(E < 1.0) | (E > A.cutoff)] = np.inf; return E
         TRUE = np.where(both_, WNN, np.where(cov2_, np.inf, fill(NP, NP))); np.fill_diagonal(TRUE, np.inf); EST = np.where(both_, np.maximum(RATE * Dn_, 1e-3), TRUE); EST[EST > A.cutoff] = np.inf; ASKED = set(); LG = {}
-        ASK = {k_: dict(asked_hops=0, asked_goal=0, asked_first=0, picks=0, rounds=0, capped=0, noroute=0) for k_ in ('vmap_ask', 'vmap_node')}; res['ask'] = dict(rate=RATE, up_front_hops=int(sum(map(len, pk_))), coverage_bits=int(4 * nN), all_pairs=int(both_.sum()), stats=ASK)
+        ASK = {k_: dict(asked_hops=0, asked_goal=0, asked_first=0, picks=0, rounds=0, capped=0, noroute=0) for k_ in ('vmap_ask', 'vmap_node', 'vmap_bit', 'vmap_len')}; res['ask'] = dict(rate=RATE, up_front_hops=int(sum(map(len, pk_))), coverage_bits=int(4 * nN), all_pairs=int(both_.sum()), stats=ASK)
         print(f"request map: {nN} points, rate {RATE:.2f}, {int(both_.sum())} askable hops, {res['ask']['up_front_hops']} sent up front", flush=True)
+        # vmap_bit (2026-12-25): agents share only WHICH hops are possible (table cost within --cutoff), one bit each; every cost is the hop's length. vmap_len: control, no bit either:
+        #      every hop within one reach between points one agent covers counts as possible. Network hops are kept in both, priced by length.
+        LEN = np.maximum(Dn_, 1e-3); TR = dict(vmap_node=TRUE, vmap_bit=np.where(np.isfinite(TRUE), LEN, np.inf), vmap_len=np.where(both_ | np.isfinite(TRUE), LEN, np.inf)); print('hops per arm', {k_: int(np.isfinite(v_).sum()) for k_, v_ in TR.items()}, flush=True)
+        def price(arm, true, cov, X, y):  # goal hops and first hops by the same rule
+            d_ = np.maximum(np.linalg.norm(X - y, axis=1), 1e-3); return true if arm in ('vmap_ask', 'vmap_node') else np.where(np.isfinite(true) | (cov if arm == 'vmap_len' else False), d_, np.inf)
         class Lazy:  # one per arm and goal; edges reversed so that one Dijkstra from the goal gives every point's cost to go
             def __init__(self, arm, g):
                 self.arm, self.v = arm, None; g2 = np.asarray(g, np.float32)[None]; cg = (np.stack([c(g2) for c in COV], 1) > A.trust); self.dgT = local(NP, g2, CN, cg)[:, 0]; self.dgT[self.dgT > A.cutoff] = np.inf; ng_ = np.linalg.norm(NP - g2, axis=1) <= RM_; bg = (CN & cg).any(1); fg = np.where(bg, np.inf, fill(NP, g2)[:, 0]); bg &= ng_; self.dgT[~ng_] = np.inf
-                self.dgT = np.where(bg, self.dgT, fg); est = self.dgT if arm == 'vmap_node' else np.where(bg, np.maximum(RATE * np.linalg.norm(NP - g2, axis=1), 1e-3), fg); est = np.where(est > A.cutoff, np.inf, est); self.bg = bg; self.gask = set()
-                M = np.full((nN + 1, nN + 1), np.inf); M[:nN, :nN] = (TRUE if arm == 'vmap_node' else EST).T; M[nN, :nN] = est; I, J = np.nonzero(np.isfinite(M)); self.m = csr_matrix((M[I, J], (I, J)), shape=(nN + 1, nN + 1)); self.m.sort_indices()
+                self.dgT = np.where(bg, self.dgT, fg); est = price(arm, self.dgT, bg, NP, g2) if arm != 'vmap_ask' else np.where(bg, np.maximum(RATE * np.linalg.norm(NP - g2, axis=1), 1e-3), fg); est = np.where(est > A.cutoff, np.inf, est); self.bg = bg; self.gask = set()
+                M = np.full((nN + 1, nN + 1), np.inf); M[:nN, :nN] = (TR[arm] if arm != 'vmap_ask' else EST).T; M[nN, :nN] = est; I, J = np.nonzero(np.isfinite(M)); self.m = csr_matrix((M[I, J], (I, J)), shape=(nN + 1, nN + 1)); self.m.sort_indices()
             def set(self, a, b, val_):  # cost of hop a -> b
                 lo_, hi_ = self.m.indptr[b], self.m.indptr[b + 1]; k_ = lo_ + np.searchsorted(self.m.indices[lo_:hi_], a)
                 if k_ < hi_ and self.m.indices[k_] == a: self.m.data[k_] = val_ if np.isfinite(val_) else BIG; self.v = None
@@ -406,7 +411,7 @@ if A.episodes:
             L_ = LG[key]; near = np.flatnonzero(np.linalg.norm(NP - z, axis=1) <= REACH[q])
             if len(near) == 0: S_['noroute'] += 1; return g
             cz_ = np.stack([c(z[None]) for c in COV], 1) > A.trust; true1 = local(z[None].astype(np.float32), NP[near], cz_, CN[near])[0]; h_ = (CN[near] & cz_).any(1); true1 = np.where(h_, true1, fill(z[None], NP[near])[0]); true1[true1 > (HM[q] if HM[q] > 0 else A.cutoff)] = np.inf
-            hop = true1.copy() if arm == 'vmap_node' else np.where(h_, np.maximum(RATE * np.linalg.norm(NP[near] - z, axis=1), 1e-3), true1); known = ~h_
+            hop = price(arm, true1, h_, NP[near], z) if arm != 'vmap_ask' else np.where(h_, np.maximum(RATE * np.linalg.norm(NP[near] - z, axis=1), 1e-3), true1); known = ~h_
             def step(i, p_):  # the first point of the route that is a real step away (more than 0.3 of the reach)
                 a = int(near[i])
                 while a != nN and np.linalg.norm(NP[a] - z) <= 0.3 * REACH[q]: a = int(p_[a])
@@ -414,7 +419,7 @@ if A.episodes:
             for it in range(300):
                 d_, p_ = L_.solve(); tot = hop + d_[near]; i = int(np.argmin(tot))
                 if not tot[i] < BIG: S_['noroute'] += 1; return g
-                if arm == 'vmap_node': return step(i, p_)
+                if arm != 'vmap_ask': return step(i, p_)
                 new = False; S_['rounds'] += 1
                 if not known[i]: hop[i] = true1[i]; known[i] = True; new = True; S_['asked_first'] += int(not CN[near[i], q] or not cz_[0, q])  # free when the agent's own value answers
                 a = int(near[i])
@@ -489,6 +494,7 @@ if A.episodes:
             PR[mode] = dict(trips=trips, drops={str(j): [[np.asarray(a_, float).round(2).tolist(), np.asarray(b_, float).round(2).tolist()] for a_, b_ in v] for j, v in drops.items()})
             res['promise'] = PR; res['reach'] = REACH; json.dump(res, open(os.path.join(ROOT, f'results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1)
         print('DONE', flush=True); sys.exit(0)
+    ASK_ARMS = ('vmap_ask', 'vmap_node', 'vmap_bit', 'vmap_len')
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
         if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
@@ -504,7 +510,7 @@ if A.episodes:
                         a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env_.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
                     sr.append(float(info['success'])); eps.append(dict(agent=q, task=task, success=int(info['success']), steps=n, start=s0.round(2).tolist(), end=np.asarray(ob[:2], float).round(2).tolist(), goal=g.astype(float).round(2).tolist()))
                 print(f'  {arm} agent {q} task {task} {np.mean(sr[-A.episodes:]):.2f} ({time.time()-t0:.0f}s)', flush=True)
-            if arm in ('vmap_ask', 'vmap_node'): print('   ', arm, ASK[arm], flush=True)
+            if arm in ASK_ARMS: print('   ', arm, ASK[arm], flush=True)
             per.append(float(np.mean(sr))); print(f'  {arm} agent {q} done {per[-1]:.2f} ({time.time()-t0:.0f}s)', flush=True)
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
 res['agents'] = A.agents; res['bodies'] = AENV; res['steps_per_unit'] = SPU; res['cost_scale'] = SCALE; res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.join(ROOT, 'results/vstitch'), exist_ok=True)
