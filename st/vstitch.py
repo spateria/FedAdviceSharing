@@ -19,14 +19,18 @@ ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj'
 ap.add_argument('--agents', default='', help='mixed fleet (2026-12-24): dir:env:index:step per agent, comma separated (index = checkpoint alone_s<seed>_a<index> and quadrant); default: --dir/--env/--step for agents 0..3. With --agents there is no pooled reference'); ap.add_argument('--body_scale', action='store_true', help='mixed fleet: divide each agent\'s step estimates by its steps per channel unit (25 / median 25-step displacement of its own data) over the fleet mean of that ratio, so costs add in the unit of an average body'); ap.add_argument('--reach_per_agent', default='', help='comma list overriding --reach_mult per agent'); ap.add_argument('--hop_max_per_agent', default='', help='comma list overriding --hop_max per agent'); ap.add_argument('--curve', type=int, default=0, help='>0: error-against-hops dump (2026-12-24). Needs --episodes 1 (the value map is built in the control block). For the task goals and this many random named points: every node\'s composed cost, its hop count on the value map route, the true geodesic (maze cells), the pooled value and the stitched network, plus one-hop pairs with their geodesic for the step scale; saved to the JSON, then exit'); ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='value map one-hop network: server = fitted on the server to the fleet one-hop table; fedavg = each agent fits its own one-hop table locally and the server averages weights (only weights cross)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
 ap.add_argument('--ask_q', type=float, default=0.1, help='vmap_ask: quantile of cost per channel unit used as the optimistic guess for a hop not asked yet'); ap.add_argument('--ask_fit', type=int, default=2000, help='vmap_ask, vmap_node: hops each agent sends up front, to fit the gap-filling network')
 ap.add_argument('--promise', type=int, default=0, help='>0: rounds of the broken-promise test on the value map graph (needs vmap in --arms); one trip per agent and task per round')
+ap.add_argument('--n_traj_for', default='', help='source trajectories per body where they differ from --n_traj: name=N,... matched against the env name (two-door world: the ball has shorter recordings)')
+ap.add_argument('--promise_modes', default='none,own,fleet,random', help='broken-promise arms, in order; body = failures are shared only between agents of the same body (two-door world)')
 ap.add_argument('--fedv', default='', help='averaged channel-only value (st/fed_channel_value.py): directory holding <variant>_s<seed>.msgpack; arms fedv_<variant> and fedv_<variant>_hop')
 A = ap.parse_args(); t0 = time.time(); GAMMA = 0.99
 SPEC = [(d_, e_, int(i_), int(s_)) for d_, e_, i_, s_ in (x.split(':') for x in A.agents.split(','))] if A.agents else [(A.dir, A.env, q, A.step) for q in range(4)]
+NA = len(SPEC)  # fleet size (2026-12-25: any number of agents; every earlier result has 4)
+if 'doors' in A.agents + A.env: import bodyworld; bodyworld.install()
 ENVS, TRS, OS, TMPLS, SRCS, BOUNDS = {}, {}, {}, {}, {}, {}
 for d_, e_, i_, s_ in SPEC:  # one env, dataset and network template per body; the same layout for every body of a fleet
     if e_ in ENVS: continue
     env_, train_, _ = make_env_and_datasets(e_); ENVS[e_] = env_; TRS[e_] = train_; OS[e_] = np.asarray(train_['observations']); BOUNDS[e_] = traj_bounds(train_)
-    cfg_ = get_config(); cfg_.rel_low = True; TMPLS[e_] = HIQLXY.create(0, OS[e_][:1], np.asarray(train_['actions'][:1]), cfg_); SRCS[e_] = np.random.default_rng(A.seed).permutation(len(BOUNDS[e_][1]))[:A.n_traj]
+    cfg_ = get_config(); cfg_.rel_low = True; TMPLS[e_] = HIQLXY.create(0, OS[e_][:1], np.asarray(train_['actions'][:1]), cfg_); SRCS[e_] = np.random.default_rng(A.seed).permutation(len(BOUNDS[e_][1]))[:next((int(x.split('=')[1]) for x in A.n_traj_for.split(',') if x and x.split('=')[0] in e_), A.n_traj)]
 ENV = SPEC[0][1]; env, train = ENVS[ENV], TRS[ENV]; starts, ends = BOUNDS[ENV]; O = OS[ENV]; XY = O[:, :2]; src = SRCS[ENV]; tmpl = TMPLS[ENV]
 RM = [float(x) for x in A.reach_per_agent.split(',')] if A.reach_per_agent else [A.reach_mult] * len(SPEC); HM = [float(x) for x in A.hop_max_per_agent.split(',')] if A.hop_max_per_agent else [A.hop_max] * len(SPEC)
 lo, hi = XY.min(0) - 0.5, XY.max(0) + 0.5
@@ -77,7 +81,7 @@ AG, COV, LIFT, AENV, LK, SPU = [], [], [], [], [], []
 for q, (d_, e_, i_, s_) in enumerate(SPEC):
     tm_ = TMPLS[e_]; p = flax.serialization.from_bytes(tm_.network.params, open(f'{d_}/alone_s{A.seed}_a{i_}_step{s_}.msgpack', 'rb').read()); AG.append(tm_.replace(network=tm_.network.replace(params=p)))
     tr_ = TRS[e_]; st_, en_ = BOUNDS[e_]; O_ = OS[e_]; runs_ = region_runs(tr_, st_, en_, SRCS[e_], i_, A.margin, 20, maze_centre(e_)); idx = np.concatenate(runs_)
-    COV.append(coverage(O_[idx, :2], A.seed * 10 + q)); LIFT.append(make_lift(O_[idx])); AENV.append(e_); LK.append(1 if e_.startswith('pointmaze') else A.lift_k)
+    COV.append(coverage(O_[idx, :2], A.seed * 10 + q)); LIFT.append(make_lift(O_[idx])); AENV.append(e_); LK.append(1 if e_.startswith(('pointmaze', 'balldoors')) else A.lift_k)
     SPU.append(25.0 / float(np.median(np.concatenate([np.linalg.norm(O_[r[25:], :2] - O_[r[:-25], :2], axis=1) for r in runs_ if len(r) > 25]))))  # steps per channel unit of this body
 SCALE = {q: SPU[q] / float(np.mean(SPU)) for q in range(len(SPEC))} if A.body_scale else {}
 print(f'bodies: {[e_.split("-")[0] for e_ in AENV]}, steps per channel unit {np.round(SPU, 2).tolist()}, cost scale {SCALE if SCALE else "none"}', flush=True)
@@ -92,7 +96,7 @@ def local(X, Y, CX, CY, central=False):
     """min over agents covering both endpoints of that agent's step estimate; inf where no agent covers both.
     central=True: the pooled agent is the only holder and covers every point some agent covers (the centralised reference of the same operator)."""
     D = np.full((len(X), len(Y)), np.inf)
-    hold = [('c', CX.any(1), CY.any(1))] if central else [(j, CX[:, j], CY[:, j]) for j in range(4)]
+    hold = [('c', CX.any(1), CY.any(1))] if central else [(j, CX[:, j], CY[:, j]) for j in range(NA)]
     for j, cx, cy in hold:
         ix, iy = np.flatnonzero(cx), np.flatnonzero(cy)
         if len(ix) == 0 or len(iy) == 0: continue
@@ -153,15 +157,15 @@ gp = fit(Dst, tr); Dth = lambda I: np.asarray(gnet.apply(gp, gin(I))) * 100
 NETS = {'vstitch': gp}
 def holder_tables():
     """one one-hop table per agent on Z: its own step estimate on the pairs it covers both ends of (nothing pooled)"""
-    out = np.full((4, len(Z), len(Z)), np.inf)
-    for j in range(4):
+    out = np.full((NA, len(Z), len(Z)), np.inf)
+    for j in range(NA):
         ix = np.flatnonzero(CZ[:, j])
         if len(ix) == 0: continue
-        cj = np.zeros((len(ix), 4), bool); cj[:, j] = True; out[j][np.ix_(ix, ix)] = local(Z[ix], Z[ix], cj, cj)
+        cj = np.zeros((len(ix), NA), bool); cj[:, j] = True; out[j][np.ix_(ix, ix)] = local(Z[ix], Z[ix], cj, cj)
     return out
 def fit_fed(PH, lim):
     """FedAvg of the one-hop network: each round every agent runs --fed_local Adam steps on its own one-hop pairs (<= lim steps) from the global weights; the server averages the weights by pair count or uniformly."""
-    trs = [np.argwhere(np.isfinite(T) & (T <= lim)) for T in PH]; act = [j for j in range(4) if len(trs[j])]; n = np.array([len(trs[j]) for j in act], np.float64)
+    trs = [np.argwhere(np.isfinite(T) & (T <= lim)) for T in PH]; act = [j for j in range(NA) if len(trs[j])]; n = np.array([len(trs[j]) for j in act], np.float64)
     w = n / n.sum() if A.fed_weight == 'n' else np.full(len(act), 1 / len(act))
     gp_ = gnet.init(jax.random.PRNGKey(A.seed), jnp.zeros((1, 4))); sts = {j: gopt.init(gp_) for j in act}; r_ = np.random.default_rng(2000 + A.seed)
     for rd in range(A.fed_rounds):
@@ -378,7 +382,7 @@ if A.episodes:
         from scipy.sparse import csr_matrix
         nN = len(NP); BIG = 1e9; Dn_ = np.linalg.norm(NP[:, None].astype(np.float64) - NP[None], axis=-1); RM_ = float(np.mean(REACH)); cov2_ = (CN.astype(int) @ CN.T.astype(int)) > 0; both_ = cov2_ & (Dn_ <= RM_); np.fill_diagonal(both_, False); f_ = np.isfinite(WNN) & both_  # hops no longer than one mean controller call, so the next point of a route is always within reach (the first version allowed hops up to --cutoff steps, and the agent stopped at points whose next hop was out of reach)
         RATE = float(np.quantile(WNN[f_] / np.maximum(Dn_[f_], 1e-6), A.ask_q)); rs_ = np.random.default_rng(4000 + A.seed); pk_ = []
-        for j_ in range(4):
+        for j_ in range(NA):
             p_ = np.argwhere(CZ[:, j_][:, None] & CZ[:, j_][None] & np.isfinite(D0) & (D0 <= A.cutoff * 3)); pk_.append(p_[rs_.permutation(len(p_))[:A.ask_fit]])
         NETS['ask'] = fit(D0, np.concatenate(pk_))
         def fill(X, Y):
@@ -387,7 +391,7 @@ if A.episodes:
                 k_ = I[i:i + 65536]; x_ = np.concatenate([sc(X[k_[:, 0]]), sc(Y[k_[:, 1]])], 1).astype(np.float32); P_ = max(1024, 1 << (len(k_) - 1).bit_length()); x_ = np.concatenate([x_, np.repeat(x_[-1:], P_ - len(k_), 0)]); E[k_[:, 0], k_[:, 1]] = np.asarray(globn(NETS['ask'], x_))[:len(k_)]
             E[(E < 1.0) | (E > A.cutoff)] = np.inf; return E
         TRUE = np.where(both_, WNN, np.where(cov2_, np.inf, fill(NP, NP))); np.fill_diagonal(TRUE, np.inf); EST = np.where(both_, np.maximum(RATE * Dn_, 1e-3), TRUE); EST[EST > A.cutoff] = np.inf; ASKED = set(); LG = {}
-        ASK = {k_: dict(asked_hops=0, asked_goal=0, asked_first=0, picks=0, rounds=0, capped=0, noroute=0) for k_ in ('vmap_ask', 'vmap_node')}; res['ask'] = dict(rate=RATE, up_front_hops=int(sum(map(len, pk_))), coverage_bits=int(4 * nN), all_pairs=int(both_.sum()), stats=ASK)
+        ASK = {k_: dict(asked_hops=0, asked_goal=0, asked_first=0, picks=0, rounds=0, capped=0, noroute=0) for k_ in ('vmap_ask', 'vmap_node')}; res['ask'] = dict(rate=RATE, up_front_hops=int(sum(map(len, pk_))), coverage_bits=int(NA * nN), all_pairs=int(both_.sum()), stats=ASK)
         print(f"request map: {nN} points, rate {RATE:.2f}, {int(both_.sum())} askable hops, {res['ask']['up_front_hops']} sent up front", flush=True)
         class Lazy:  # one per arm and goal; edges reversed so that one Dijkstra from the goal gives every point's cost to go
             def __init__(self, arm, g):
@@ -446,19 +450,21 @@ if A.episodes:
             def solve(self):
                 if self.v is None: self.v = dijkstra(self.m, directed=True, indices=nN, return_predecessors=True)
                 return self.v
-        for mode in ('none', 'own', 'fleet', 'random'):
-            hold = {}; drops = {j: [] for j in range(4)}; trips = []; rr_ = np.random.default_rng(6000 + A.seed)
+        BODY = [AENV.index(e_) for e_ in AENV]  # first agent of the same body holds that body's shared failures
+        OWNER = lambda mode, q: q if mode == 'own' else BODY[q] if mode == 'body' else 0
+        for mode in A.promise_modes.split(','):
+            hold = {}; drops = {j: [] for j in range(NA)}; trips = []; rr_ = np.random.default_rng(6000 + A.seed)
             def pmap(q, g):
-                k_ = (q if mode == 'own' else 0, tuple(np.round(g, 1)))
+                k_ = (OWNER(mode, q), tuple(np.round(g, 1)))
                 if k_ not in hold:
                     hold[k_] = Pmap(g)
                     for z_, t_ in drops[k_[0]]: hold[k_].drop(z_, t_)
                 return hold[k_]
             for r in range(A.promise):
                 for task in [int(t_) for t_ in A.tasks.split(',')]:
-                    for q in np.random.default_rng(100 * r + task).permutation(4):  # who goes first changes every round, the same in every arm
-                        q = int(q); M = action_map(q, np.asarray(TRS[AENV[q]]['actions']).shape[-1]); env_ = ENVS[AENV[q]]; np.random.seed(10000 + 1000 * r + 10 * task + q); ob, info = env_.reset(seed=10000 + 1000 * r + 10 * task + q, options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]
-                        done = False; n = 0; hist = []; own = q if mode == 'own' else 0; known_before = len(drops[own]); broke = 0; w = g; t = g; since = 0
+                    for q in np.random.default_rng(100 * r + task).permutation(NA):  # who goes first changes every round, the same in every arm
+                        q = int(q); M = action_map(SPEC[q][2], np.asarray(TRS[AENV[q]]['actions']).shape[-1]); env_ = ENVS[AENV[q]]; np.random.seed(10000 + 1000 * r + 10 * task + q); ob, info = env_.reset(seed=10000 + 1000 * r + 10 * task + q, options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]
+                        done = False; n = 0; hist = []; own = OWNER(mode, q); known_before = len(drops[own]); broke = 0; w = g; t = g; since = 0
                         while not done:
                             z = np.asarray(ob, np.float32)[:2]; hist.append(z); since += 1
                             if since > 100 and max(np.linalg.norm(h - z) for h in hist[-100::10]) < 0.3 * REACH[q]:
@@ -493,8 +499,8 @@ if A.episodes:
     for arm in A.arms.split(','):
         if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
         per = []; eps = []
-        for q in range(4):
-            M = action_map(q, np.asarray(TRS[AENV[q]]['actions']).shape[-1]); env_ = ENVS[AENV[q]]; sr = []
+        for q in range(NA):
+            M = action_map(SPEC[q][2], np.asarray(TRS[AENV[q]]['actions']).shape[-1]); env_ = ENVS[AENV[q]]; sr = []
             for task in [int(t_) for t_ in A.tasks.split(',')]:
                 for e in range(A.episodes):
                     ob, info = env_.reset(options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]; done = False; n = 0; w = g; s0 = np.asarray(ob[:2], float)
@@ -506,6 +512,6 @@ if A.episodes:
                 print(f'  {arm} agent {q} task {task} {np.mean(sr[-A.episodes:]):.2f} ({time.time()-t0:.0f}s)', flush=True)
             if arm in ('vmap_ask', 'vmap_node'): print('   ', arm, ASK[arm], flush=True)
             per.append(float(np.mean(sr))); print(f'  {arm} agent {q} done {per[-1]:.2f} ({time.time()-t0:.0f}s)', flush=True)
-        res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(4)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
+        res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t])) for t in [int(t_) for t_ in A.tasks.split(',')]] for q in range(NA)], episodes=eps); print('control', arm, res['control'][arm], f'({time.time()-t0:.0f}s)', flush=True)
 res['agents'] = A.agents; res['bodies'] = AENV; res['steps_per_unit'] = SPU; res['cost_scale'] = SCALE; res['seconds'] = round(time.time() - t0); res['vmap'] = {k: v for k, v in (VM.items() if A.episodes else [])}; res['fit'] = FITQ if 'vmap' in A.arms else None; os.makedirs(os.path.join(ROOT, 'results/vstitch'), exist_ok=True)
 json.dump(res, open(os.path.join(ROOT, f'results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
