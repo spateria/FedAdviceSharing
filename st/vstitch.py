@@ -256,7 +256,7 @@ if A.episodes:
         if not ok.any(): return g
         W = W[ok]; G = np.repeat(g[None], len(W), 0).astype(np.float32)
         if HM[q] > 0 and arm not in ('vgraph', 'vlocal'):
-            hp = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
+            hp = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vctable') else local(z[None].astype(np.float32), W, np.stack([c(z[None]) for c in COV], 1) > A.trust, np.stack([c(W) for c in COV], 1) > A.trust)[0]
             keep = hp <= HM[q]
             if keep.any(): W, G = W[keep], G[keep]
         if arm == 'vmap':
@@ -275,6 +275,7 @@ if A.episodes:
             sc_ = np.where(np.isfinite(hop), hop, 1e4) + dg
         elif arm in NETS: sc_ = np.asarray(globn(NETS[arm], np.concatenate([sc(W), sc(G)], 1)))  # vstitch, vcfit, vcstitch: a fitted global network
         elif arm == 'vcentral': sc_ = val('c', W, G)  # the pooled agent's value
+        elif arm == 'vcentral_hop': sc_ = val('c', np.repeat(z[None], len(W), 0).astype(np.float32), W) + val('c', W, G)  # control (2026-12-25): the pooled value with the same hop term the value map's readout has
         elif arm in ('vtable', 'vctable'): sc_ = chained_to(W, g, arm == 'vctable')  # the chained table itself, no network (federated, or on the pooled value)
         else: sc_ = val(q, W, G)  # vlocal: the agent's own value only
         return W[int(np.argmin(sc_))]
@@ -357,7 +358,7 @@ if A.episodes:
             return W[int(np.argmin(sc_))] if np.isfinite(sc_).any() else None
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
-        if arm in ('vcentral', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
+        if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
         per = []; eps = []
         for q in range(4):
             M = action_map(q, np.asarray(TRS[AENV[q]]['actions']).shape[-1]); env_ = ENVS[AENV[q]]; sr = []
