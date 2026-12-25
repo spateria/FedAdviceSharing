@@ -1,14 +1,15 @@
 # Records one body's data in the two-door world, following OGBench's stitch recipe (start in a random cell, walk to a cell 4 cells away, 200 steps, action noise 0.2).
 # Differences from OGBench, to be stated in the paper: (1) distances are counted on the body's own map, so no recording goes through a door the body does not fit; door cells are never a start or a goal;
 # (2) the ant is driven by our own pooled low-level controller (region_rel_ant, seed 0), because OGBench's expert is not released with the code; the ball by the goal direction, as OGBench's point.
-# Usage: bodyworld_record.py <ball|ant> <out.npz> <episodes> <seed>. Run shards with different seeds, then join: bodyworld_record.py join <out.npz> <shard> ...
+# (3) with a fifth argument `stop`, an episode ends when the body arrives. Used for the ball: it arrives after about 75 of the 201 steps, and 63% of its first recording was waiting at the goal.
+# Usage: bodyworld_record.py <ball|ant> <out.npz> <episodes> <seed> [stop]. Run shards with different seeds, then join: bodyworld_record.py join <out.npz> <shard> ...
 import sys, os, json, time, numpy as np
 KEYS = ('observations', 'actions', 'terminals')
 if sys.argv[1] == 'join':
     P = [np.load(f) for f in sys.argv[3:]]; np.savez_compressed(sys.argv[2], **{k: np.concatenate([p[k] for p in P]) for k in KEYS}); print('joined', len(P), sum(len(p['terminals']) for p in P)); sys.exit()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bodyworld as B
-body, out, NE, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); rng = np.random.default_rng(seed); np.random.seed(seed)
+body, out, NE, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); STOP = len(sys.argv) > 5 and sys.argv[5] == 'stop'; rng = np.random.default_rng(seed); np.random.seed(seed)
 env = B.make(body, terminate_at_goal=False); m = env.maze_map; closed = set(B.DOORS.values()); cells = [(i, j) for i in range(8) for j in range(8) if m[i, j] == 0 and (i, j) not in closed]
 R = {(s, g): B.route(m, s, g, body) for s in cells for g in cells}; ob, _ = env.reset(options=dict(task_info=dict(init_ij=(1, 1), goal_ij=(1, 2))))
 if body == 'ant':
@@ -31,6 +32,7 @@ for e in range(NE):
             a = np.asarray(low(np.asarray(ob, np.float32), w))
         a = np.clip(a + rng.normal(0, 0.2, a.shape), -1, 1); D['observations'].append(np.asarray(ob, np.float32)); D['actions'].append(a.astype(np.float32)); D['terminals'].append(n == 200)
         ob, _, _, _, info = env.step(a); hit |= bool(info['success'])
+        if STOP and hit and n >= 20: D['terminals'][-1] = True; break
     arrived += hit; X = np.array(xs)
     for k, c in B.DOORS.items():
         q = B.xy(c); near = np.abs(X[:, 1] - q[1]) < 2; side = np.sign(X[near, 0] - q[0]); doors[k] += int(np.any(side[1:] * side[:-1] < 0))
