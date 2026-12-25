@@ -2,7 +2,7 @@
 # dataset's transition graph. Builds the union over the whole dataset (a superset of any fleet or pooled map), then BFS from each evaluation
 # task's start board to its goal board. Reports per task: goal visited, path exists, shortest observed-path length in presses. CPU only.
 import sys, os, json, collections, numpy as np
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault('MUJOCO_GL', 'egl')
 from utils.env_utils import make_env_and_datasets
 from regions import traj_bounds
@@ -30,4 +30,4 @@ for task in range(1, 6):
     out.append(dict(task=task, start=s, goal=g, start_visited=s in boards, goal_visited=g in boards, path_exists=g in d, presses_on_map=d.get(g)))
     print(out[-1], flush=True)
 n = sum(o['path_exists'] for o in out); print(f'ceiling: {n} of 5 tasks reachable on any observed-transition map -> success at most {n / 5:.2f} per agent', flush=True)
-json.dump(dict(env=ENV, boards=len(boards), tasks=out, ceiling=n / 5), open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/map_ceiling_{ENV.split("-")[1]}.json'), 'w'))
+json.dump(dict(env=ENV, boards=len(boards), tasks=out, ceiling=n / 5), open(os.path.join(ROOT, f'results/vstitch/map_ceiling_{ENV.split("-")[1]}.json'), 'w'))

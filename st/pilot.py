@@ -5,7 +5,7 @@
 # env receives M_j^T a_j). Every agent is evaluated on all 5 navigate tasks.
 # Usage (from impls/ on sys.path): python pilot.py <arm> <seed> [--steps N --eval_every N --n_traj N --episodes N --quick]
 import sys, os, json, time, argparse, subprocess, numpy as np
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, jax.numpy as jnp, flax
 from utils.env_utils import make_env_and_datasets
 from utils.datasets import Dataset, HGCDataset
@@ -24,7 +24,7 @@ ap.add_argument('--chan', default='objects', choices=['objects', 'hand'], help='
 ap.add_argument('--rep_dim', type=int, default=0, help='>0: learned situation space of this dimension, no shared frame (st/hiql_rep.py); arms rep (private phi) and rep_avg (server averages phi only)')
 ap.add_argument('--grid', default='', help='maze fleet-size study: region split as RxC cells over the data extent (e.g. 1x2 for 2 agents, 2x3 for 6); default quadrants')
 ap.add_argument('--private_frame', default='none', choices=['none', 'rigid', 'similarity'], help='mazes: agent q observes x-y (and, on ant, x-y velocity) in its own private frame (st/align.py private_transform(seed, q)); no shared frame anywhere in training')
-ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/pilot'))
+ap.add_argument('--out', default=os.path.join(ROOT, 'results/pilot'))
 A = ap.parse_args(); set_grid(A.grid)
 import align as AL
 assert A.private_frame == 'none' or (A.split == 'region' and A.arm in ('rep', 'alone')), '--private_frame: region split, per-agent arms only'

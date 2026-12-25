@@ -1,6 +1,6 @@
 # CPU check of the puzzle domain before any GPU: per-band maps (AbstractGraph over the 9-light channel), merged map, task reachability by own and merged map, direct-goal feasibility.
 import sys, os, json, numpy as np, collections
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault('MUJOCO_GL', 'egl')
 from utils.env_utils import make_env_and_datasets
 from regions import traj_bounds

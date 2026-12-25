@@ -1,0 +1,16 @@
+{
+ "name": "OGFleet", "version": "0.1",
+ "protocol": {"agents": 4, "tasks": 5, "episodes": 50, "seeds": [0,1,2,3,4,5,6,7], "source_trajectories": "first n_traj entries of numpy.random.default_rng(seed).permutation(number of trajectories)", "min_run": 20},
+ "settings": {
+  "point-medium":     {"env": "pointmaze-medium-navigate-v0", "kind": "maze", "n_traj": 400, "margin": 2, "steps": 100000, "status": "solved by composition"},
+  "ant-medium":       {"env": "antmaze-medium-navigate-v0", "kind": "maze", "n_traj": 400, "margin": 2, "steps": 300000, "status": "solved by composition"},
+  "ant-medium-stitch":{"env": "antmaze-medium-stitch-v0", "kind": "maze", "n_traj": 2000, "margin": 2, "steps": 300000, "status": "open for value methods"},
+  "humanoid-medium":  {"env": "humanoidmaze-medium-navigate-v0", "kind": "maze", "n_traj": 400, "margin": 2, "steps": 500000, "status": "open"},
+  "humanoid-medium-stitch": {"env": "humanoidmaze-medium-stitch-v0", "kind": "maze", "n_traj": 1996, "margin": 2, "steps": 500000, "status": "open for value methods"},
+  "ant-large":        {"env": "antmaze-large-navigate-v0", "kind": "maze", "n_traj": 400, "margin": 2, "steps": 300000, "status": "open"},
+  "ant-giant":        {"env": "antmaze-giant-navigate-v0", "kind": "maze", "n_traj": 400, "margin": 2, "steps": 300000, "status": "open"},
+  "puzzle-3x3":       {"env": "puzzle-3x3-play-v0", "kind": "puzzle", "n_traj": 1000, "margin": 1, "steps": 200000, "status": "solved by composition"},
+  "puzzle-4x4":       {"env": "puzzle-4x4-play-v0", "kind": "puzzle", "n_traj": 1000, "margin": 1, "steps": 200000, "status": "maps cannot solve it; values can"},
+  "puzzle-4x5":       {"env": "puzzle-4x5-play-v0", "kind": "puzzle", "n_traj": 1000, "margin": 1, "steps": 200000, "status": "unsolved"}
+ }
+}

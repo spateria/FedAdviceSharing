@@ -8,7 +8,7 @@
 # Learned abstraction (abstract_graph.py): arms agraph_local, agraph_merged, agraph_samebody; --radius_frac, --horizon.
 # Usage: python graph_eval.py <run_dir> <seed> <step> [--rel_low --cell 2 --ahead 2 --min_count 2 --episodes 10 --arms a,b --agents ...]
 import sys, os, json, time, argparse, numpy as np
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, flax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config

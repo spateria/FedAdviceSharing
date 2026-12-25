@@ -10,7 +10,7 @@
 # Arms: vstitch (federated network), vtable (federated chained table; cannot score a goal no agent visited), vcentral (pooled agent's value on real-state
 # lifts, any configuration), vcstitch (same chaining and fit on the pooled value), direct. Truth for diagnostics only: lights-out press count (BFS).
 import sys, os, json, time, argparse, itertools, collections, functools, numpy as np
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, jax.numpy as jnp, flax, optax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
@@ -18,7 +18,7 @@ from regions import traj_bounds, action_map
 import puzzle_regions as PR
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int); ap.add_argument('--env', default='puzzle-4x4-play-v0')
-ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/puzzle44_rel_ev_ol')); ap.add_argument('--step', type=int, default=200000)
+ap.add_argument('--dir', default=os.path.join(ROOT, 'results/puzzle44_rel_ev_ol')); ap.add_argument('--step', type=int, default=200000)
 ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
 ap.add_argument('--nz', type=int, default=1500); ap.add_argument('--nb', type=int, default=400); ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=30000)
 ap.add_argument('--ham', type=int, default=5); ap.add_argument('--reach_mult', type=float, default=2.0); ap.add_argument('--progress', type=float, default=0.5); ap.add_argument('--hold', type=int, default=50)
@@ -136,10 +136,10 @@ if A.dump_holders:
             out[h][np.ix_(ix, iy)] = d / A.lift_k
         return out
     T_ = dict(ZZ=per_holder(Z, Z), BB=per_holder(Bp, Bp), ZB=per_holder(Z, Bp), BZ=per_holder(Bp, Z))
-    np.savez_compressed(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/p44_holders{A.tag}_s{A.seed}.npz'), Z=Z, B=Bp, COV=COV, COVC=COVC, FLIPS=np.array(FLIPS), gap=GAPM, **T_)
+    np.savez_compressed(os.path.join(ROOT, f'results/vstitch/p44_holders{A.tag}_s{A.seed}.npz'), Z=Z, B=Bp, COV=COV, COVC=COVC, FLIPS=np.array(FLIPS), gap=GAPM, **T_)
     print(f'holder tables saved ({time.time()-t0:.0f}s)', flush=True); sys.exit(0)
 D0, Dst, DBBF = chain(); Dc0, Dcst, DBBC = chain(True)
-if A.dump: np.savez_compressed(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/p44_tables{A.tag}_s{A.seed}.npz'), Z=Z, B=Bp, D0=D0, Dst=Dst, Dc0=Dc0, Dcst=Dcst, DBB=DBBF, DBBC=DBBC, COV=COV, COVC=COVC); sys.exit(0)
+if A.dump: np.savez_compressed(os.path.join(ROOT, f'results/vstitch/p44_tables{A.tag}_s{A.seed}.npz'), Z=Z, B=Bp, D0=D0, Dst=Dst, Dc0=Dc0, Dcst=Dcst, DBB=DBBF, DBBC=DBBC, COV=COV, COVC=COVC); sys.exit(0)
 print(f'tables ready ({time.time()-t0:.0f}s): Z {len(Z)} B {len(Bp)}, finite D0 {np.isfinite(D0).mean():.2f} Dst {np.isfinite(Dst).mean():.2f}; centralised Dc0 {np.isfinite(Dc0).mean():.2f}', flush=True)
 class Glob(flax.linen.Module):
     @flax.linen.compact
@@ -327,8 +327,8 @@ if any(a_.startswith('vmap') for a_ in A.arms.split(',')):
             pooled_ = steps(CEN, O[ex_], with_lights(O[ex_], g)); far_ = net('vstitch', bd_, np.full(len(bd_), g)); tru_ = true_to(g)[bd_]
             CURVE.append(dict(task=int(t_), goal=int(g), goal_is_node=bool(NIX[g] >= 0), n=int(len(sub_)), reachable=int(len(fin_)), hops=hops_[sub_].tolist(), composed=np.round(D_[sub_], 1).tolist(), true_presses=tru_.astype(int).tolist(), pooled=np.round(pooled_, 1).tolist(), netfar=np.round(far_, 1).tolist()))
             print(f'  curve goal {g} (task {t_}): {len(fin_)} reachable nodes, hops 1..{int(hops_[fin_].max()) if len(fin_) else 0}', flush=True)
-        res['curve'] = CURVE; res['gap'] = GAPM; res['vmap'] = dict(VM); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
-        json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('CURVE DONE', flush=True); sys.exit(0)
+        res['curve'] = CURVE; res['gap'] = GAPM; res['vmap'] = dict(VM); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.join(ROOT, 'results/vstitch'), exist_ok=True)
+        json.dump(res, open(os.path.join(ROOT, f'results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('CURVE DONE', flush=True); sys.exit(0)
     def vmap_dist(g):
         """D*(n) for every node: Dijkstra on the reversed graph from a virtual goal node; edge n -> goal = one-hop network(n, g) <= REACH in the goal's class, 1e-6 if g is a node"""
         if g not in VMD:
@@ -414,5 +414,5 @@ for arm in [a_ for a_ in A.arms.split(',') if a_ and A.episodes]:
         per.append(float(np.mean(sr)))
     res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t_])) for t_ in [int(x_) for x_ in A.tasks.split(',')]] for q in range(4)], episodes=eps)
     print('control', arm, {k: v for k, v in res['control'][arm].items() if k != 'episodes'}, f'({time.time()-t0:.0f}s)', flush=True)
-res['hybrid_picks'] = dict(HYB); res['vmap'] = dict(VM); res['est'] = A.est; res['fit'] = FITQ; res['map_size'] = dict(boards=len(set(MAPADJ) | set(MAPREV)), transitions=len(MAPE)); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
-json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
+res['hybrid_picks'] = dict(HYB); res['vmap'] = dict(VM); res['est'] = A.est; res['fit'] = FITQ; res['map_size'] = dict(boards=len(set(MAPADJ) | set(MAPREV)), transitions=len(MAPE)); res['seconds'] = round(time.time() - t0); os.makedirs(os.path.join(ROOT, 'results/vstitch'), exist_ok=True)
+json.dump(res, open(os.path.join(ROOT, f'results/vstitch/vstitch_puzzlen{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)

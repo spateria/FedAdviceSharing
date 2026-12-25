@@ -11,7 +11,7 @@
 # vcstitch (same chaining and fit on the pooled value), vcfit (fit to the pooled value, no chaining), direct (goal configuration handed to the low actor).
 # Diagnostic: Spearman with the true minimum press count (lights-out BFS; truth only). Usage: vstitch_puzzle.py <seed> [--episodes 50 --arms ...]
 import sys, os, json, time, argparse, numpy as np
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, jax.numpy as jnp, flax, optax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config
@@ -19,7 +19,7 @@ from regions import traj_bounds, action_map
 from puzzle_regions import configure, puzzle_region_runs, ON
 from scipy.stats import spearmanr
 ap = argparse.ArgumentParser(); ap.add_argument('seed', type=int)
-ap.add_argument('--dir', default=os.path.expanduser('~/next_work/subgoal_teaching/results/puzzle_rel_ev_ol')); ap.add_argument('--step', type=int, default=200000)
+ap.add_argument('--dir', default=os.path.join(ROOT, 'results/puzzle_rel_ev_ol')); ap.add_argument('--step', type=int, default=200000)
 ap.add_argument('--n_traj', type=int, default=1000); ap.add_argument('--margin', type=int, default=1); ap.add_argument('--min_visits', type=int, default=5)
 ap.add_argument('--lift_k', type=int, default=4); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--reach_mult', type=float, default=1.5)
 ap.add_argument('--hold', type=int, default=50); ap.add_argument('--episodes', type=int, default=0); ap.add_argument('--arms', default='vstitch,vtable,vcentral,vcstitch')
@@ -213,5 +213,5 @@ if True:
             per.append(float(np.mean(sr)))
         res['control'][arm] = dict(per_agent=per, mean=float(np.mean(per)), worst=float(np.min(per)), per_task=[[float(np.mean([e_['success'] for e_ in eps if e_['agent'] == q and e_['task'] == t_])) for t_ in range(1, 6)] for q in range(4)], episodes=eps)
         print('control', arm, {k: v for k, v in res['control'][arm].items() if k != 'episodes'}, f'({time.time()-t0:.0f}s)', flush=True)
-res['seconds'] = round(time.time() - t0); os.makedirs(os.path.expanduser('~/next_work/subgoal_teaching/results/vstitch'), exist_ok=True)
-json.dump(res, open(os.path.expanduser(f'~/next_work/subgoal_teaching/results/vstitch/vstitch_puzzle{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)
+res['seconds'] = round(time.time() - t0); os.makedirs(os.path.join(ROOT, 'results/vstitch'), exist_ok=True)
+json.dump(res, open(os.path.join(ROOT, f'results/vstitch/vstitch_puzzle{A.tag}_s{A.seed}.json'), 'w'), indent=1); print('DONE', flush=True)

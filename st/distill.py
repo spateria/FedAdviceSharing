@@ -4,7 +4,7 @@
 # been), w = plan(s, g) in the shared channel; the rest of w copies s (the body-local low actor ignores it under rel_low).
 # Usage: python distill.py <run_dir> <seed> <step> [--rel_low --steps 5000 --episodes 10 --radius_frac 0.5 --agents dir:env:q[:step],...]
 import sys, os, json, time, argparse, numpy as np
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, jax.numpy as jnp, flax, optax
 from utils.env_utils import make_env_and_datasets
 from hiql_xy import HIQLXY, get_config

@@ -5,7 +5,7 @@
 # Usage: python3 -I scene_stock.py <room0|room1|room2|room3|pooled|full> <seed> [--steps 1000000 --eval_every 100000 --episodes 20 --margin 0.5 --out DIR]
 # Saves params at every eval as {out}/{arm}_s{seed}_step{step}.msgpack (flax to_bytes of agent.network.params) and the curve to {out}/{arm}_s{seed}.json.
 import sys, os, json, time, argparse, subprocess, numpy as np
-IMPLS = os.path.expanduser('~/next_work/subgoal_teaching/ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OGFLEET_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IMPLS = os.path.join(ROOT, 'ext/ogbench/impls'); sys.path.insert(0, IMPLS); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jax, flax
 from agents.hiql import HIQLAgent, get_config
 from utils.datasets import Dataset, HGCDataset
@@ -16,7 +16,7 @@ from scene_regions import scene_region_runs
 ap = argparse.ArgumentParser(); ap.add_argument('arm'); ap.add_argument('seed', type=int)
 ap.add_argument('--env', default='scene-play-v0'); ap.add_argument('--steps', type=int, default=1000000); ap.add_argument('--eval_every', type=int, default=100000); ap.add_argument('--episodes', type=int, default=20)
 ap.add_argument('--n_traj', type=int, default=0, help='source trajectories (0 = all)'); ap.add_argument('--margin', type=float, default=0.5); ap.add_argument('--min_run', type=int, default=20)
-ap.add_argument('--out', default=os.path.expanduser('~/next_work/subgoal_teaching/results/scene_stock'))
+ap.add_argument('--out', default=os.path.join(ROOT, 'results/scene_stock'))
 A = ap.parse_args(); os.makedirs(A.out, exist_ok=True)
 commit = subprocess.run(['git', '-C', os.path.dirname(os.path.abspath(__file__)), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 cfg = get_config(); cfg.subgoal_steps = 10; cfg.high_alpha = 3.0; cfg.low_alpha = 3.0
