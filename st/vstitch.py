@@ -18,6 +18,7 @@ ap.add_argument('--dir', default=os.path.join(ROOT, 'results/region_rel')); ap.a
 ap.add_argument('--margin', type=float, default=2.0); ap.add_argument('--n_traj', type=int, default=400); ap.add_argument('--net_max', default='table', choices=['table', 'reach'], help='value map: longest edge the gap-filling network may add. table = the longest one-hop table edge (every result up to 2026-12-25); reach = one controller call, the mean reach of the fleet'); ap.add_argument('--trust', type=float, default=0.5); ap.add_argument('--arms', default='vlocal,vgraph,vstitch'); ap.add_argument('--vm_rad_mult', type=float, default=3.0, help='value map: only nodes within this many reach radii of the agent are candidates for the edge out of a candidate point (an edge of <= cutoff steps cannot reach farther)'); ap.add_argument('--cutoff', type=float, default=50.0, help='vgraph: edges only between points whose local step estimate is at most this'); ap.add_argument('--episodes', type=int, default=0, help='>0: control test, episodes per task per agent'); ap.add_argument('--tag', default='', help='suffix of the output file'); ap.add_argument('--fourier', type=int, default=0, help='global network: random Fourier input features (count; 0 = raw coordinates)'); ap.add_argument('--fsig', type=float, default=3.0, help='Fourier feature scale (per normalised unit)'); ap.add_argument('--fit_steps', type=int, default=20000); ap.add_argument('--lift_k', type=int, default=1, help='tables: average the step estimate over the k nearest body poses of the holder\'s data (ant; 1 = nearest only)'); ap.add_argument('--hop_max', type=float, default=0.0, help='readout: >0 keeps only candidates whose one-hop step estimate from the current point (covering agents\' values; the pooled value for the centralised arms) is at most this many steps (drops points across a thin wall)'); ap.add_argument('--tasks', default='1,2,3,4,5'); ap.add_argument('--reach_mult', type=float, default=1.0, help='control: candidate disc radius = this x the median 25-step displacement'); ap.add_argument('--skip_diag', action='store_true', help='skip the offline local-step and dead-end checks'); ap.add_argument('--env', default='pointmaze-medium-navigate-v0', help='pointmaze-medium-navigate-v0 or antmaze-medium-navigate-v0 (same layout)')
 ap.add_argument('--agents', default='', help='mixed fleet (2026-12-24): dir:env:index:step per agent, comma separated (index = checkpoint alone_s<seed>_a<index> and quadrant); default: --dir/--env/--step for agents 0..3. With --agents there is no pooled reference'); ap.add_argument('--body_scale', action='store_true', help='mixed fleet: divide each agent\'s step estimates by its steps per channel unit (25 / median 25-step displacement of its own data) over the fleet mean of that ratio, so costs add in the unit of an average body'); ap.add_argument('--reach_per_agent', default='', help='comma list overriding --reach_mult per agent'); ap.add_argument('--hop_max_per_agent', default='', help='comma list overriding --hop_max per agent'); ap.add_argument('--curve', type=int, default=0, help='>0: error-against-hops dump (2026-12-24). Needs --episodes 1 (the value map is built in the control block). For the task goals and this many random named points: every node\'s composed cost, its hop count on the value map route, the true geodesic (maze cells), the pooled value and the stitched network, plus one-hop pairs with their geodesic for the step scale; saved to the JSON, then exit'); ap.add_argument('--fit', default='server', choices=['server', 'fedavg'], help='value map one-hop network: server = fitted on the server to the fleet one-hop table; fedavg = each agent fits its own one-hop table locally and the server averages weights (only weights cross)'); ap.add_argument('--fed_rounds', type=int, default=300); ap.add_argument('--fed_local', type=int, default=100); ap.add_argument('--fed_weight', default='n', choices=['n', 'uniform'])
 ap.add_argument('--ask_q', type=float, default=0.1, help='vmap_ask: quantile of cost per channel unit used as the optimistic guess for a hop not asked yet'); ap.add_argument('--ask_fit', type=int, default=2000, help='vmap_ask, vmap_node: hops each agent sends up front, to fit the gap-filling network')
+ap.add_argument('--promise', type=int, default=0, help='>0: rounds of the broken-promise test on the value map graph (needs vmap in --arms); one trip per agent and task per round')
 ap.add_argument('--fedv', default='', help='averaged channel-only value (st/fed_channel_value.py): directory holding <variant>_s<seed>.msgpack; arms fedv_<variant> and fedv_<variant>_hop')
 A = ap.parse_args(); t0 = time.time(); GAMMA = 0.99
 SPEC = [(d_, e_, int(i_), int(s_)) for d_, e_, i_, s_ in (x.split(':') for x in A.agents.split(','))] if A.agents else [(A.dir, A.env, q, A.step) for q in range(4)]
@@ -428,6 +429,66 @@ if A.episodes:
                     a = b
                 if not new: return step(i, p_)
             S_['capped'] += 1; return step(i, p_)
+    if A.promise:
+        # ---- broken promises (2026-12-25, owner: "Yes both"). The unchanged value map graph (table hops plus network hops up to the longest table hop). An agent follows the route point to point,
+        #      heading straight for the next point, at most one reach at a time. If it moved less than 0.3 of its reach in 100 steps, the promise "from here to that point" is broken: every hop
+        #      that starts within half a mean reach of here and ends within half a mean reach of that point is withdrawn, and the agent plans again within the trip.
+        #      none = never withdraw; own = each agent withdraws only what it broke itself; fleet = everyone withdraws it; random = fleet, but the withdrawn hop is a random table or network hop
+        #      of similar length (noise control). Same starts in every arm.
+        from scipy.sparse import csr_matrix
+        nN = len(NP); BIG = 1e9; RAD = 0.5 * float(np.mean(REACH)); BI, BJ = np.nonzero(np.isfinite(WVM)); BL = np.linalg.norm(NP[BI] - NP[BJ], axis=1); PR = {}; goals_p = {}
+        class Pmap:
+            def __init__(self, g):
+                g2 = np.asarray(g, np.float32)[None]; cg = np.stack([c(g2) for c in COV], 1) > A.trust; dg = local(NP, g2, CN, cg)[:, 0]; gp_ = ~np.isfinite(dg); dg[gp_] = net_ok(onehop_net(NP, g2), NP, g2)[:, 0][gp_]; dg[dg > A.cutoff] = np.inf
+                M = np.full((nN + 1, nN + 1), np.inf); M[:nN, :nN] = WVM.T; M[nN, :nN] = dg; I, J = np.nonzero(np.isfinite(M)); self.m = csr_matrix((M[I, J], (I, J)), shape=(nN + 1, nN + 1)); self.I, self.J = I, J; self.P = np.concatenate([NP, g2]); self.v = None; self.n = 0
+            def drop(self, z, t):
+                k = (np.linalg.norm(self.P[self.J] - z, axis=1) <= RAD) & (np.linalg.norm(self.P[self.I] - t, axis=1) <= RAD); self.m.data[k] = BIG; self.n += int(k.sum()); self.v = None
+            def solve(self):
+                if self.v is None: self.v = dijkstra(self.m, directed=True, indices=nN, return_predecessors=True)
+                return self.v
+        for mode in ('none', 'own', 'fleet', 'random'):
+            hold = {}; drops = {j: [] for j in range(4)}; trips = []; rr_ = np.random.default_rng(6000 + A.seed)
+            def pmap(q, g):
+                k_ = (q if mode == 'own' else 0, tuple(np.round(g, 1)))
+                if k_ not in hold:
+                    hold[k_] = Pmap(g)
+                    for z_, t_ in drops[k_[0]]: hold[k_].drop(z_, t_)
+                return hold[k_]
+            for r in range(A.promise):
+                for task in [int(t_) for t_ in A.tasks.split(',')]:
+                    for q in np.random.default_rng(100 * r + task).permutation(4):  # who goes first changes every round, the same in every arm
+                        q = int(q); M = action_map(q, np.asarray(TRS[AENV[q]]['actions']).shape[-1]); env_ = ENVS[AENV[q]]; np.random.seed(10000 + 1000 * r + 10 * task + q); ob, info = env_.reset(seed=10000 + 1000 * r + 10 * task + q, options=dict(task_id=task)); g = np.asarray(info['goal'], np.float32)[:2]
+                        done = False; n = 0; hist = []; own = q if mode == 'own' else 0; known_before = len(drops[own]); broke = 0; w = g; t = g; since = 0
+                        while not done:
+                            z = np.asarray(ob, np.float32)[:2]; hist.append(z); since += 1
+                            if since > 100 and max(np.linalg.norm(h - z) for h in hist[-100::10]) < 0.3 * REACH[q]:
+                                broke += 1; since = 0
+                                if mode != 'none':
+                                    d_ = (z.copy(), np.asarray(t, np.float32).copy())
+                                    if mode == 'random': L_ = np.linalg.norm(t - z); c_ = np.flatnonzero(np.abs(BL - L_) <= 1.0); i_ = int(rr_.choice(c_ if len(c_) else np.arange(len(BI)))); d_ = (NP[BI[i_]], NP[BJ[i_]])
+                                    drops[own].append(d_)
+                                    for k_, h_ in hold.items():
+                                        if k_[0] == own: h_.drop(*d_)
+                            if n % 5 == 0:
+                                if np.linalg.norm(g - z) <= REACH[q] and not any(np.linalg.norm(a_ - z) <= RAD and np.linalg.norm(b_ - g) <= RAD for a_, b_ in drops[own]): t = w = g
+                                else:
+                                    H_ = pmap(q, g); D_, p_ = H_.solve(); near = np.flatnonzero(np.linalg.norm(NP - z, axis=1) <= REACH[q]); t = g
+                                    if len(near):
+                                        cz_ = np.stack([c(z[None]) for c in COV], 1) > A.trust; h1 = local(z[None], NP[near], cz_, CN[near])[0]; gp_ = ~np.isfinite(h1); h1[gp_] = net_ok(onehop_net(z[None], NP[near]), z[None], NP[near])[0][gp_]
+                                        for a_, b_ in drops[own]:
+                                            if np.linalg.norm(a_ - z) <= RAD: h1[np.linalg.norm(NP[near] - b_, axis=1) <= RAD] = np.inf
+                                        tot = h1 + D_[near]; i_ = int(np.argmin(tot))
+                                        if tot[i_] < BIG:
+                                            a_ = int(near[i_])
+                                            while a_ != nN and np.linalg.norm(NP[a_] - z) <= 0.3 * REACH[q]: a_ = int(p_[a_])
+                                            t = g if a_ == nN else NP[a_]
+                                    L_ = np.linalg.norm(t - z); w = (z + (t - z) * min(1.0, REACH[q] / max(L_, 1e-6))).astype(np.float32)
+                            a = np.asarray(lowf(AG[q], np.asarray(ob, np.float32), w)); ob, _, term, trunc, info = env_.step(np.clip(M.T @ a, -1, 1)); done = term or trunc; n += 1
+                        trips.append(dict(round=r, task=task, agent=q, success=int(info['success']), steps=n, known_before=known_before, broke=broke, end=np.asarray(ob[:2], float).round(2).tolist()))
+                print(f"  promise {mode} round {r}: success {np.mean([x['success'] for x in trips if x['round'] == r]):.2f}, broken so far {sum(map(len, drops.values()))} ({time.time()-t0:.0f}s)", flush=True)
+            PR[mode] = dict(trips=trips, drops={str(j): [[np.asarray(a_, float).round(2).tolist(), np.asarray(b_, float).round(2).tolist()] for a_, b_ in v] for j, v in drops.items()})
+            res['promise'] = PR; res['reach'] = REACH; json.dump(res, open(os.path.join(ROOT, f'results/vstitch/vstitch{A.tag}_s{A.seed}.json'), 'w'), indent=1)
+        print('DONE', flush=True); sys.exit(0)
     res['control'] = {}; res['reach'] = REACH
     for arm in A.arms.split(','):
         if arm in ('vcentral', 'vcentral_hop', 'vcfit', 'vcstitch', 'vcstitch_h', 'vctable') and CEN is None: print('vcentral skipped: no pooled agent', flush=True); continue
