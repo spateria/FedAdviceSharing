@@ -1,0 +1,8 @@
+seed 0 different_classes_join nI 25 nG 25 456s | newcomer err before 0.216 | guard keeps 0.42 of update
+   nojB            existing worse 0.00 mean +0.19pt worst +2.0pt | newcomer err 0.212 gain kept 0.04
+   plain           existing worse 0.40 mean +1.09pt worst +6.0pt | newcomer err 0.111 gain kept 1.00
+   blend           existing worse 0.04 mean -0.32pt worst +2.0pt | newcomer err 0.159 gain kept 0.54
+   penalty_weak    existing worse 0.36 mean +1.68pt worst +6.0pt | newcomer err 0.122 gain kept 0.89
+   penalty_strong  existing worse 0.36 mean +1.33pt worst +4.7pt | newcomer err 0.148 gain kept 0.64
+   mask            existing worse 0.00 mean +0.05pt worst +1.3pt | newcomer err 0.213 gain kept 0.03
+   guard           existing worse 0.04 mean -0.29pt worst +2.0pt | newcomer err 0.149 gain kept 0.64

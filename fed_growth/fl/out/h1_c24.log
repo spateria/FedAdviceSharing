@@ -1,0 +1,33 @@
+c24 stages ['18-29', '30-37', '38-52', '53+'] clients per stage [43, 37, 37, 34] threshold 0.0
+seed 0 31s
+   source_only          target err 0.280 | source err 0.210 | per stage 0.210 0.240 0.244 0.280
+   direct               target err 0.430 | source err 0.328 | per stage 0.328 0.415 0.366 0.430
+   hop                  target err 0.418 | source err 0.312 | per stage 0.312 0.385 0.346 0.418
+   all_at_once          target err 0.431 | source err 0.329 | per stage 0.329 0.416 0.367 0.431
+   hop_source_stays     target err 0.283 | source err 0.215 | per stage 0.215 0.244 0.247 0.283
+   direct_source_stays  target err 0.277 | source err 0.216 | per stage 0.216 0.242 0.247 0.277
+   oracle_labels        target err 0.253 | source err 0.210 | per stage 0.210 0.228 0.240 0.253
+seed 1 31s
+   source_only          target err 0.281 | source err 0.211 | per stage 0.211 0.240 0.245 0.281
+   direct               target err 0.431 | source err 0.332 | per stage 0.332 0.418 0.368 0.431
+   hop                  target err 0.423 | source err 0.319 | per stage 0.319 0.401 0.356 0.423
+   all_at_once          target err 0.428 | source err 0.327 | per stage 0.327 0.414 0.365 0.428
+   hop_source_stays     target err 0.283 | source err 0.216 | per stage 0.216 0.240 0.248 0.283
+   direct_source_stays  target err 0.280 | source err 0.215 | per stage 0.215 0.240 0.247 0.280
+   oracle_labels        target err 0.252 | source err 0.209 | per stage 0.209 0.229 0.240 0.252
+seed 2 31s
+   source_only          target err 0.280 | source err 0.214 | per stage 0.214 0.238 0.246 0.280
+   direct               target err 0.433 | source err 0.333 | per stage 0.333 0.418 0.369 0.433
+   hop                  target err 0.430 | source err 0.327 | per stage 0.327 0.412 0.364 0.430
+   all_at_once          target err 0.432 | source err 0.332 | per stage 0.332 0.417 0.368 0.432
+   hop_source_stays     target err 0.281 | source err 0.216 | per stage 0.216 0.239 0.248 0.281
+   direct_source_stays  target err 0.281 | source err 0.217 | per stage 0.217 0.241 0.247 0.281
+   oracle_labels        target err 0.255 | source err 0.212 | per stage 0.212 0.226 0.242 0.255
+MEAN over seeds
+   source_only          target 0.280  source 0.212
+   direct               target 0.431  source 0.331
+   hop                  target 0.424  source 0.319
+   all_at_once          target 0.431  source 0.329
+   hop_source_stays     target 0.282  source 0.216
+   direct_source_stays  target 0.279  source 0.216
+   oracle_labels        target 0.253  source 0.210

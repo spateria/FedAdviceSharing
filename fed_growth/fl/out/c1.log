@@ -1,0 +1,90 @@
+seed 0 recording_date      nI 75 nG 76 sec 52
+   noise  vs no-join: mean +0.10pt  worse>1pt 0.040  >2pt 0.000  >5pt 0.000  better>1pt 0.013  worst +1.3pt
+   joinA  vs no-join: mean -0.13pt  worse>1pt 0.147  >2pt 0.053  >5pt 0.000  better>1pt 0.200  worst +2.7pt
+   joinB  vs no-join: mean -0.11pt  worse>1pt 0.187  >2pt 0.027  >5pt 0.000  better>1pt 0.253  worst +3.0pt
+   scr    vs no-join: mean -0.37pt  worse>1pt 0.187  >2pt 0.013  >5pt 0.000  better>1pt 0.240  worst +2.1pt
+   incumbent err {'M1': 0.2219, 'nojA': 0.2202, 'nojB': 0.2211, 'joinA': 0.2189, 'joinB': 0.2191, 'scr': 0.2165} | newcomer err {'M1': 0.2414, 'joinA': 0.2321, 'scr': 0.2266}
+seed 0 random              nI 75 nG 76 sec 48
+   noise  vs no-join: mean +0.09pt  worse>1pt 0.080  >2pt 0.000  >5pt 0.000  better>1pt 0.000  worst +1.8pt
+   joinA  vs no-join: mean -0.00pt  worse>1pt 0.187  >2pt 0.040  >5pt 0.000  better>1pt 0.160  worst +4.2pt
+   joinB  vs no-join: mean +0.05pt  worse>1pt 0.173  >2pt 0.027  >5pt 0.000  better>1pt 0.120  worst +3.8pt
+   scr    vs no-join: mean -0.21pt  worse>1pt 0.200  >2pt 0.093  >5pt 0.000  better>1pt 0.253  worst +3.9pt
+   incumbent err {'M1': 0.2207, 'nojA': 0.218, 'nojB': 0.2189, 'joinA': 0.2179, 'joinB': 0.2185, 'scr': 0.2159} | newcomer err {'M1': 0.2445, 'joinA': 0.2307, 'scr': 0.2251}
+seed 0 age_young_then_old  nI 80 nG 71 sec 46
+   noise  vs no-join: mean +0.06pt  worse>1pt 0.000  >2pt 0.000  >5pt 0.000  better>1pt 0.013  worst +1.0pt
+   joinA  vs no-join: mean -0.09pt  worse>1pt 0.100  >2pt 0.025  >5pt 0.000  better>1pt 0.175  worst +3.9pt
+   joinB  vs no-join: mean -0.05pt  worse>1pt 0.125  >2pt 0.037  >5pt 0.000  better>1pt 0.188  worst +3.5pt
+   scr    vs no-join: mean -0.16pt  worse>1pt 0.138  >2pt 0.050  >5pt 0.013  better>1pt 0.212  worst +5.1pt
+   incumbent err {'M1': 0.2135, 'nojA': 0.2106, 'nojB': 0.2112, 'joinA': 0.2097, 'joinB': 0.21, 'scr': 0.209} | newcomer err {'M1': 0.2541, 'joinA': 0.2418, 'scr': 0.2355}
+seed 0 age_old_then_young  nI 71 nG 80 sec 50
+   noise  vs no-join: mean +0.02pt  worse>1pt 0.014  >2pt 0.000  >5pt 0.000  better>1pt 0.014  worst +1.1pt
+   joinA  vs no-join: mean +0.12pt  worse>1pt 0.239  >2pt 0.056  >5pt 0.000  better>1pt 0.211  worst +4.4pt
+   joinB  vs no-join: mean +0.12pt  worse>1pt 0.225  >2pt 0.056  >5pt 0.000  better>1pt 0.155  worst +3.3pt
+   scr    vs no-join: mean -0.13pt  worse>1pt 0.211  >2pt 0.042  >5pt 0.000  better>1pt 0.268  worst +3.5pt
+   incumbent err {'M1': 0.2382, 'nojA': 0.2353, 'nojB': 0.2355, 'joinA': 0.2365, 'joinB': 0.2365, 'scr': 0.2341} | newcomer err {'M1': 0.2276, 'joinA': 0.2157, 'scr': 0.2068}
+seed 0 sex_F_then_M        nI 99 nG 52 sec 40
+   noise  vs no-join: mean +0.09pt  worse>1pt 0.061  >2pt 0.010  >5pt 0.000  better>1pt 0.030  worst +2.0pt
+   joinA  vs no-join: mean -0.03pt  worse>1pt 0.141  >2pt 0.000  >5pt 0.000  better>1pt 0.131  worst +1.8pt
+   joinB  vs no-join: mean -0.01pt  worse>1pt 0.101  >2pt 0.010  >5pt 0.000  better>1pt 0.111  worst +2.3pt
+   scr    vs no-join: mean -0.09pt  worse>1pt 0.101  >2pt 0.040  >5pt 0.000  better>1pt 0.162  worst +3.9pt
+   incumbent err {'M1': 0.2202, 'nojA': 0.2173, 'nojB': 0.2182, 'joinA': 0.217, 'joinB': 0.2172, 'scr': 0.2164} | newcomer err {'M1': 0.2594, 'joinA': 0.2437, 'scr': 0.2374}
+seed 1 recording_date      nI 75 nG 76 sec 48
+   noise  vs no-join: mean +0.00pt  worse>1pt 0.027  >2pt 0.000  >5pt 0.000  better>1pt 0.000  worst +1.3pt
+   joinA  vs no-join: mean -0.21pt  worse>1pt 0.160  >2pt 0.040  >5pt 0.000  better>1pt 0.280  worst +2.6pt
+   joinB  vs no-join: mean -0.20pt  worse>1pt 0.120  >2pt 0.013  >5pt 0.000  better>1pt 0.280  worst +2.3pt
+   scr    vs no-join: mean -0.49pt  worse>1pt 0.147  >2pt 0.013  >5pt 0.000  better>1pt 0.333  worst +2.3pt
+   incumbent err {'M1': 0.2225, 'nojA': 0.2202, 'nojB': 0.2202, 'joinA': 0.2181, 'joinB': 0.2181, 'scr': 0.2152} | newcomer err {'M1': 0.2406, 'joinA': 0.2281, 'scr': 0.222}
+seed 1 random              nI 75 nG 76 sec 48
+   noise  vs no-join: mean -0.08pt  worse>1pt 0.040  >2pt 0.013  >5pt 0.000  better>1pt 0.053  worst +2.4pt
+   joinA  vs no-join: mean +0.09pt  worse>1pt 0.213  >2pt 0.053  >5pt 0.013  better>1pt 0.147  worst +6.7pt
+   joinB  vs no-join: mean +0.06pt  worse>1pt 0.200  >2pt 0.067  >5pt 0.013  better>1pt 0.120  worst +7.1pt
+   scr    vs no-join: mean -0.28pt  worse>1pt 0.173  >2pt 0.093  >5pt 0.013  better>1pt 0.267  worst +8.5pt
+   incumbent err {'M1': 0.2306, 'nojA': 0.2279, 'nojB': 0.2271, 'joinA': 0.2288, 'joinB': 0.2285, 'scr': 0.2251} | newcomer err {'M1': 0.2299, 'joinA': 0.2166, 'scr': 0.2109}
+seed 1 age_young_then_old  nI 80 nG 71 sec 46
+   noise  vs no-join: mean -0.03pt  worse>1pt 0.013  >2pt 0.000  >5pt 0.000  better>1pt 0.025  worst +1.1pt
+   joinA  vs no-join: mean -0.12pt  worse>1pt 0.138  >2pt 0.025  >5pt 0.000  better>1pt 0.212  worst +2.9pt
+   joinB  vs no-join: mean -0.03pt  worse>1pt 0.150  >2pt 0.050  >5pt 0.000  better>1pt 0.188  worst +3.9pt
+   scr    vs no-join: mean -0.31pt  worse>1pt 0.138  >2pt 0.075  >5pt 0.000  better>1pt 0.312  worst +3.4pt
+   incumbent err {'M1': 0.2124, 'nojA': 0.2098, 'nojB': 0.2095, 'joinA': 0.2086, 'joinB': 0.2095, 'scr': 0.2067} | newcomer err {'M1': 0.2543, 'joinA': 0.2393, 'scr': 0.2323}
+seed 1 age_old_then_young  nI 71 nG 80 sec 49
+   noise  vs no-join: mean -0.05pt  worse>1pt 0.042  >2pt 0.014  >5pt 0.000  better>1pt 0.014  worst +2.2pt
+   joinA  vs no-join: mean +0.02pt  worse>1pt 0.155  >2pt 0.070  >5pt 0.000  better>1pt 0.183  worst +4.4pt
+   joinB  vs no-join: mean +0.01pt  worse>1pt 0.169  >2pt 0.070  >5pt 0.000  better>1pt 0.155  worst +4.1pt
+   scr    vs no-join: mean -0.45pt  worse>1pt 0.099  >2pt 0.028  >5pt 0.000  better>1pt 0.324  worst +4.8pt
+   incumbent err {'M1': 0.2374, 'nojA': 0.2347, 'nojB': 0.2342, 'joinA': 0.235, 'joinB': 0.2348, 'scr': 0.2303} | newcomer err {'M1': 0.2267, 'joinA': 0.2129, 'scr': 0.2055}
+seed 1 sex_F_then_M        nI 99 nG 52 sec 40
+   noise  vs no-join: mean -0.11pt  worse>1pt 0.030  >2pt 0.000  >5pt 0.000  better>1pt 0.071  worst +1.6pt
+   joinA  vs no-join: mean -0.15pt  worse>1pt 0.051  >2pt 0.000  >5pt 0.000  better>1pt 0.152  worst +1.5pt
+   joinB  vs no-join: mean -0.15pt  worse>1pt 0.101  >2pt 0.000  >5pt 0.000  better>1pt 0.172  worst +1.8pt
+   scr    vs no-join: mean -0.26pt  worse>1pt 0.111  >2pt 0.000  >5pt 0.000  better>1pt 0.202  worst +1.9pt
+   incumbent err {'M1': 0.2174, 'nojA': 0.2166, 'nojB': 0.2156, 'joinA': 0.2151, 'joinB': 0.2151, 'scr': 0.214} | newcomer err {'M1': 0.2554, 'joinA': 0.2416, 'scr': 0.2368}
+seed 2 recording_date      nI 75 nG 76 sec 48
+   noise  vs no-join: mean -0.01pt  worse>1pt 0.000  >2pt 0.000  >5pt 0.000  better>1pt 0.053  worst +0.8pt
+   joinA  vs no-join: mean -0.15pt  worse>1pt 0.120  >2pt 0.040  >5pt 0.000  better>1pt 0.240  worst +2.5pt
+   joinB  vs no-join: mean -0.15pt  worse>1pt 0.187  >2pt 0.027  >5pt 0.000  better>1pt 0.240  worst +2.2pt
+   scr    vs no-join: mean -0.50pt  worse>1pt 0.133  >2pt 0.053  >5pt 0.000  better>1pt 0.333  worst +3.7pt
+   incumbent err {'M1': 0.2227, 'nojA': 0.2199, 'nojB': 0.2198, 'joinA': 0.2184, 'joinB': 0.2184, 'scr': 0.2149} | newcomer err {'M1': 0.2414, 'joinA': 0.2283, 'scr': 0.2213}
+seed 2 random              nI 75 nG 76 sec 48
+   noise  vs no-join: mean -0.07pt  worse>1pt 0.000  >2pt 0.000  >5pt 0.000  better>1pt 0.000  worst +0.8pt
+   joinA  vs no-join: mean +0.11pt  worse>1pt 0.160  >2pt 0.027  >5pt 0.000  better>1pt 0.107  worst +2.9pt
+   joinB  vs no-join: mean +0.18pt  worse>1pt 0.120  >2pt 0.040  >5pt 0.000  better>1pt 0.053  worst +2.3pt
+   scr    vs no-join: mean -0.26pt  worse>1pt 0.120  >2pt 0.027  >5pt 0.000  better>1pt 0.253  worst +2.5pt
+   incumbent err {'M1': 0.2338, 'nojA': 0.2315, 'nojB': 0.2308, 'joinA': 0.2326, 'joinB': 0.2334, 'scr': 0.2289} | newcomer err {'M1': 0.2243, 'joinA': 0.2136, 'scr': 0.2067}
+seed 2 age_young_then_old  nI 80 nG 71 sec 45
+   noise  vs no-join: mean -0.01pt  worse>1pt 0.037  >2pt 0.013  >5pt 0.000  better>1pt 0.025  worst +2.3pt
+   joinA  vs no-join: mean -0.18pt  worse>1pt 0.113  >2pt 0.013  >5pt 0.000  better>1pt 0.188  worst +2.4pt
+   joinB  vs no-join: mean -0.24pt  worse>1pt 0.100  >2pt 0.000  >5pt 0.000  better>1pt 0.237  worst +1.9pt
+   scr    vs no-join: mean -0.34pt  worse>1pt 0.087  >2pt 0.013  >5pt 0.000  better>1pt 0.287  worst +2.3pt
+   incumbent err {'M1': 0.2137, 'nojA': 0.2099, 'nojB': 0.2098, 'joinA': 0.2081, 'joinB': 0.2075, 'scr': 0.2064} | newcomer err {'M1': 0.2534, 'joinA': 0.2411, 'scr': 0.2343}
+seed 2 age_old_then_young  nI 71 nG 80 sec 49
+   noise  vs no-join: mean +0.01pt  worse>1pt 0.014  >2pt 0.000  >5pt 0.000  better>1pt 0.014  worst +1.2pt
+   joinA  vs no-join: mean -0.05pt  worse>1pt 0.127  >2pt 0.056  >5pt 0.000  better>1pt 0.225  worst +2.8pt
+   joinB  vs no-join: mean +0.03pt  worse>1pt 0.239  >2pt 0.042  >5pt 0.000  better>1pt 0.225  worst +4.1pt
+   scr    vs no-join: mean -0.25pt  worse>1pt 0.183  >2pt 0.014  >5pt 0.000  better>1pt 0.296  worst +3.6pt
+   incumbent err {'M1': 0.2375, 'nojA': 0.2348, 'nojB': 0.2349, 'joinA': 0.2343, 'joinB': 0.235, 'scr': 0.2323} | newcomer err {'M1': 0.226, 'joinA': 0.2123, 'scr': 0.2054}
+seed 2 sex_F_then_M        nI 99 nG 52 sec 40
+   noise  vs no-join: mean +0.00pt  worse>1pt 0.030  >2pt 0.000  >5pt 0.000  better>1pt 0.010  worst +1.5pt
+   joinA  vs no-join: mean -0.04pt  worse>1pt 0.081  >2pt 0.010  >5pt 0.000  better>1pt 0.101  worst +2.9pt
+   joinB  vs no-join: mean -0.12pt  worse>1pt 0.091  >2pt 0.020  >5pt 0.000  better>1pt 0.091  worst +2.6pt
+   scr    vs no-join: mean -0.22pt  worse>1pt 0.111  >2pt 0.030  >5pt 0.000  better>1pt 0.152  worst +3.7pt
+   incumbent err {'M1': 0.2195, 'nojA': 0.2165, 'nojB': 0.2165, 'joinA': 0.2161, 'joinB': 0.2153, 'scr': 0.2143} | newcomer err {'M1': 0.2575, 'joinA': 0.2423, 'scr': 0.2384}

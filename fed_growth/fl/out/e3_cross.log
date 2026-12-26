@@ -1,0 +1,4 @@
+HID 512 cross_domain nI 157 nG 157 sec 135
+  incumbent mean MSE {'M1': 0.1472, 'noj': 0.1468, 'join': 0.1558}
+  join vs no-join: mean +0.0860  worse>2% 0.911  >5% 0.783  >10% 0.312  worst +0.295
+  newcomer mean MSE M1 0.4835 join 0.3905

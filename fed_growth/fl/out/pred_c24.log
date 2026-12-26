@@ -1,0 +1,15 @@
+c24 0 recording_date nI 75 harmed share 0.147 gradient_conflict: rho +0.23 auc 0.43 | probe_val_change: rho +0.24 auc 0.52 | feature_distance: rho -0.22 auc 0.35 | error_before_join: rho -0.15 auc 0.39 | disagreement_after_probe: rho -0.22 auc 0.43
+c24 0 random nI 75 harmed share 0.187 gradient_conflict: rho +0.37 auc 0.73 | probe_val_change: rho +0.32 auc 0.74 | feature_distance: rho -0.09 auc 0.44 | error_before_join: rho +0.02 auc 0.52 | disagreement_after_probe: rho -0.08 auc 0.50
+c24 0 younger_join_older nI 71 harmed share 0.239 gradient_conflict: rho +0.38 auc 0.78 | probe_val_change: rho +0.65 auc 0.85 | feature_distance: rho +0.11 auc 0.62 | error_before_join: rho -0.16 auc 0.56 | disagreement_after_probe: rho +0.16 auc 0.70
+c24 1 recording_date nI 75 harmed share 0.160 gradient_conflict: rho +0.39 auc 0.65 | probe_val_change: rho +0.30 auc 0.53 | feature_distance: rho -0.14 auc 0.47 | error_before_join: rho -0.25 auc 0.37 | disagreement_after_probe: rho -0.20 auc 0.44
+c24 1 random nI 75 harmed share 0.213 gradient_conflict: rho +0.26 auc 0.72 | probe_val_change: rho +0.48 auc 0.78 | feature_distance: rho +0.17 auc 0.52 | error_before_join: rho -0.03 auc 0.49 | disagreement_after_probe: rho +0.29 auc 0.70
+c24 1 younger_join_older nI 71 harmed share 0.155 gradient_conflict: rho +0.38 auc 0.76 | probe_val_change: rho +0.65 auc 0.79 | feature_distance: rho +0.21 auc 0.71 | error_before_join: rho -0.15 auc 0.49 | disagreement_after_probe: rho +0.14 auc 0.70
+c24 2 recording_date nI 75 harmed share 0.120 gradient_conflict: rho +0.13 auc 0.60 | probe_val_change: rho +0.26 auc 0.52 | feature_distance: rho -0.07 auc 0.55 | error_before_join: rho -0.16 auc 0.50 | disagreement_after_probe: rho -0.04 auc 0.60
+c24 2 random nI 75 harmed share 0.160 gradient_conflict: rho +0.25 auc 0.70 | probe_val_change: rho +0.48 auc 0.77 | feature_distance: rho -0.03 auc 0.44 | error_before_join: rho +0.01 auc 0.48 | disagreement_after_probe: rho +0.11 auc 0.63
+c24 2 younger_join_older nI 71 harmed share 0.127 gradient_conflict: rho +0.40 auc 0.86 | probe_val_change: rho +0.55 auc 0.86 | feature_distance: rho +0.15 auc 0.67 | error_before_join: rho -0.12 auc 0.55 | disagreement_after_probe: rho +0.18 auc 0.77
+MEAN over runs
+  gradient_conflict          spearman +0.31  auc 0.69
+  probe_val_change           spearman +0.44  auc 0.71
+  feature_distance           spearman +0.01  auc 0.53
+  error_before_join          spearman -0.11  auc 0.48
+  disagreement_after_probe   spearman +0.04  auc 0.61

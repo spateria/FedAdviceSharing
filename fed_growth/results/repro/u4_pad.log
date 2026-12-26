@@ -1,0 +1,21 @@
+cmd: python3 -I fl/code/u4.py /home/shubhamp/fl_work/fed_growth/fl pad 3 | commit c177ded | start 2026-12-14T01:23:34+08:00
+/home/shubhamp/anaconda3/lib/python3.9/site-packages/pandas/core/computation/expressions.py:21: UserWarning: Pandas requires version '2.8.4' or newer of 'numexpr' (version '2.7.3' currently installed).
+  from pandas.core.computation.check import NUMEXPR_INSTALLED
+/home/shubhamp/anaconda3/lib/python3.9/site-packages/pandas/core/arrays/masked.py:61: UserWarning: Pandas requires version '1.3.6' or newer of 'bottleneck' (version '1.3.2' currently installed).
+  from pandas.core import (
+seed 0 existing 12 adversarial newcomers 3 | noise 0.00 | existing err 0.055
+  attack flip     none 0.42 (+3.7pt) | blend 0.08 (+0.6pt) | penalty 0.42 (+4.1pt) | median 0.42 (+4.1pt) | guard 0.17 (+0.1pt) | guard_clip 0.00 (-0.1pt) [46s]
+  attack reverse  none 1.00 (+27.5pt) | blend 1.00 (+26.7pt) | penalty 0.92 (+26.1pt) | median 0.50 (+5.2pt) | guard 1.00 (+5.9pt) | guard_clip 0.42 (+0.7pt) [78s]
+  attack noise    none 0.50 (+1.3pt) | blend 0.25 (+0.6pt) | penalty 0.42 (+0.7pt) | median 0.42 (+1.6pt) | guard 0.50 (+1.2pt) | guard_clip 0.00 (+0.1pt) [109s]
+seed 1 existing 12 adversarial newcomers 3 | noise 0.08 | existing err 0.060
+  attack flip     none 0.83 (+4.8pt) | blend 0.17 (+0.2pt) | penalty 0.83 (+4.7pt) | median 0.50 (+2.9pt) | guard 0.17 (-0.1pt) | guard_clip 0.00 (-0.0pt) [49s]
+  attack reverse  none 1.00 (+35.9pt) | blend 0.92 (+27.4pt) | penalty 0.92 (+28.3pt) | median 0.42 (+2.4pt) | guard 0.92 (+4.3pt) | guard_clip 0.08 (+0.0pt) [83s]
+  attack noise    none 0.33 (+0.7pt) | blend 0.17 (+0.4pt) | penalty 0.25 (+0.5pt) | median 0.42 (+1.7pt) | guard 0.25 (+0.6pt) | guard_clip 0.00 (-0.1pt) [116s]
+seed 2 existing 12 adversarial newcomers 3 | noise 0.00 | existing err 0.066
+  attack flip     none 0.58 (+3.5pt) | blend 0.17 (+0.1pt) | penalty 0.83 (+4.6pt) | median 0.50 (+2.1pt) | guard 0.17 (-0.5pt) | guard_clip 0.17 (-0.5pt) [47s]
+  attack reverse  none 1.00 (+28.1pt) | blend 1.00 (+18.3pt) | penalty 1.00 (+22.1pt) | median 0.42 (+1.9pt) | guard 1.00 (+5.4pt) | guard_clip 0.08 (+0.0pt) [80s]
+  attack noise    none 0.42 (+0.5pt) | blend 0.08 (+0.1pt) | penalty 0.25 (+0.5pt) | median 0.42 (+1.1pt) | guard 0.08 (+0.3pt) | guard_clip 0.00 (+0.0pt) [115s]
+
+real	5m41.088s
+user	16m54.232s
+sys	63m54.457s

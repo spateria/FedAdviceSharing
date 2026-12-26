@@ -1,0 +1,81 @@
+seed 0 random_half nI 12 nG 12 71s
+   STAGE A  newcomer err: shared norm 0.294 | own norm, same model 0.295 | own norm everywhere 0.327   (existing sites err: shared norm 0.061, own norm 0.037)
+   nojB           existing: mean +0.04pt worse 0.00 worst +0.7pt | newcomer err 0.295 | update kept 1.00
+   entropy        existing: mean +1.54pt worse 0.33 worst +9.0pt | newcomer err 0.290 | update kept 1.00
+   entropy_guard  existing: mean -0.52pt worse 0.08 worst +1.5pt | newcomer err 0.262 | update kept 0.58
+   pseudo_guard   existing: mean -0.34pt worse 0.17 worst +1.9pt | newcomer err 0.271 | update kept 0.64
+   own-norm nojB          existing: mean -0.01pt worse 0.00 worst +0.4pt | newcomer err 0.322
+   own-norm labelled      existing: mean +2.71pt worse 0.67 worst +8.9pt | newcomer err 0.058
+   own-norm entropy_guard existing: mean -0.09pt worse 0.08 worst +1.0pt | newcomer err 0.309
+seed 0 new_machines nI 12 nG 12 70s
+   STAGE A  newcomer err: shared norm 0.480 | own norm, same model 0.581 | own norm everywhere 0.529   (existing sites err: shared norm 0.010, own norm 0.009)
+   nojB           existing: mean +0.01pt worse 0.00 worst +0.2pt | newcomer err 0.481 | update kept 1.00
+   entropy        existing: mean +0.48pt worse 0.08 worst +3.5pt | newcomer err 0.457 | update kept 1.00
+   entropy_guard  existing: mean -0.06pt worse 0.00 worst +0.3pt | newcomer err 0.458 | update kept 0.59
+   pseudo_guard   existing: mean -0.07pt worse 0.00 worst +0.2pt | newcomer err 0.460 | update kept 0.64
+   own-norm nojB          existing: mean +0.01pt worse 0.00 worst +0.2pt | newcomer err 0.529
+   own-norm labelled      existing: mean +3.83pt worse 0.58 worst +15.4pt | newcomer err 0.095
+   own-norm entropy_guard existing: mean -0.00pt worse 0.00 worst +0.5pt | newcomer err 0.489
+seed 0 slow_speed_joins nI 18 nG 6 55s
+   STAGE A  newcomer err: shared norm 0.692 | own norm, same model 0.403 | own norm everywhere 0.306   (existing sites err: shared norm 0.058, own norm 0.028)
+   nojB           existing: mean +0.11pt worse 0.11 worst +1.8pt | newcomer err 0.689 | update kept 1.00
+   entropy        existing: mean +0.18pt worse 0.22 worst +3.3pt | newcomer err 0.692 | update kept 1.00
+   entropy_guard  existing: mean +0.08pt worse 0.22 worst +1.4pt | newcomer err 0.692 | update kept 0.54
+   pseudo_guard   existing: mean +0.08pt worse 0.17 worst +1.4pt | newcomer err 0.691 | update kept 0.55
+   own-norm nojB          existing: mean -0.01pt worse 0.00 worst +0.5pt | newcomer err 0.304
+   own-norm labelled      existing: mean +0.48pt worse 0.28 worst +2.3pt | newcomer err 0.155
+   own-norm entropy_guard existing: mean +0.00pt worse 0.06 worst +1.0pt | newcomer err 0.241
+seed 1 random_half nI 12 nG 12 68s
+   STAGE A  newcomer err: shared norm 0.214 | own norm, same model 0.240 | own norm everywhere 0.155   (existing sites err: shared norm 0.064, own norm 0.042)
+   nojB           existing: mean +0.09pt worse 0.08 worst +1.8pt | newcomer err 0.213 | update kept 1.00
+   entropy        existing: mean +0.73pt worse 0.25 worst +7.5pt | newcomer err 0.203 | update kept 1.00
+   entropy_guard  existing: mean -0.11pt worse 0.00 worst +1.0pt | newcomer err 0.195 | update kept 0.68
+   pseudo_guard   existing: mean -0.02pt worse 0.08 worst +1.5pt | newcomer err 0.198 | update kept 0.73
+   own-norm nojB          existing: mean -0.02pt worse 0.00 worst +0.2pt | newcomer err 0.157
+   own-norm labelled      existing: mean +0.91pt worse 0.50 worst +5.4pt | newcomer err 0.062
+   own-norm entropy_guard existing: mean +0.21pt worse 0.17 worst +2.5pt | newcomer err 0.130
+seed 1 new_machines nI 12 nG 12 72s
+   STAGE A  newcomer err: shared norm 0.472 | own norm, same model 0.569 | own norm everywhere 0.518   (existing sites err: shared norm 0.010, own norm 0.008)
+   nojB           existing: mean -0.02pt worse 0.00 worst +0.2pt | newcomer err 0.473 | update kept 1.00
+   entropy        existing: mean +0.69pt worse 0.25 worst +2.6pt | newcomer err 0.448 | update kept 1.00
+   entropy_guard  existing: mean +0.03pt worse 0.08 worst +1.3pt | newcomer err 0.445 | update kept 0.52
+   pseudo_guard   existing: mean +0.09pt worse 0.00 worst +0.7pt | newcomer err 0.452 | update kept 0.59
+   own-norm nojB          existing: mean +0.01pt worse 0.00 worst +0.1pt | newcomer err 0.520
+   own-norm labelled      existing: mean +4.47pt worse 0.67 worst +16.8pt | newcomer err 0.087
+   own-norm entropy_guard existing: mean +0.11pt worse 0.00 worst +0.6pt | newcomer err 0.501
+seed 1 slow_speed_joins nI 18 nG 6 49s
+   STAGE A  newcomer err: shared norm 0.693 | own norm, same model 0.377 | own norm everywhere 0.287   (existing sites err: shared norm 0.061, own norm 0.029)
+   nojB           existing: mean -0.00pt worse 0.11 worst +2.3pt | newcomer err 0.683 | update kept 1.00
+   entropy        existing: mean +0.32pt worse 0.11 worst +5.6pt | newcomer err 0.692 | update kept 1.00
+   entropy_guard  existing: mean +0.07pt worse 0.17 worst +4.8pt | newcomer err 0.692 | update kept 0.60
+   pseudo_guard   existing: mean +0.04pt worse 0.17 worst +4.8pt | newcomer err 0.691 | update kept 0.62
+   own-norm nojB          existing: mean -0.02pt worse 0.00 worst +0.5pt | newcomer err 0.287
+   own-norm labelled      existing: mean +0.55pt worse 0.33 worst +2.8pt | newcomer err 0.143
+   own-norm entropy_guard existing: mean +0.11pt worse 0.00 worst +0.7pt | newcomer err 0.242
+seed 2 random_half nI 12 nG 12 62s
+   STAGE A  newcomer err: shared norm 0.190 | own norm, same model 0.280 | own norm everywhere 0.165   (existing sites err: shared norm 0.072, own norm 0.053)
+   nojB           existing: mean -0.01pt worse 0.00 worst +0.6pt | newcomer err 0.194 | update kept 1.00
+   entropy        existing: mean +0.64pt worse 0.33 worst +3.1pt | newcomer err 0.166 | update kept 1.00
+   entropy_guard  existing: mean +0.08pt worse 0.08 worst +1.2pt | newcomer err 0.166 | update kept 0.63
+   pseudo_guard   existing: mean +0.19pt worse 0.08 worst +1.2pt | newcomer err 0.172 | update kept 0.67
+   own-norm nojB          existing: mean +0.02pt worse 0.00 worst +0.5pt | newcomer err 0.167
+   own-norm labelled      existing: mean +0.84pt worse 0.25 worst +6.5pt | newcomer err 0.059
+   own-norm entropy_guard existing: mean -0.01pt worse 0.08 worst +1.2pt | newcomer err 0.130
+seed 2 new_machines nI 12 nG 12 62s
+   STAGE A  newcomer err: shared norm 0.476 | own norm, same model 0.560 | own norm everywhere 0.519   (existing sites err: shared norm 0.009, own norm 0.009)
+   nojB           existing: mean +0.00pt worse 0.00 worst +0.2pt | newcomer err 0.477 | update kept 1.00
+   entropy        existing: mean +0.65pt worse 0.17 worst +3.4pt | newcomer err 0.448 | update kept 1.00
+   entropy_guard  existing: mean +0.03pt worse 0.00 worst +0.6pt | newcomer err 0.442 | update kept 0.57
+   pseudo_guard   existing: mean +0.07pt worse 0.00 worst +0.6pt | newcomer err 0.452 | update kept 0.63
+   own-norm nojB          existing: mean +0.01pt worse 0.00 worst +0.1pt | newcomer err 0.524
+   own-norm labelled      existing: mean +4.48pt worse 0.67 worst +18.0pt | newcomer err 0.092
+   own-norm entropy_guard existing: mean +0.11pt worse 0.00 worst +0.7pt | newcomer err 0.492
+seed 2 slow_speed_joins nI 18 nG 6 49s
+   STAGE A  newcomer err: shared norm 0.628 | own norm, same model 0.380 | own norm everywhere 0.291   (existing sites err: shared norm 0.064, own norm 0.032)
+   nojB           existing: mean -0.06pt worse 0.00 worst +0.8pt | newcomer err 0.619 | update kept 1.00
+   entropy        existing: mean +0.14pt worse 0.11 worst +4.7pt | newcomer err 0.687 | update kept 1.00
+   entropy_guard  existing: mean -0.07pt worse 0.06 worst +2.3pt | newcomer err 0.686 | update kept 0.56
+   pseudo_guard   existing: mean -0.09pt worse 0.06 worst +2.0pt | newcomer err 0.675 | update kept 0.59
+   own-norm nojB          existing: mean +0.00pt worse 0.00 worst +1.0pt | newcomer err 0.288
+   own-norm labelled      existing: mean +0.82pt worse 0.39 worst +3.1pt | newcomer err 0.147
+   own-norm entropy_guard existing: mean +0.20pt worse 0.06 worst +2.2pt | newcomer err 0.238

@@ -1,0 +1,30 @@
+seed 0 random nI 75 nG 76 170s | newcomer err before 0.245
+   nojB      existing: mean +0.10pt worse 0.08 better 0.00 worst +1.8pt | newcomer err 0.245
+   labelled  existing: mean -0.00pt worse 0.19 better 0.16 worst +4.2pt | newcomer err 0.231
+   pseudoA   existing: mean +0.64pt worse 0.28 better 0.08 worst +9.8pt | newcomer err 0.244
+   pseudoB   existing: mean +0.71pt worse 0.33 better 0.08 worst +8.6pt | newcomer err 0.244
+   entropy   existing: mean +1.26pt worse 0.51 better 0.13 worst +13.2pt | newcomer err 0.248
+   gated     existing: mean +0.83pt worse 0.43 better 0.11 worst +11.1pt | newcomer err 0.245
+   pseudo-label rerun correlation 0.93
+   sp:nojB     existing: mean +0.05pt worse 0.04 better 0.00 worst +1.3pt | newcomer err 0.243 (before 0.244)
+   sp:selfpred existing: mean -0.09pt worse 0.00 better 0.00 worst +0.7pt | newcomer err 0.243 (before 0.244)
+seed 0 later_recordings nI 75 nG 76 168s | newcomer err before 0.241
+   nojB      existing: mean +0.10pt worse 0.04 better 0.01 worst +1.3pt | newcomer err 0.240
+   labelled  existing: mean -0.13pt worse 0.16 better 0.20 worst +2.7pt | newcomer err 0.232
+   pseudoA   existing: mean +0.50pt worse 0.39 better 0.12 worst +3.0pt | newcomer err 0.239
+   pseudoB   existing: mean +0.49pt worse 0.35 better 0.11 worst +2.7pt | newcomer err 0.240
+   entropy   existing: mean +1.14pt worse 0.53 better 0.12 worst +5.7pt | newcomer err 0.242
+   gated     existing: mean +0.68pt worse 0.48 better 0.12 worst +4.4pt | newcomer err 0.239
+   pseudo-label rerun correlation 0.97
+   sp:nojB     existing: mean +0.08pt worse 0.04 better 0.01 worst +1.5pt | newcomer err 0.240 (before 0.241)
+   sp:selfpred existing: mean +0.04pt worse 0.03 better 0.03 worst +1.9pt | newcomer err 0.240 (before 0.241)
+seed 0 older_join_younger nI 80 nG 71 156s | newcomer err before 0.254
+   nojB      existing: mean +0.06pt worse 0.00 better 0.01 worst +1.0pt | newcomer err 0.253
+   labelled  existing: mean -0.09pt worse 0.10 better 0.17 worst +3.9pt | newcomer err 0.242
+   pseudoA   existing: mean +0.43pt worse 0.29 better 0.09 worst +2.8pt | newcomer err 0.256
+   pseudoB   existing: mean +0.47pt worse 0.34 better 0.05 worst +3.2pt | newcomer err 0.256
+   entropy   existing: mean +0.97pt worse 0.53 better 0.11 worst +4.6pt | newcomer err 0.262
+   gated     existing: mean +0.60pt worse 0.34 better 0.10 worst +3.5pt | newcomer err 0.258
+   pseudo-label rerun correlation 0.95
+   sp:nojB     existing: mean +0.05pt worse 0.01 better 0.00 worst +1.0pt | newcomer err 0.253 (before 0.253)
+   sp:selfpred existing: mean +0.09pt worse 0.00 better 0.00 worst +0.9pt | newcomer err 0.253 (before 0.253)

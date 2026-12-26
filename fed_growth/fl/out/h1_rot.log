@@ -1,0 +1,17 @@
+rot stages ['0 deg', '15', '30', '45', '60 deg'] clients per stage [8, 8, 8, 8, 8] threshold 0.0
+seed 0 511s
+   source_only          target err 0.870 | source err 0.172 | per stage 0.172 0.481 0.684 0.806 0.870
+   direct               target err 0.909 | source err 0.253 | per stage 0.253 0.575 0.758 0.872 0.909
+   hop                  target err 0.790 | source err 0.355 | per stage 0.355 0.547 0.624 0.706 0.790
+   all_at_once          target err 0.797 | source err 0.367 | per stage 0.367 0.551 0.626 0.720 0.797
+   hop_source_stays     target err 0.771 | source err 0.175 | per stage 0.175 0.526 0.664 0.742 0.771
+   direct_source_stays  target err 0.889 | source err 0.170 | per stage 0.170 0.473 0.723 0.865 0.889
+   oracle_labels        target err 0.155 | source err 0.172 | per stage 0.172 0.497 0.641 0.510 0.155
+seed 1 414s
+   source_only          target err 0.880 | source err 0.158 | per stage 0.158 0.502 0.678 0.767 0.880
+   direct               target err 0.832 | source err 0.217 | per stage 0.217 0.514 0.675 0.761 0.832
+   hop                  target err 0.778 | source err 0.396 | per stage 0.396 0.586 0.638 0.657 0.778
+   all_at_once          target err 0.797 | source err 0.366 | per stage 0.366 0.582 0.641 0.707 0.797
+   hop_source_stays     target err 0.782 | source err 0.160 | per stage 0.160 0.546 0.667 0.673 0.782
+   direct_source_stays  target err 0.837 | source err 0.153 | per stage 0.153 0.498 0.677 0.780 0.837
+   oracle_labels        target err 0.170 | source err 0.164 | per stage 0.164 0.527 0.682 0.518 0.170
