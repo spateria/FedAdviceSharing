@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAWM and OGFleet: full progress record to 26 December 2026</title>
+<meta name="claude:search" content="Progress record of the federated abstract world model (FAWM) research track and its OGFleet benchmark, as of 26 December 2026. Covers every framing decision with dates, the method, all results per setting and arm with worst agents, failed designs, theory status, paper state, literature position, infrastructure, open problems and a timeline from 6 to 26 December. Also notes the parked federation growth track and the evaluated Team-of-Teams plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: single long document, 260px sticky table of contents on the left above 1100px, content column max 860px. */
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1b1f27;
+  --muted: #5a6170;
+  --line: #d8dce3;
+  --accent: #1f5f8b;
+  --accent-soft: #e4eef6;
+  --ok: #2a6f3e;
+  --fail: #9b2c2c;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-base: 17px;
+  --radius: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171c; --surface: #1c2027; --text: #e6e8ec; --muted: #9aa3b2; --line: #333a46;
+    --accent: #7db3dc; --accent-soft: #223141; --ok: #6cc38a; --fail: #e08080;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171c; --surface: #1c2027; --text: #e6e8ec; --muted: #9aa3b2; --line: #333a46;
+  --accent: #7db3dc; --accent-soft: #223141; --ok: #6cc38a; --fail: #e08080;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: var(--fs-base); }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.55; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: grid; grid-template-columns: 1fr; gap: 0; max-width: 1200px; margin: 0 auto; padding: 0 1rem 4rem; }
+@media (min-width: 1100px) { .layout { grid-template-columns: 260px minmax(0, 860px); gap: 2.5rem; } }
+nav.toc { display: none; }
+@media (min-width: 1100px) {
+  nav.toc { display: block; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 1.5rem 0 1.5rem 0; font-size: 0.9rem; }
+}
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc li { margin: 0.2rem 0; }
+nav.toc a { display: block; padding: 0.25rem 0.6rem; border-left: 2px solid var(--line); color: var(--muted); }
+nav.toc a:hover { color: var(--text); border-left-color: var(--accent); text-decoration: none; }
+nav.toc .toc-head { font-weight: 700; color: var(--text); padding: 0 0.6rem 0.5rem; }
+main { min-width: 0; padding-top: 1.5rem; }
+header.title { margin-bottom: 2rem; }
+header.title h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.5rem; text-wrap: balance; }
+header.title p.sub { color: var(--muted); margin: 0; }
+h2 { font-size: 1.45rem; margin: 2.8rem 0 0.8rem; padding-top: 0.6rem; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 1.12rem; margin: 1.8rem 0 0.5rem; text-wrap: balance; }
+h4 { font-size: 1rem; margin: 1.2rem 0 0.4rem; text-wrap: balance; }
+p { margin: 0.6rem 0; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: 0.25rem 0; }
+.verdict { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 0.8rem 1rem; border-radius: var(--radius); margin: 0.8rem 0 1.2rem; }
+.verdict strong:first-child { display: block; margin-bottom: 0.25rem; }
+.note { border: 1px solid var(--line); background: var(--surface); padding: 0.7rem 1rem; border-radius: var(--radius); margin: 0.8rem 0; color: var(--muted); font-size: 0.95rem; }
+blockquote { margin: 0.8rem 0; padding: 0.4rem 1rem; border-left: 3px solid var(--line); color: var(--muted); font-style: italic; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface); border: 1px solid var(--line); padding: 0 0.3em; border-radius: 3px; }
+dl.terms dt { font-weight: 600; margin-top: 0.6rem; }
+dl.terms dd { margin: 0.1rem 0 0 1rem; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); max-height: 70vh; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+thead th { position: sticky; top: 0; background: var(--surface); text-align: left; padding: 0.55rem 0.7rem; border-bottom: 2px solid var(--line); font-weight: 600; z-index: 1; }
+tbody td { padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.ok { color: var(--ok); font-weight: 600; }
+.fail { color: var(--fail); font-weight: 700; }
+.cap { color: var(--muted); font-size: 0.88rem; margin: -0.6rem 0 1rem; }
+.small { font-size: 0.9rem; color: var(--muted); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0.8rem 0; }
+.kv div:nth-child(odd) { color: var(--muted); }
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; max-width: none; padding: 0; }
+  .tablewrap { max-height: none; overflow: visible; border: none; }
+  thead th { position: static; }
+  body { background: #fff; color: #000; }
+  h2 { page-break-after: avoid; }
+  table, .verdict { page-break-inside: avoid; }
+  a { color: inherit; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-head">Contents</div>
+  <ol>
+    <li><a href="#s1">1. Verdict and state</a></li>
+    <li><a href="#s2">2. Problem and framing</a></li>
+    <li><a href="#s3">3. Method as it stands</a></li>
+    <li><a href="#s4">4. OGFleet benchmark</a></li>
+    <li><a href="#s5">5. Complete results</a></li>
+    <li><a href="#s6">6. Failed designs and negative results</a></li>
+    <li><a href="#s7">7. Theory notes and status</a></li>
+    <li><a href="#s8">8. Paper state</a></li>
+    <li><a href="#s9">9. Literature positioning</a></li>
+    <li><a href="#s10">10. Infrastructure and rules</a></li>
+    <li><a href="#s11">11. Open problems and next steps</a></li>
+    <li><a href="#s12">12. Timeline</a></li>
+    <li><a href="#s13">13. Other tracks</a></li>
+  </ol>
+</nav>
+<main>
+<header class="title">
+  <h1>FAWM and OGFleet: full progress record to 26 December 2026</h1>
+  <p class="sub">Federated abstract world model (FAWM) track, SMU research. Every owner decision, every result, every failed design, as recorded in STATUS.md, the design notes and the paper sources. Numbers are copied from those files. Where a number is not recorded, this page says so. State as of 26 December 2026, 22:30 Singapore time.</p>
+</header>
+
+<section id="s1">
+<h2>1. Verdict and state as of 26 December 2026, 23:15 SGT</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+The given-channel method is finished and documented on seven OGFleet settings plus the two-door world. The paper's headline from now on is the learned channel. Its first gate runs on all four GPUs since 22:32 tonight. Nothing else is running.
+</div>
+<p>The track is called the federated abstract world model (FAWM). The benchmark is OGFleet. The paper target is ICML 2027: abstract 14 January 2027, paper 22 January 2027 (both AoE).</p>
+<h3>What is running now</h3>
+<ul>
+<li>The learned-channel gate <code>scripts/st_chan_gate.sh</code> was launched at 22:32 on 26 December on all four GPUs. Pattern: point seeds 0, 1, 2 on GPUs 0, 1, 2 and ant seed 0 on GPU 3, then ant seeds 1 and 2 after the point runs. The six aligned channel trainings (point and ant, seeds 0 to 2) finished in 4 to 5 minutes each. Then a launcher bug killed every later run: the <code>run</code> function overwrote the caller's seed variable with the script name, so each later run received <code>learn_channel.py</code> as its seed and died at argument parsing. The function was fixed with local variables, the broken logs were moved to <code>logs/st/chan_broken_2026-12-26/</code>, and the gate was relaunched at 22:55 with finished runs skipped. No gate result exists yet.</li>
+<li>Channel diagnostics before any control episode (<code>results/chan/chan_{point,ant}_avg_s{0,1,2}.json</code>). Point: co-located states of different agents land 0.004 to 0.011 apart in Z against a 25-step reach of 2.1 to 3.3, aligned by construction as the design note said; probe R² from z to position 0.66 to 0.98 per agent; decoder mse 0.01 to 0.36. Ant: 0.26 to 0.76 apart against a reach of 1.3 to 2.1, partly aligned and not trivially; probe R² from z to position 0.32 to 0.67 where P3 asked for above 0.9, so that half of P3 looks like FAILING; R² from z to body state 0.04 to 0.07, so the bottleneck half of P3 holds; decoder mse 1.2 to 3.8, a decoded goal off by about one reach. The control episodes decide the gate.</li>
+<li>GitHub: the owner opened <code>spateria/FedAdviceSharing</code> (public). Everything is committed locally as one repository at the root (branch <code>main</code>; <code>subgoal_teaching</code>, <code>fed_growth</code> and <code>cross_team</code> merged in with full history; branches <code>ogfleet</code>, <code>doors</code>, <code>possible-only</code>, <code>withhold</code>; checkpoints and datasets excluded, about 47 GB stay on the server). The push waits for a token with write permission on the repository.</li>
+<li>The watchdog <code>scripts/kill_at_2200.sh</code> is armed. It killed nothing because the door evaluations finished at 18:09 and 20:44. It kills only <code>vstitch.py</code> and door-evaluation processes of this user, so it does not touch the gate.</li>
+<li>IITS reboots the server on Sunday 27 December. The owner chose to start the gate tonight anyway ("start now"). A run cut by the reboot leaves a log without a finish mark, and the launcher reruns exactly those when started again on Monday 28 December.</li>
+</ul>
+<h3>The gate</h3>
+<p>Pass mark, declared before the run (launcher header and <code>docs/DESIGN_learned_channel_2026-12-26.md</code> section 4): the learned aligned channel's known-hop map reaches at least 0.75 of the given-channel (xy control) known-hop map of the same seed, mean over agents, with worst agent at least 0.50, in every seed. Point reference 0.98 per seed (worst 0.92 to 0.94), so the point pass needs 0.73. On the ant the given-channel known-hop map is weak (0.43 / 0.55 / 0.52) and the value map with the network is 0.88, so the ant pass is judged on the <code>mapnet</code> arm against 0.66. Stage 1 is point medium (4 quadrant agents, 100k steps, seeds 0 to 2, 10 episodes per task); stage 2 is ant medium (300k, seeds 0 to 2). Arms per seed: xy control (map, vlocal, vcentral), learned aligned (map, mapnet, vlocal, vcentral), learned unaligned (map; negative control, ψ private and f shared). Channel dimension d = 2. Four predictions P1 to P4 are written down (section 11). Results will be read on Monday 28 December after the reboot.</p>
+<h3>The framing decision of 26 December, 21:00</h3>
+<p>The owner's final word on framing, quoted from STATUS.md:</p>
+<blockquote>Even if handcrafted wins, that does not mean the paper should be on handcrafted, because that is an ad hoc setting assuming prior knowledge. The paper should be on learned channels and learned value map or graph.</blockquote>
+<p>Consequences recorded the same evening:</p>
+<ol>
+<li>The given x-y channel is an oracle reference column. It is never the headline. It assumes prior knowledge of what to share.</li>
+<li>A gate failure means redesign of the learned channel, not a fall-back to the given channel.</li>
+<li>Every OGFleet setting and both door fleets need a learned-channel run for the main table.</li>
+<li>Reporting order stays: centralised value first, learned-channel method next, given channel as oracle, own value as the noise control, each with the worst agent in brackets.</li>
+</ol>
+<p>Risk, one line: the learned runs are the critical path from Monday 28 December to the ICML abstract on 14 January.</p>
+<h3>State of the evidence</h3>
+<ul>
+<li>Given-channel value map: wins or ties on five of seven OGFleet settings (point medium, ant medium, ant stitch, puzzle 3x3, puzzle 4x4). It fails on humanoid stitch (0.09 against centralised 0.23) and on puzzle 4x5 (0.07 against centralised 0.19).</li>
+<li>Merged map (count-based instance of the same operator): 0.75 to 1.00 on every maze and the 3x3 puzzle, 0.00 on 4x4 where four of five goals are never visited.</li>
+<li>Two-door body world: known hops beat the value map on ball and ant fleets (0.88 and 0.84 against 0.60 and 0.58). The gap-filling network adds hops through closed doors.</li>
+<li>Paper draft <code>docs/paper/FAWM_paper_icml_2026-12-26.pdf</code> (built 20:46, 32 pages, body ends on page 8) holds all given-channel results. The learned-channel sections are not yet written.</li>
+</ul>
+</section>
+
+<section id="s2">
+<h2>2. Problem and framing, with every owner decision</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+The problem is lesson sharing between agents too different to merge. The approach is composition of one-hop costs in a shared channel. Since 26 December the channel itself must be learned. The given channel is an oracle.
+</div>
+<h3>Terms</h3>
+<dl class="terms">
+<dt>Agent</dt><dd>One learner with its own body (point, ant, humanoid, ball, or a puzzle arm), its own offline dataset covering one region of a shared world, and its own parameters. Nothing of these leaves the agent.</dd>
+<dt>Lesson</dt><dd>Knowledge another agent can act on without the sender's body, data or parameters (owner's definition, 22 December).</dd>
+<dt>Channel</dt><dd>The abstract state space in which goals are given. Two agents with different bodies or at different locations that share an abstract state map to the same channel point. On mazes the channel is x-y position. On the puzzle it is the nine or sixteen lights. The channel is never "a place".</dd>
+<dt>Composition</dt><dd>Chaining one-hop costs from several agents by shortest path at a server that holds no data.</dd>
+<dt>Centralised reference</dt><dd>One agent trained on all the pooled data. Reported first in every table. The fleet may reach it; the fleet never claims to beat it except where the data does not cover the goals.</dd>
+<dt>Noise control</dt><dd>The agent's own value with no sharing (own value, <code>vlocal</code>; or "alone" for maps). Shows what sharing adds.</dd>
+<dt>Worst agent</dt><dd>The lowest success rate among the agents of a fleet, written in brackets after the mean.</dd>
+</dl>
+<h3>The problem in one paragraph</h3>
+<p>A fleet of agents with different bodies learn offline on disjoint regions of one world. Federated averaging cannot merge them: the networks have different input and output spaces. Sharing data or parameters is ruled out. The only thing they have in common is the channel, the abstract state space in which goals arrive. The question is what each agent can send through that channel so that the others reach goals they never saw. The answer tested so far: one-hop step costs between named channel points, composed by shortest path at the server. The open question the paper will now lead with: can the channel itself be learned, so that no one has to say in advance which variables to share.</p>
+<h3>Owner decisions in date order</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Date</th><th>Decision</th><th>Recorded wording or consequence</th></tr></thead>
+<tbody>
+<tr><td>14 Dec 2026</td><td>Scope rules</td><td>Military examples out. One paper per track. OGBench only. Two-track folder <code>~/next_work</code>.</td></tr>
+<tr><td>15 Dec 14:05</td><td>Shared-channel framing</td><td>Shared coarse situation channel, private bodies and controllers, learned abstraction inside the channel.</td></tr>
+<tr><td>17 Dec 19:05</td><td>Paper shape</td><td>Scene is the main experiment if it works; fallback cube or puzzle; stage 4 (learned latent, no shared frame) stops and becomes the negative result; FL growth frozen.</td></tr>
+<tr><td>17 Dec 19:50</td><td>Name and focus</td><td>Track renamed "federated abstract world model". "Teaching" is out. All compute to FAWM. FL growth parked.</td></tr>
+<tr><td>18 Dec 18:00</td><td>Bar</td><td>Aspire to a DeepMind-level paper in three weeks for ICML 2027. One principle stated and tested, every claim with a control, reimplemented baselines, a generality axis, an honest limitation.</td></tr>
+<tr><td>18 Dec 23:40</td><td>Manipulation domain</td><td>Puzzle (lights-out) is the manipulation experiment. Cube is a scope result, scene a structural negative.</td></tr>
+<tr><td>19 Dec 00:05</td><td>"Fix all"</td><td>All items of the quality-bar memo: 8 seeds, 50 episodes, Wilcoxon, TTGS reimplementation, merge-rule baselines, formal statement of the reliability rule, fleet-size curve.</td></tr>
+<tr><td>19 Dec 15:30</td><td>Standing authorisation</td><td>"Don't ask me, you have to give me ICML paper." Review-fix experiments and rewrites run without asking.</td></tr>
+<tr><td>20 Dec 19:40</td><td>Bar reset</td><td>"There is no ML in maps." "We can't submit graph building to ICML." Paper 1 needs clear non-trivial ML. Gate L1 (per-agent learned spaces with server alignment) launched. Paper 2 (cross-team coordination) started.</td></tr>
+<tr><td>20 Dec 23:55</td><td>Order of work</td><td>"First step is learned abstract value stitching in handcrafted channel, if that is trivial learning problem then we go to channel representation learning." Do not revive per-agent learned spaces with post-hoc alignment.</td></tr>
+<tr><td>21 Dec 13:15</td><td>Focus</td><td>Full focus and all resources on paper 1. Paper 2 paused at gate1f.</td></tr>
+<tr><td>22 Dec 02:25</td><td>"Go" on XOR</td><td>XOR input for the puzzle network accepted as declared channel knowledge (press effects are translation-invariant). 50-episode puzzle runs approved.</td></tr>
+<tr><td>22 Dec 02:55</td><td>Hybrid arm</td><td>Map where its path is no longer than the value's estimate, stitched value elsewhere, as the single method. Replaced by the value map on 23 December.</td></tr>
+<tr><td>22 Dec 13:45</td><td>Line opener</td><td>Paper names the problem, leads with "composition beats pooling where the data does not cover the goals", releases the benchmark, ends with five open problems.</td></tr>
+<tr><td>22 Dec 14:00</td><td>Problem statement</td><td>"The PROBLEM is lesson sharing between agents too different to merge. Composition in a shared channel is the APPROACH, not the problem."</td></tr>
+<tr><td>22 Dec evening</td><td>Gain split</td><td>Where does the gain land: map lessons are place-bound; value lessons cross regions when the channel has a shared rule (puzzle XOR). Generality table and methods grid requested. "Yes" to humanoid fleet, baselines, 8 seeds.</td></tr>
+<tr><td>23 Dec 08:10 and 11:45</td><td>Value map</td><td>"Go, and formalise the method." Value map is the single arm, replacing map plus stitched value plus hybrid.</td></tr>
+<tr><td>23 Dec 09:40</td><td>Deadline</td><td>First full draft by 26 December with all benchmark results. Presentation by the same date.</td></tr>
+<tr><td>23 Dec 15:20 and 15:40</td><td>Attribution</td><td>"HIQL is not our method." "Don't undersell the work."</td></tr>
+<tr><td>24 Dec</td><td>Taste</td><td>One thesis; own the given channel; lead with the surprising result; explain failures; give a predictive handle (error against distance). Two tests approved.</td></tr>
+<tr><td>25 Dec 15:00</td><td>Eight boxes</td><td>Owner's checklist for a seminal paper; "make all green". Listed in section 8.</td></tr>
+<tr><td>25 Dec</td><td>Learned channel idea</td><td>Owner proposed learning the channel from shared contracts. Recorded as an idea.</td></tr>
+<tr><td>26 Dec 12:10</td><td>Citation rule</td><td>Do not cite arXiv preprints from November or December 2026 that are unpublished.</td></tr>
+<tr><td>26 Dec 16:05</td><td>Framing discussion</td><td>Problem = agents that cannot merge, not only unwilling to share. FedMD (arXiv 1910.03581) is structurally our recipe with the mean replaced by shortest-path composition. R-Tuning (arXiv 2311.09677) analogy for receiver-dependent truth. Channel is an abstract state space, not a shared location. FedMD-consensus baseline added to the 50-episode rerun list.</td></tr>
+<tr><td>26 Dec 19:45</td><td>Learned channel in paper 1</td><td>"I need learned channel in paper 1, otherwise the method is too obvious for an ICML paper." What is obvious: distillation and abstract graphs in a handcrafted space. What is not: learning the projection that shares only what others want to know.</td></tr>
+<tr><td>26 Dec 21:00</td><td>Final framing</td><td>Quoted in section 1. Paper on learned channels and learned value map whatever the gate gives. Given channel is an oracle reference.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>How the framing moved</h3>
+<ol>
+<li><strong>6 to 14 December.</strong> Nineteen directions examined. Two survived: safe admission in a growing federation, and subgoal teaching across agents. The subgoal pilot on gridworlds was uninformative; on OGBench the first teaching arm failed its pass rule (alone 0.63, 0.43, 0.55, 0.57 against teach 0.49 and lower).</li>
+<li><strong>15 to 17 December.</strong> The subgoal graph merged over the x-y channel worked (0.88 to 0.99 against 0.06 to 0.12 alone). Learned abstractions and every attempt at a shared frame without the channel failed. The owner named it "federated abstract world model".</li>
+<li><strong>18 to 19 December.</strong> Manipulation domains: scene is a structural negative, cube a scope result, puzzle the clean result. Review panels at 3.45 and 3.75 out of 10 forced the 8-seed, 50-episode protocol.</li>
+<li><strong>20 to 22 December.</strong> Bar reset: maps alone are not ML. Gate L1 (learned per-agent spaces) failed at 0.00 to 0.06. Value stitching in the given channel passed its control. The problem was renamed lesson sharing.</li>
+<li><strong>23 to 25 December.</strong> The value map became the single method. Humanoid, giant maze, 4x4 and 4x5 puzzles, baselines, 8 seeds, interventions. The paper was rewritten around one thesis.</li>
+<li><strong>26 December.</strong> Overnight interventions read, two-door world first run, humanoid stitch failure, and the final turn: the channel must be learned. Design written, code smoke-tested, gate launched.</li>
+</ol>
+</section>
+
+<section id="s3">
+<h2>3. Method as it stands</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+One operator: each agent reports one-hop step costs between named channel points, the server closes them under shortest path, and each agent reads out the nearest named point on the way to the goal. The map is the count-based instance; the value map is the learned-value instance. The learned channel replaces the given coordinates with a projection trained per agent.
+</div>
+<h3>3.1 Given-channel pipeline</h3>
+<dl class="terms">
+<dt>Base learner</dt><dd>HIQL (hierarchical implicit Q-learning, Park et al. 2023), an offline goal-conditioned method. It gives each agent a goal-conditioned value V(s, g) and a two-level policy. Our variant HIQLXY (<code>--rel_low</code>) feeds the low-level actor the goal relative to the agent's channel state. Owner: HIQL is not our method; it is the private learner each agent brings.</dd>
+<dt>Value read as steps</dt><dd>With discount γ and reward −1 per step, a value V converts to an estimated step count n̂ = log(1 + (1 − γ)V) / log γ. All composition is done in steps, so values from different agents are comparable.</dd>
+<dt>Named points</dt><dd>Channel points an agent has visited enough to report. Mazes: cells of a grid over x-y, centres from the agent's own data (greedy cover at the horizon displacement). Puzzle: board states. Two-door world: 1,387 named points across the fleet in the smoke test.</dd>
+<dt>One-hop step cost</dt><dd>c_j(a, b): agent j's estimate of steps from named point a to b, read from its own value where both lie in its data. "Hop" is one table entry.</dd>
+<dt>Known-hop map (<code>vmap_node</code>)</dt><dd>Only hops observed in the agent's data are entered, with learned-value costs. Nothing is extrapolated.</dd>
+<dt>Gap-filling network</dt><dd>A small network fitted on the reported hops that predicts cost for any channel pair. Edge rule (24 December, commit ae0d27e): cost at least one step; displacement no longer than the longest table pair (<code>net_dmax</code>). Without the rule the network extrapolated to negative costs.</dd>
+<dt>Value map (<code>vmap</code>)</dt><dd>Known hops plus gap-filling hops, closed by shortest path. The paper's single method on the given channel from 23 December.</dd>
+<dt>Merged map</dt><dd>Same operator with hop cost from observed transition counts and a reliability-weighted merge (strict rule, τ = 0.35: a sender whose unconfirmed-edge rate exceeds τ while others hold those edges is untrusted and its lone edges dropped; multi-sender costs take the median). Bridge rule β = 3 joins maps that nearly touch.</dd>
+<dt>Min-plus closure</dt><dd>Shortest paths over the union of hops: C(a, b) = min over routes of the summed costs. Dijkstra at the server. The server holds costs and point names only, no data, no parameters.</dd>
+<dt>Readout</dt><dd>At state z with goal g the agent picks the named point w minimising n̂_own(z, w) + C(w, g) and hands w to its private low-level controller. The controller is untouched by sharing.</dd>
+<dt>Stitched value (<code>vstitch</code>), Dijkstra (<code>vgraph</code>), hybrid</dt><dd>Earlier instances: a global value network fitted on all agents' one-hop costs (stitched); SoRB-style graph over dataset states with value-distance edges (Dijkstra, a reimplementation); map within a value gate else stitched value (hybrid). All now in the appendix.</dd>
+<dt>Centralised arms</dt><dd><code>vcentral</code>: one HIQL on pooled data, own value and own readout. <code>vcstitch</code>: centralised data with the stitching network. <code>vcfit</code>: centralised data with the gap-filling fit. "Centralised with hop term": centralised value plus a hop-count penalty, the control that showed the hop term alone does not explain the gain.</dd>
+<dt>Own value (<code>vlocal</code>)</dt><dd>The noise control: each agent alone with its own value and readout.</dd>
+<dt>Puzzle details</dt><dd>Channel = lights. Regions = bands by light count. Event goals (a goal is a light pattern). Object-local mask so the press controller sees only the lights its press changes. XOR input: the network scores a board pair by the lights that differ (declared channel knowledge, Spearman 0.68 against 0.38 for raw pair features). Single-press edges only after 23 December.</dd>
+</dl>
+<h3>3.2 Two ways to fail</h3>
+<p>Learned value fails by dead ends: a local minimum of the value at a place that does not reach the goal (ant task 4: centralised 0.02 against value map 0.89; 73 percent of 2,496 failed centralised episodes end in a dead end against 21 percent by chance). Composed cost fails by false edges: a hop the table reports but the body cannot execute (two-door world: gap-filling hops through a closed door). The paper's Proposition "composed cost has no dead ends" is unchecked (section 7).</p>
+<h3>3.3 Learned channel (design of 26 December)</h3>
+<p>Source: <code>docs/DESIGN_learned_channel_2026-12-26.md</code>, code <code>learn_channel.py</code> and <code>vchan.py</code> on the <code>ogfleet</code> branch (commit d530892).</p>
+<dl class="terms">
+<dt>Projection ψ_j</dt><dd>Per agent, a network from the agent's own observation to Z = R^d. Replaces the given x-y or lights.</dd>
+<dt>Shared hop-cost head f</dt><dd>One network, shared across the fleet, that takes (ψ_j(s), ψ_j(s′)) and must reproduce agent j's own one-hop step cost. Trained so that ψ_j is a sufficient statistic for the agent's own costs.</dd>
+<dt>Anchor by FedAvg</dt><dd>Within a body type, ψ is federated-averaged so agents of the same body share a channel. Across bodies the shared head f is the anchor.</dd>
+<dt>Bottleneck</dt><dd>Gaussian noise added to z plus a norm penalty. Keeps z minimal: only what the head needs to predict costs survives. Logged as "bott" in the training logs.</dd>
+<dt>Private decoder</dt><dd>Maps a channel point back to the agent's own goal interface for its untouched controller.</dd>
+<dt>Probe</dt><dd>Linear regression R² from z to position and from z to body state, run after training. Diagnostic only: a sufficient channel should predict position well and body state poorly.</dd>
+<dt>Alignment diagnostic</dt><dd>On overlap pairs (states of two agents with the same abstract state) the distance between their z's is reported.</dd>
+<dt>Arms in <code>vchan.py</code></dt><dd><code>map</code> (known hops in Z), <code>mapnet</code> (known hops plus gap-filling in Z), <code>vlocal</code>, <code>vcentral</code>; <code>--chan xy</code> replays the given channel through the same code as a control.</dd>
+</dl>
+<p>Smoke tests (26 December, 19:45 entry): the xy control gives 1.00 on both test tasks for all agents; 1,387 named points and 422k table edges; the 2-round <code>learn_channel</code> run completes end to end; an untrained channel gives 0.00, as expected. Training logs tonight: point MSE about 0.036 to 0.043 per agent after 200 rounds, ant 0.063 to 0.073; bottleneck term 16 to 22.</p>
+<h3>3.4 Reporting rules applied to every table</h3>
+<ol>
+<li>Centralised number first.</li>
+<li>Method next; from now on the learned channel is the method and the given channel the oracle.</li>
+<li>Own value or alone last, as the noise control.</li>
+<li>Mean over agents and seeds, worst agent in brackets.</li>
+<li>Reimplemented baselines are marked as reimplementations.</li>
+<li>Predictions written before the run are marked holds or FAILED, never softened.</li>
+</ol>
+</section>
+
+<section id="s4">
+<h2>4. The OGFleet benchmark</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+OGFleet is ten OGBench fleets (five maze settings, three puzzle sizes, two stitch datasets) plus two two-door body-world fleets. Every setting is a region split of one offline dataset over agents with private bodies. It is released with the paper as the named benchmark (owner's box 5).
+</div>
+<p>Source: <code>subgoal_teaching/BENCHMARK.md</code> and <code>tab:ogfleet</code> in <code>docs/paper/appendix.tex</code>. "Trajectories" is the offline dataset size per fleet; "steps" the training budget per agent; "status" says which methods solve the setting.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Setting</th><th>Body</th><th class="num">Trajectories</th><th class="num">Steps</th><th>Agents and split</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>pointmaze-medium</td><td>point</td><td class="num">400</td><td class="num">100k</td><td>4 agents, maze quadrants</td><td>solved (map and value map)</td></tr>
+<tr><td>antmaze-medium</td><td>ant</td><td class="num">400</td><td class="num">300k</td><td>4 agents, quadrants</td><td>solved</td></tr>
+<tr><td>antmaze-medium-stitch</td><td>ant</td><td class="num">2,000</td><td class="num">300k</td><td>4 agents, quadrants</td><td>open for value methods</td></tr>
+<tr><td>humanoidmaze-medium</td><td>humanoid</td><td class="num">400</td><td class="num">500k</td><td>4 agents, quadrants</td><td>map solves; value map open</td></tr>
+<tr><td>humanoidmaze-medium-stitch</td><td>humanoid</td><td class="num">1,996</td><td class="num">500k</td><td>4 agents</td><td>map 0.75; value map FAILS</td></tr>
+<tr><td>antmaze-large</td><td>ant</td><td class="num">400</td><td class="num">300k</td><td>agents by region</td><td>map with bridge; value open</td></tr>
+<tr><td>antmaze-giant</td><td>ant</td><td class="num">400</td><td class="num">300k</td><td>agents by region</td><td>map 0.77; value open</td></tr>
+<tr><td>puzzle-3x3-play</td><td>arm</td><td class="num">1,000</td><td class="num">200k</td><td>bands by light count</td><td>solved</td></tr>
+<tr><td>puzzle-4x4-play</td><td>arm</td><td class="num">1,000</td><td class="num">200k</td><td>bands</td><td>maps cannot (goals unvisited); values can</td></tr>
+<tr><td>puzzle-4x5-play</td><td>arm</td><td class="num">1,000</td><td class="num">200k</td><td>bands</td><td>unsolved by every arm</td></tr>
+<tr><td>ball-doors</td><td>ball</td><td class="num">5,358</td><td class="num">100k</td><td>two-door world, 4 agents</td><td>known hops 0.88</td></tr>
+<tr><td>ant-doors</td><td>ant</td><td class="num">2,000</td><td class="num">300k</td><td>two-door world, 4 agents</td><td>known hops 0.84</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">Agent counts for the large and giant mazes and the exact quadrant layout are in BENCHMARK.md; this page does not restate them beyond what STATUS.md records. The giant maze uses 400 trajectories (corrected on 25 December from an earlier "1000").</p>
+<h3>Two-door body world</h3>
+<p>Design: <code>docs/OGFLEET_bodyworld_design_2026-12-25.md</code>. One maze with two doors. The gap at cell (3,3) is 1.2 units wide; the ball (radius 0.55) passes, the ant does not. The beam at cell (6,2) is 0.8 units high; the ant passes under, the ball does not. Five tasks per fleet; tasks 1 to 4 need a door, task 5 is open to both bodies. Fleets: ball (four ball agents), ant (four ant agents), single (one of each body sharing), paired (two of each). This is the only setting where the two bodies disagree on what is possible, which is what a learned channel must encode and a given x-y channel cannot. Steps per unit of distance: balls 5.7 to 6.3, ants 9.9 to 11.3, so hop costs differ by body and composition across bodies needs a body scale.</p>
+<h3>What a setting needs</h3>
+<p>One adapter file per environment (paper <code>tab:inputs</code>): the channel variables, the region split, the named-point rule, and the event-goal definition. No other per-environment code. This is the evidence against "ad hoc to the tested environments" the owner asked for on 22 December.</p>
+<h3>Methods grid</h3>
+<p><code>tab:methods</code> and BENCHMARK.md list, per setting: centralised own value, centralised with planner, alone, direct goal, own map, single-source map, TTGS (reimplementation), FedAvg of the high level (PAvg-style, reimplementation), QAvg (reimplementation), share_states, teach pool, merged map, Dijkstra, stitched value, hybrid, value map, known-hop map. Reporting rules are the six in section 3.4.</p>
+</section>
+
+<section id="s5">
+<h2>5. Complete results</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+The composed value map matches or beats the centralised value on five of seven given-channel settings. The merged map reaches 0.75 to 1.00 of the centralised agent with a planner on every maze and the 3x3 puzzle. Both fail where they must: the value map on humanoid stitch and 4x5, the map on 4x4. Known hops beat gap-filling on the two-door world.
+</div>
+<p>All numbers are success rates, mean over agents and seeds, worst agent in brackets. 50 episodes per task unless stated. Order in every table: centralised first, method, then the own-value or alone noise control. Sources: <code>docs/paper/gen/*.tex</code> (generated from the result JSON files by <code>make_tables.py</code> and <code>make_stitch_tables.py</code>) and STATUS.md.</p>
+
+<h3>5.1 Value table, given channel (paper Table 2)</h3>
+<p>Centralised value: one HIQL on pooled data, own readout. Chaining: centralised data with the stitching network. Own value: noise control. Value map: the method on the given channel. Seeds: centralised and own value 8 on point, ant and puzzles 3x3 and 4x4; 3 elsewhere; value map 3 everywhere.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Setting</th><th class="num">Centralised value</th><th class="num">Centralised chaining</th><th class="num">Value map (ours)</th><th class="num">Own value (control)</th><th>Reading</th></tr></thead>
+<tbody>
+<tr><td>point medium</td><td class="num">0.71 (0.42)</td><td class="num">0.86 (0.61)</td><td class="num"><span class="ok">0.97 (0.74)</span></td><td class="num">0.23 (0.00)</td><td>per seed 0.99 / 0.93 / 0.99</td></tr>
+<tr><td>ant medium</td><td class="num">0.73 (0.65)</td><td class="num">0.67 (0.55)</td><td class="num"><span class="ok">0.88 (0.84)</span></td><td class="num">0.24 (0.00)</td><td>per seed 0.87 / 0.91 / 0.86</td></tr>
+<tr><td>ant medium stitch</td><td class="num">0.60 (0.48)</td><td class="num">0.50 (0.32)</td><td class="num"><span class="ok">0.70 (0.56)</span></td><td class="num">0.17 (0.00)</td><td>per seed 0.79 / 0.65 / 0.67</td></tr>
+<tr><td>humanoid medium stitch</td><td class="num">0.23 (0.18)</td><td class="num">not recorded</td><td class="num"><span class="fail">0.09 (0.05)</span></td><td class="num">not recorded</td><td>FAILS; merged map 0.75 (0.66)</td></tr>
+<tr><td>puzzle 3x3</td><td class="num">0.79 (0.67)</td><td class="num">0.97 (0.92)</td><td class="num"><span class="ok">0.98 (0.81)</span></td><td class="num">not run under final readout</td><td>vmap both-bands variant 0.82 (0.79)</td></tr>
+<tr><td>puzzle 4x4</td><td class="num">0.74 (0.65)</td><td class="num">0.75 (0.64)</td><td class="num"><span class="ok">0.96 (0.77)</span></td><td class="num">not run under final readout</td><td>merged map 0.00; vmap both 0.92 (0.77)</td></tr>
+<tr><td>puzzle 4x5</td><td class="num">0.19 (0.18)</td><td class="num">0.20 (0.18)</td><td class="num"><span class="fail">0.07 (0.00)</span></td><td class="num">agents 0.00</td><td>FAILS; per seed 0.20 / 0.00 / 0.00</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">Humanoid medium (non-stitch) has no value-map run; its result is the merged map (section 5.3). The 4x4 own-value and 3x3 own-value cells are not run under the final readout; the paper's split table says the centralised value stands as reference there.</p>
+
+<h3>5.2 Earlier value instances (appendix)</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Setting</th><th class="num">Dijkstra on own graph (SoRB-style, reimpl.)</th><th class="num">Stitched value</th><th class="num">Hybrid</th><th class="num">FedAvg one-hop network</th></tr></thead>
+<tbody>
+<tr><td>point medium</td><td class="num">0.53 (0.32)</td><td class="num">0.86 (0.50)</td><td class="num">not run</td><td class="num">not run</td></tr>
+<tr><td>ant medium</td><td class="num">0.69 (0.46)</td><td class="num">0.68 (0.50)</td><td class="num">not run</td><td class="num">not run</td></tr>
+<tr><td>ant stitch</td><td class="num">0.46 (0.25)</td><td class="num">0.56 (0.37)</td><td class="num">not run</td><td class="num">not run</td></tr>
+<tr><td>humanoid stitch</td><td class="num">not run</td><td class="num">0.08 (0.04)</td><td class="num">not run</td><td class="num">not run</td></tr>
+<tr><td>puzzle 3x3</td><td class="num">n/a</td><td class="num">0.83 (0.60)</td><td class="num">0.98 (0.80); 84 percent map picks</td><td class="num">1.00 (0.98); RMSE 13 vs centralised 20</td></tr>
+<tr><td>puzzle 4x4</td><td class="num">n/a</td><td class="num">0.90 (0.75)</td><td class="num">0.89 (0.73); 0 map picks, 56,588 value picks</td><td class="num">0.97 (0.86); RMSE 25 vs 45</td></tr>
+<tr><td>puzzle 4x5</td><td class="num">n/a</td><td class="num">0.20 (0.20)</td><td class="num">not run</td><td class="num">hop cap 1: 0.20 (0.20); cap 3: 0.20 (0.19)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Puzzle 4x4 stitched value per seed and task (seeds 0 to 7): 0.72/1.00/1.00/1.00/1.00; 1.00/0.07/1.00/0.99/0.99; 1.00/0.99/1.00/1.00/1.00; 0.92/0.58/1.00/1.00/0.79; 0.99/1.00/0.98/0.98/1.00; 0.99/1.00/1.00/0.99/0.84; 0.97/0.01/1.00/0.98/0.99; 1.00/0.03/1.00/0.99/1.00. Task 2 is the unstable one. One-hop Spearman correlation of the fitted table with truth: 3x3 0.93, 4x4 0.52, 4x5 −0.01. The 4x5 table is at chance; 28,347 nodes; tasks need 4, 10, 14, 16 and 20 presses, and every arm solves only the 4-press task.</p>
+<p>Ten-episode results that preceded the 50-episode runs (22 December): 4x4 stitched 0.92 against centralised 0.72 and centralised stitch 0.74; 3x3 stitched 0.89, centralised stitch 0.96, centralised 0.79, map 1.00. Hybrid at 50 episodes: 3x3 0.99, 4x4 0.92 (seeds 0.95 / 0.81 / 1.00). Old readout (21 December, 10 episodes) on ant: stitched 0.70, centralised 0.71, Dijkstra 0.61, own 0.24; on 3x3 stitched 0.72. New readout on ant failed first (0.32 / 0.32 / 0.22) before the fix; point new readout stitched 0.87 (worst per seed 0.65 / 0.80 / 0.64), centralised 0.71, centralised stitch 0.87.</p>
+
+<h3>5.3 Map table, given channel (paper Table 1)</h3>
+<p>Centralised with planner: the pooled agent using the same readout over the pooled map; this is the ceiling. Centralised own: pooled agent's own policy. Alone: noise control. Reimplementations: TTGS (training-free graph on dataset states, Opryshko et al.), single-source (Shi and Li 2026 design). 8 seeds on point, ant, large and 3x3; 3 on the rest.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Setting</th><th class="num">Cen. own</th><th class="num">Cen. planner</th><th class="num">Merged map (ours)</th><th class="num">Alone</th><th class="num">Direct goal</th><th class="num">Own map</th><th class="num">Single source</th><th class="num">TTGS</th></tr></thead>
+<tbody>
+<tr><td>point medium</td><td class="num">0.69</td><td class="num">1.00</td><td class="num"><span class="ok">0.93 (0.60)</span></td><td class="num">0.08 (0.00)</td><td class="num">0.25 (0.00)</td><td class="num">0.49 (0.22)</td><td class="num">0.47 (0.20)</td><td class="num">0.43 (0.28)</td></tr>
+<tr><td>ant medium</td><td class="num">0.87</td><td class="num">0.94</td><td class="num"><span class="ok">0.92 (0.84)</span></td><td class="num">0.16 (0.00)</td><td class="num">0.00</td><td class="num">0.33 (0.13)</td><td class="num">0.40 (0.29)</td><td class="num">0.08 (0.00)</td></tr>
+<tr><td>humanoid medium</td><td class="num">0.16</td><td class="num">0.88</td><td class="num"><span class="ok">0.77 (0.67)</span></td><td class="num">0.05 (0.00)</td><td class="num">0.00</td><td class="num">0.04 (0.00)</td><td class="num">0.01 (0.00)</td><td class="num">not run</td></tr>
+<tr><td>ant stitch</td><td class="num">0.51</td><td class="num">0.95</td><td class="num"><span class="ok">0.92 (0.87)</span></td><td class="num">0.09 (0.00)</td><td class="num">0.00</td><td class="num">0.35 (0.19)</td><td class="num">0.37 (0.26)</td><td class="num">not run</td></tr>
+<tr><td>humanoid stitch</td><td class="num">0.19</td><td class="num">0.88</td><td class="num"><span class="ok">0.75 (0.66)</span></td><td class="num">0.04 (0.00)</td><td class="num">0.00</td><td class="num">0.04 (0.00)</td><td class="num">0.00</td><td class="num">not run</td></tr>
+<tr><td>ant large</td><td class="num">0.59</td><td class="num">0.90</td><td class="num"><span class="ok">0.82 (0.71)</span>; with bridge 0.85 (0.77)</td><td class="num">0.01 (0.00)</td><td class="num">0.00</td><td class="num">0.04 (0.00)</td><td class="num">0.00</td><td class="num">0.00</td></tr>
+<tr><td>ant giant</td><td class="num">0.07</td><td class="num">0.81</td><td class="num"><span class="ok">0.77 (0.66)</span></td><td class="num">0.03 (0.00)</td><td class="num">not recorded</td><td class="num">0.04</td><td class="num">0.00</td><td class="num">not run</td></tr>
+<tr><td>puzzle 3x3</td><td class="num">0.01</td><td class="num">1.00</td><td class="num"><span class="ok">1.00 (0.98)</span></td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.37 (0.00)</td><td class="num">0.00</td><td class="num">not run</td></tr>
+<tr><td>puzzle 4x4</td><td class="num">0.01</td><td class="num">0.00</td><td class="num"><span class="fail">0.00</span></td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">not run</td></tr>
+</tbody>
+</table>
+</div>
+<p>Per-seed merged map: humanoid 0.78 / 0.80 / 0.73; ant stitch 0.90 / 0.95 / 0.93; humanoid stitch 0.74 / 0.76 / 0.75. Centralised TTGS: point 0.90, ant 0.60, large 0.33. Wilcoxon signed-rank test merged map against the strongest baseline: p = 0.0078, the merged map wins all 20 agent-seed pairs on point (8-seed protocol). On 4x4 four of five goals are never visited, so no map can hold them; the centralised planner also scores 0.00 there.</p>
+
+<h3>5.4 Sharing baselines (reimplementations), ant medium and puzzle 3x3</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Arm</th><th class="num">Ant medium</th><th class="num">Puzzle 3x3</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Merged map (ours)</td><td class="num">0.77 (3-seed row of this batch); 0.92 (0.84) at 8 seeds</td><td class="num">1.00 (0.98)</td><td></td></tr>
+<tr><td>share_states (x-y runs pooled, actions private)</td><td class="num">0.66 (0.54)</td><td class="num">0.00 to 0.01</td><td>strongest baseline on ant</td></tr>
+<tr><td>teach (subgoal-triple pool)</td><td class="num">0.35 (0.25)</td><td class="num">0.00 to 0.01</td><td></td></tr>
+<tr><td>fedavg_high (PAvg-style, high level averaged)</td><td class="num">0.33 (0.15)</td><td class="num">0.00 to 0.01</td><td></td></tr>
+<tr><td>qavg (QAvg-style value averaging)</td><td class="num">0.18 (0.00)</td><td class="num">0.00 to 0.01</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Earlier (15 December, point medium, 3 seeds): share_states 0.40 to 0.46, PAvg 0.25, QAvg 0.07, shared high level on x-y 0.21, distillation v2 0.33 to 0.56 (v1 FAILED).</p>
+
+<h3>5.5 Fleet size, private coordinates, faults, bytes</h3>
+<p><strong>Fleet size</strong> (point medium, 3 seeds, merged map): 2 agents 0.89 (0.76), 4 agents 0.89 (0.60), 6 agents 0.81 (0.20). Alone 0.06 / 0.10 / 0.05; own map 0.56 / 0.45 / 0.43; single-source 0.58 / 0.46 / 0.32. More agents means smaller regions and a weaker worst agent.</p>
+<p><strong>Private coordinates</strong> (each agent in its own frame, aligned at the server through exit probes; columns: margin in units, seeds aligned, aligned own map, aligned single, aligned merged, shared-frame merged): point margin 6: 8/8 aligned, 0.93 (0.58) against 0.93 (0.59) shared; margin 4: 6/8, 0.80 (0.33); margin 2: 0/8, 0.41 (0.00). Ant margin 6: 8/8, 0.91 (0.83); margin 4: 1/8, 0.77 (0.52); margin 2: 0/8, 0.32 (0.02). Alignment needs overlap of about 4 units or more.</p>
+<p><strong>Faulty senders</strong> (paper tab:rel; 1, 2, 3 faulty senders of 4): point plain union 0.28 / 0.26 / 0.02, strict rule 0.93 / 0.93 / 0.94; ant plain 0.21 / 0.18 / 0.02, strict 0.94 / 0.94 / 0.96. Puzzle 3x3 strict 1.00 at 1 to 3 faulty against plain 0.44 / 0.02 / 0.01. Low-volume faults are not caught: one sender with 5 percent false edges, plain union 0.71 (0.32) point, 0.66 (0.52) ant; strict rule 0.62 (0.36), 0.63 (0.50). 10 percent: plain 0.41 (0.20), 0.43 (0.00); strict 0.39 (0.20), 0.45 (0.02). Shifted sender (3 units): plain 0.79 (0.30), 0.78 (0.58); strict 0.84 (0.34), 0.94 (0.84). Receiver verification: clean map 0.85 (0.14) point, 0.77 (0.48) ant (over-prunes); 5 percent faults 0.95 (0.66), 0.80 (0.52); 10 percent 0.95 (0.76), 0.76 (0.50). Channel noise σ 0.5 / 1.0 / 2.0 on the merged map: point 0.95 (0.80) / 0.50 (0.24) / 0.39 (0.06); ant 0.86 (0.70) / 0.45 (0.32) / 0.19 (0.02). Pooled-channel map with the same planner 0.89 (0.46) point, 0.94 (0.84) ant; oracle maze graph with the same controller 0.88 (0.40), 0.96 (0.92).</p>
+<p><strong>Bytes per agent</strong> (point medium, what is sent against what it buys): alone 0.10; value head 4.2 MB, 0.07; high-level policy 2.1 MB, 0.25; channel-only high level 0.21; subgoal pool about 100 KB, 0.30; trajectories 800 KB, 0.41; single-source map 1 KB, 0.41; TTGS 0.39; merged map 0.8 to 1.0 KB, 0.89 (0.56); centralised own 0.63, planner 1.00. The value map's table is about 1 MB; this is an open gap against the merged map's 1 KB (25 December).</p>
+
+<h3>5.6 Known-hop map and mixed fleet</h3>
+<p>Known-hop map (<code>vmap_node</code>, no gap-filling network): point 0.98 (0.93) (per seed 0.985 / 0.985 / 0.98, worst 0.94 / 0.94 / 0.92); mixed point-and-ant fleet 0.65 (0.49) (per seed 0.65 / 0.56 / 0.73 against value map 0.86 / 0.56 / 0.33); ant 0.50 (0.43) against value map 0.88. On the mazes the gap-filling network is worth up to 0.38 on ant. On the two-door world it is the failure (section 5.8).</p>
+<p>Mixed fleet (two point and two ant agents, value map): raw costs 0.58 (0.28), per seed 0.86 / 0.56 / 0.33; costs scaled by body (point 6.7 steps per unit, ant 9.3) 0.61 (0.41), per seed 0.82 / 0.45 / 0.56. Scaling helps the worst agent and not the mean.</p>
+
+<h3>5.7 Interventions of 25 and 26 December</h3>
+<p>Each intervention had predictions written before the run. Holds and FAILED exactly as STATUS.md records them.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Intervention</th><th>Setting</th><th>Result</th><th>Predictions</th></tr></thead>
+<tbody>
+<tr><td>Shorter hops (<code>netreach</code>): cap the gap-filling network's reach</td><td>7 runs over point, mixed, ant</td><td>Mean and worst rise in all 7 runs. 8 of 13 failed tasks recover.</td><td>"All failed tasks recover" <span class="fail">FAILED</span>; the second half (no run gets worse) holds.</td></tr>
+<tr><td>Centralised with hop term: pooled value plus a hop-count penalty</td><td>point, ant</td><td>Point 0.72 (task 4 per seed 0.37 / 0.00 / 0.00); ant 0.52 / 0.51 / 0.47 per seed against value map 0.72 / 0.72 / 0.68 in that batch.</td><td>The hop term alone does not explain the gain. Holds.</td></tr>
+<tr><td>Averaged channel-only value (FedAvg of a value network on channel inputs; owner's question, the best federated non-composition baseline)</td><td>point, ant</td><td>Pool of 1,000 named points: 0.70 (0.55) point, 0.73 (0.70) ant. Own 1,000 points 0.31 / 0.54; named 1,000: 0.16 / 0.29; named 10: 0.36 / 0.19. Best federated averaged value 0.36 point / 0.54 ant on the fair comparison against value map 0.98 / 0.88.</td><td>Only the third part of the prediction holds (pooled data beats averaged).</td></tr>
+<tr><td>Request version (<code>ask</code>): agents request one-hop costs on demand instead of receiving the whole table</td><td>point, mixed, ant</td><td>Point 0.93 (0.76), mixed 0.62 (0.49), ant 0.50 (0.43). Messages: point 69k to 91k against 211k to 221k for the full table (33 to 42 percent); mixed 1.6 to 3.6 times more than the table; ant 4.4 to 5.8 times more.</td><td>(1) fewer messages: holds on mixed and ant, misses by 0.003 on point. (2) same success: <span class="fail">FAILED everywhere</span>. (3) seed 2 holds (0.72 vs 0.33), seed 1 fails (0.52 vs 0.56).</td></tr>
+<tr><td>Possible-only map: one bit per hop (can the body make it), cost = hop length</td><td>point, mixed</td><td>Point 0.81 (0.71) with bits, 0.79 (0.69) without; mixed 0.54 (0.41) and 0.60 (0.49).</td><td>Both <span class="fail">FAILED</span>: bits were to be within 0.05 of full costs (0.98) and the no-bit control 0.1 below. Bits carry nothing beyond coverage on mazes; step costs are worth 0.17 on point.</td></tr>
+<tr><td>Withholding: a fraction f of named points is not reported</td><td>point</td><td>f = 0: 0.98 (0.95); 0.1: 0.94 (0.82); 0.25 one disc: 0.68 (0.55; per seed 0.82 / 0.53 / 0.69); 0.5: 0.46 (0.34); 0.25 scattered: 0.95 (0.89).</td><td>1, 2, 4, 6 hold; 3 <span class="fail">FAILED</span> (0.68 below the predicted 0.75); 5 holds in the main.</td></tr>
+<tr><td>Broken promises, mixed fleet: a hop that fails in use is withdrawn (own / fleet / random), 8 rounds</td><td>mixed</td><td>Last four rounds. Seed 1: none 0.55, own 0.76, fleet 0.62, random 0.23. Seed 2: 0.57 / 0.61 / 0.59 / 0.25. Seed 0: 0.86 / 0.86 / 0.84 / 0.26.</td><td>1 and 2 <span class="fail">FAILED</span> (fleet was to beat own by 0.05 and nothing by 0.2); 3 and 4 hold (random does not beat nothing; fleet does no harm in seed 0).</td></tr>
+<tr><td>Broken promises, single door fleet (ball, ant, ant, ball), 5 rounds, 3 seeds</td><td>two doors</td><td>Nothing withdrawn 0.49 (0.49, 0.45, 0.52); own 0.53 (0.51, 0.53, 0.56); within body 0.54 (0.49, 0.53, 0.59); everyone 0.35 (0.31, 0.40, 0.34); random 0.23 (0.17, 0.19, 0.33). Ants withdrew 42 to 71 hops each in 25 trips and stayed at most 0.02 on tasks 1 and 2. Balls on tasks 1 and 2: none 0.67, own 0.75, body 0.72, everyone 0.27.</td><td>Prediction 4 (fleet beats own by 0.1 after five rounds) <span class="fail">FAILED, reversed by 0.18</span> (0.35 against 0.53). Prediction 5 (an ant's failures given to a ball lower its tasks 1 and 2 by at least 0.3) holds: 0.40.</td></tr>
+<tr><td>Hop-capped 4x5 (caps 1 and 3 on composed route length)</td><td>puzzle 4x5</td><td>Cap 1: 0.20 (0.20), per seed 0.20 / 0.20 / 0.20. Cap 3: 0.20 (0.19).</td><td>Hypothesis confirmed: the gain from composition is zero when the one-hop table is at chance.</td></tr>
+<tr><td>Rule tests on dead ends (25 December)</td><td>ant</td><td>Rule 1 flagged none of 43 routes; 3 failed. Rule 2 (hop count above 4 as a warning) caught 1 of 7 failures held out.</td><td>Both <span class="fail">FAILED</span>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>5.8 Two-door body world (10 episodes per task, 3 seeds)</h3>
+<p>Numbers are the paper macros (<code>gen/numbers_doors.tex</code>); worst here is the worst agent over agents and seeds, so brackets are a little lower than the per-agent means STATUS.md quotes.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Fleet</th><th class="num">Centralised value</th><th class="num">Value map</th><th class="num">Known hops</th><th class="num">Own value (control)</th></tr></thead>
+<tbody>
+<tr><td>Four balls</td><td class="num">0.53 (0.40)</td><td class="num">0.60 (0.44)</td><td class="num"><span class="ok">0.88 (0.74)</span></td><td class="num">0.24 (0.12)</td></tr>
+<tr><td>Four ants</td><td class="num">0.63 (0.54)</td><td class="num">0.58 (0.56)</td><td class="num"><span class="ok">0.84 (0.68)</span></td><td class="num">0.36 (0.22)</td></tr>
+<tr><td>Single (ball, ant, ant, ball)</td><td class="num">not run</td><td class="num">0.45 (0.30)</td><td class="num">0.51 (0.32)</td><td class="num">not run</td></tr>
+<tr><td>Paired (four balls, four ants)</td><td class="num">not run</td><td class="num">0.58 (0.32)</td><td class="num">0.60 (0.30)</td><td class="num">not run</td></tr>
+</tbody>
+</table>
+</div>
+<p>Per task, ant fleet: value map 0.00, 0.00, 0.96, 0.96, 1.00; known hops 0.72, 0.65, 0.91, 0.93, 0.99; centralised 0.30, 0.00, 0.98, 0.92, 0.97. Every failed value-map episode on tasks 1 and 2 ends near the gap (median 4.1, 6.1, 5.3 units from it per seed); no ant recording crosses it; the hop came from the gap-filling network. Ball fleet: value map 0.78, 0.21, 0.50, 0.81, 0.68; known hops 1.00, 0.47, 0.99, 0.97, 0.98; centralised 0.94, 0.31, 0.72, 0.13, 0.53. The ball's hard task is 2 (nine cells); its centralised value is weak (0.44, 0.59, 0.55 per seed), cause not traced.</p>
+<p>Paired fleet per body and task, value map: balls 0.89, 0.93, 0.08, 0.98, 0.96; ants 0.02, 0.05, 0.89, 0.08, 0.97. Known hops: balls 0.98, 0.98, 0.26, 0.97, 0.98; ants 0.03, 0.07, 0.72, 0.04, 0.97. New finding (26 December 13:40): ants fail the open beam task 4 in the paired fleet (0.08 and 0.04) although the beam is open to them. 7.3 to 7.7 hours per paired seed.</p>
+<p>Predictions: (1) paired fleet, merging everyone's advice scores at most 0.3 on closed-body tasks and at least 0.8 on task 5: holds (closed-body tasks 0.28, task 5 0.96), with the balls' beam task 4 at 0.98 as the exception. (2) same-body advice at least 0.7 on tasks 1 to 4: <span class="fail">FAILED for the value map</span> (ball 0.58, ant 0.48), holds in the main for known hops (ball 0.86, ant 0.80). (3) single fleet, methods without trips at most 0.3 on closed tasks: holds on three of four closed tasks in all seeds, fails on the balls' task 4 (0.80 to 1.00). (4) and (5): see broken promises above.</p>
+
+<h3>5.9 Error against distance, region split, dead ends</h3>
+<p><strong>Estimate against true distance</strong> (24 December, <code>gen/numbers_hops.tex</code>): the composed cost grows linearly with the true distance on the puzzles; the pooled value saturates. At the far bin: 3x3, true 9 presses, composed estimate 9.0, pooled 4.1 (mid bin, 6 presses: 6.0 against 2.7). 4x4, true 7 presses: composed 6.6, pooled 3.6, capped network 4.3. Point maze far bin (11 units, 63 hops): composed 8.6, pooled 14.5, capped network 9.2. Ant far bin (11 units, 8 hops): composed 4.6, pooled 5.7. On 4x5 routes are 14 to 15 edges long whatever the truth, about 690 steps, 83 percent longer than needed. STATUS.md's 24 December reading of the same curve: "3x3 composed 8.0 at 8 presses, centralised 3.4; 4x4 6.6 at 7 vs 3.6". The paper calls this the predictive handle the owner asked for.</p>
+<p><strong>Where the gain lands</strong> (region split, 22 December and paper app:split): map lessons are place-bound. An agent's own map serves goals inside its region (point 0.75, 3x3 0.85, 1.00 when the start is inside too; humanoid 0.14, 0.69 with start inside) and fails outside (0.40; 0.21; 0.01 humanoid; 0.00 large and giant). The merged map lifts both columns on the mazes because four of five tasks cross regions. Value lessons cross regions when the channel has a shared rule (puzzle XOR).</p>
+<p><strong>Dead ends</strong> (25 December): the centralised value fails ant task 4 at 0.02 against value map 0.89 (point task 4: 0.16 against 1.00). 73 percent of 2,496 failed centralised episodes end in a dead end against 21 percent by chance. Starts in the dead-end cell (16, 20) succeed at 0.42 (n = 15) against 0.85 from clear starts (n = 25). Of 57 routes traced, 0 used a false edge; 10 clean routes failed and 47 succeeded. Simulation (paper tab:sim): with one-hop error ε = 0.1 / 0.3 / 0.5 / 0.9 the greedy learned value on the medium maze drops to 0.52 / 0.17 / 0.11 / 0.04 while composed stays 1.00; with 0.3 / 1 / 3 percent false edges composed drops to 0.61 / 0.31 / 0.25 while the greedy value stays about 0.5.</p>
+
+<h3>5.10 Scene and cube (18 December)</h3>
+<p>Scene: a structural negative. Room controllers cannot act on out-of-room goals; room agents 0.00 to 0.04 with or without the object-local mask; the centralised agent with the planner reaches 0.70. Cube (cube-single-play, strips along the table): every map arm equals the direct-goal control at 0.31, because the table has no obstacles; grasp-gated handover (<code>--grasp_gate</code>) lifts pooled plus planner from 0.26 to 0.46 to 0.60. Stock references on cube: HIQL 0.26 to 0.10, GCIQL 0.85 to 0.68 (own runs against reported). Reading adopted: the map is needed exactly where the channel has topology the controller cannot see.</p>
+</section>
+
+<section id="s6">
+<h2>6. Failed designs and negative results</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+Everything that tried to share without a channel failed. Everything that extrapolated beyond observed hops failed where the body could not follow. These failures are the case for a learned channel that is sufficient and minimal, and for known hops over gap-filling.
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Date</th><th>Design</th><th>Result</th><th>Recorded reason</th></tr></thead>
+<tbody>
+<tr><td>14 Dec</td><td>Subgoal teaching, first OGBench arm (teacher pool of subgoals)</td><td>Fails the pass rule: alone 0.63 / 0.43 / 0.55 / 0.57 against teach 0.49 and lower.</td><td>Controller bottleneck (swap test). Region experiment: teaching does not help.</td></tr>
+<tr><td>15 Dec</td><td>Policy distillation across agents, v1 and v2</td><td>v1 FAILED; v2 0.33 to 0.56.</td><td>Distillation needs a shared state space the bodies do not have.</td></tr>
+<tr><td>15 Dec</td><td>PAvg, QAvg, shared high level on x-y (reimplementations)</td><td>0.25, 0.07, 0.21 on point.</td><td>Averaging over different data regions destroys both policies.</td></tr>
+<tr><td>16 Dec</td><td>Learned channel substitutes without a shared frame: metric latent, isometry, equivariant latent, representation averaging</td><td>Metric 0.10, isometry 0.02, equivariant 0.49 (best learned), plain encoder averaging 0.42, against given frame 0.89.</td><td>Alignment on disjoint regions has nothing to align on. Written as the stage 4 negative result (<code>docs/NOTES_stage4_negative.md</code>).</td></tr>
+<tr><td>16 Dec</td><td>Single-source frozen graph (Shi and Li 2026 design, reimplemented)</td><td>0.41 against merged 0.84.</td><td>One sender's graph does not cover the fleet's goals.</td></tr>
+<tr><td>18 Dec</td><td>Scene (OGBench scene-play) with room agents, with and without an object-local mask</td><td>0.00 to 0.04; centralised with planner 0.70.</td><td>Room controllers cannot act on goals outside the room. Structural negative; planner interface problem.</td></tr>
+<tr><td>18 Dec</td><td>Cube as a federation experiment</td><td>Every map arm 0.31 = direct control 0.31.</td><td>No topology on the table; the planner hands the goal straight through. Scope result, not a federation result.</td></tr>
+<tr><td>19 Dec</td><td>Reliability rule against low-volume faults (5 and 10 percent false edges)</td><td>Strict rule 0.62 / 0.39 point, no better than plain union 0.71 / 0.41.</td><td>The rule catches high-volume faults only. Claim narrowed in the paper.</td></tr>
+<tr><td>19 Dec</td><td>Receiver verification on clean maps</td><td>0.85 (0.14) point, 0.77 (0.48) ant.</td><td>Over-prunes true edges.</td></tr>
+<tr><td>21 Dec 03:30</td><td>Gate L1: per-agent learned 2-D "how far" spaces, server alignment, joint fine-tuning (<code>scripts/st_learned_gate.sh</code>, <code>lgate</code> runs)</td><td>Every learned arm 0.00 to 0.06 on point and ant at margins 2 and 6, against 0.92 to 1.00 for the given channel in private frames.</td><td>Post-hoc alignment of separately learned spaces does not recover a shared channel. Owner: do not revive.</td></tr>
+<tr><td>21 Dec 22:50</td><td>Stitching network on puzzle 4x4 with raw pair features</td><td>Fails at the input (0.00); Spearman of pair features 0.38.</td><td>Saturation: median estimates 48 / 86 / 137 / 172 / 187 / 200 / 211 steps against truth 1 to 7 presses. Fixed by the XOR input (Spearman 0.68).</td></tr>
+<tr><td>22 Dec</td><td>Merged map on puzzle 4x4</td><td>0.00 (ceiling 0.00).</td><td>Four of five goals never visited; a count-based map cannot hold them. Centralised planner also 0.00.</td></tr>
+<tr><td>23 Dec</td><td>Puzzle 4x5 at the 200k recipe</td><td>Agents 0.00; one-hop table Spearman −0.01; every arm solves only the 4-press task; value map 0.07 (0.00).</td><td>The one-hop table is at chance, so composition composes noise. No more 4x5 compute without the owner.</td></tr>
+<tr><td>23 Dec</td><td>Maze value-map readout, first version</td><td>Lost a day: JAX recompile per shape, 14 to 17 GB out-of-memory.</td><td>Fixed by padding to power-of-two buckets (commit e1148c6).</td></tr>
+<tr><td>24 Dec 01:45</td><td>Gap-filling network without the edge rule</td><td>Extrapolates to negative costs.</td><td>Edge rule added (cost at least 1, displacement at most the longest table pair), commit ae0d27e.</td></tr>
+<tr><td>25 Dec</td><td>Recommender idea: predict which hop another body can take from its contracts (<code>st/body_transfer.py</code>)</td><td>FAILED the offline test.</td><td>Not recorded beyond the failure.</td></tr>
+<tr><td>25 Dec</td><td>Two rules to flag dead ends before they happen</td><td>Rule 1: 0 of 43 routes flagged, 3 failed. Rule 2: 1 of 7 failures caught.</td><td>Dead ends of a learned value are not visible in the composed cost.</td></tr>
+<tr><td>26 Dec</td><td>Value map (with gap-filling) on humanoid stitch</td><td>0.09 (0.05) against centralised 0.23 (0.18); stitched 0.08 (0.04); merged map 0.75 (0.66).</td><td>The humanoid's learned value is too weak to give one-hop costs; counts still work. Paper claims "five of seven settings".</td></tr>
+<tr><td>26 Dec</td><td>Gap-filling network on the two-door world</td><td>Ant fleet tasks 1 and 2: 0.00; known hops 0.72 and 0.65.</td><td>The network adds hops through a closed door; its edge rule cannot see a door.</td></tr>
+<tr><td>26 Dec</td><td>Withdrawing failed hops one at a time on the door fleets</td><td>Ants stay at most 0.02 on the gap tasks after 42 to 71 withdrawals.</td><td>Hundreds of hops cross the gap (1,500 points, one reach); one withdrawal per failure does not close a door.</td></tr>
+<tr><td>26 Dec</td><td>Possible-only bits and the request version</td><td>Section 5.7.</td><td>Bits carry nothing beyond coverage on mazes; requests cost more messages on mixed and ant.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Also recorded as corrections, not failures: the giant maze uses 400 trajectories, not 1,000 (25 December); "same readout" for the centralised arm was false and was corrected (25 December); "arm" as jargon was replaced in the paper (24 December).</p>
+</section>
+
+<section id="s7">
+<h2>7. Theory notes and status</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+Four theory notes exist. None has been checked by a person. Rule 5: theory is unchecked until a person checks it. Nothing below is a claim of the paper beyond "unchecked, in the appendix".
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Note</th><th>Statement</th><th>Evidence that touches it</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><code>docs/NOTES_subgoal_theory.md</code> (16 Dec)</td><td>Why alignment on disjoint regions is impossible without a shared channel; what the channel replaces (the measured correspondence).</td><td>Stage 4 negatives; private-coordinates table (alignment needs about 4 units of overlap).</td><td>Unchecked</td></tr>
+<tr><td><code>docs/NOTES_reliability_theory.md</code> (19 Dec)</td><td>Proposition 1: under the strict rule with τ, if every true edge is held by at least two honest senders and faulty senders' violation rates exceed τ while honest rates stay below, the merged map contains every true edge and no false edge. Impossibility statement for fewer than two honest holders. Clean-case cost stated as a number.</td><td>Faults table: 0.93 to 0.96 at 1 to 3 faulty of 4; fails at low volume.</td><td>Unchecked</td></tr>
+<tr><td><code>docs/NOTES_value_stitching.md</code> (20 to 22 Dec)</td><td>Composition of one-hop costs is exact when each hop is exact; error grows additively along the route, not multiplicatively.</td><td>Estimate-against-distance curves; 4x5 negative.</td><td>Unchecked</td></tr>
+<tr><td>Paper Proposition "composed cost has no dead ends" (<code>main.tex</code> Prop nodead; appendix "Two ways to fail", 25 Dec)</td><td>A composed cost from a table with no false edges has no local minimum off the goal: every agent on a finite-cost route makes progress. A false edge (a, b) with estimate ĉ captures exactly the starts with C(z, a) + ĉ + C(b, g) &lt; C(z, g), and the agents stop at a. A value trained on pooled data does not inherit false edges but can have dead ends.</td><td>Dead-end count 73 percent against 21 percent chance; 0 false edges in 57 traced routes; simulation table.</td><td>Unchecked. It replaced the earlier "condition proposition" of 25 December 13:00.</td></tr>
+<tr><td><code>docs/METHOD_formal.md</code> (23 Dec)</td><td>The operator: report one-hop costs on named points, close under min-plus, read out by argmin. Instances table: merged map (counts), value map (learned value), stitched, hybrid.</td><td>All tables in section 5.</td><td>Formalisation, not a theorem; unchecked</td></tr>
+<tr><td>Learned channel properties (<code>docs/DESIGN_learned_channel_2026-12-26.md</code> section 1)</td><td>Sufficient (the shared head reproduces each agent's own costs from z), aligned (same abstract state, same z across agents), minimal (noise and norm bottleneck remove what the head does not need).</td><td>Gate running. Probe R² and alignment diagnostic will give the first numbers.</td><td>Design claims, untested</td></tr>
+</tbody>
+</table>
+</div>
+<p>Open theory questions recorded in the paper's "what the problem opens": a coverage theorem (when does the union of regions make every goal reachable in the composed cost), vetoes (negative hops), growing fleets, object channels, and learned channels. The last is now the paper's main line.</p>
+</section>
+
+<section id="s8">
+<h2>8. Paper state</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+The 26 December draft is complete for the given channel: 32 pages, body ending on page 8 of the ICML template, all seven settings and the two-door first run in. It is not yet the paper the owner wants. The learned channel has to become the method; the given channel moves to an oracle column.
+</div>
+<div class="kv">
+<div>File</div><div><code>docs/paper/FAWM_paper_icml_2026-12-26.pdf</code>, built 26 December 20:46, 4.6 MB; backups in <code>docs/paper/backup_2026-12-26/</code>; earlier <code>FAWM_paper_icml_2026-12-25.pdf</code> and <code>FAWM_technical_report_2026-12-19.pdf</code>.</div>
+<div>Title</div><div>Federated Abstract World Models: Agents with Private Bodies Compose One-Hop Costs in a Shared Channel (24 December rewrite). Will change with the learned-channel reframing.</div>
+<div>Length</div><div>32 pages in total; body ends on page 8 (ICML limit 8). On 24 December the body was cut to 8 pages and moved text went to <code>appendix_moved.tex</code>; the 25 December rewrite ended on page 6; the 26 December additions filled it back to 8.</div>
+<div>Build</div><div><code>cd docs/paper &amp;&amp; python3 -I make_tables.py &amp;&amp; python3 -I make_stitch_tables.py &amp;&amp; python3 -I make_doors_macros.py &amp;&amp; tectonic --keep-logs -o build_tex main.tex</code> in the <code>tex</code> environment. Tables are generated into <code>gen/</code> and included with <code>\inputrows</code>; no number is typed by hand.</div>
+<div>Sources</div><div><code>main.tex</code> (311 lines), <code>appendix.tex</code>, <code>appendix_moved.tex</code>, <code>refs.bib</code>, <code>gen/*.tex</code>, <code>figures/</code>.</div>
+</div>
+<h3>Sections of the 26 December draft</h3>
+<ol>
+<li>Introduction: the problem (lesson sharing between agents too different to merge), the thesis (compose one-hop costs in the shared channel), the surprising result (composition beats pooling where the data does not cover the goals, puzzle 4x4), contributions.</li>
+<li>Advice sharing and the benchmark: the setting, what a lesson is, OGFleet.</li>
+<li>Method 3.1 to 3.5: channel and named points, one-hop costs from private values, min-plus closure, readout, the two instances (map and value map), Proposition "no dead ends" (unchecked).</li>
+<li>Experiments: 4.1 adding up beats pooling; 4.2 two ways to fail; 4.3 bigger worlds (large, giant, humanoid); 4.4 two doors; 4.5 faults, bytes, private coordinates.</li>
+<li>Related work. 6. Limits. 7. Conclusion and what the problem opens.</li>
+<li>Appendix: per-seed tables, stock references, merge rule, reliability, theory remarks, condition and two ways to fail with propositions and the simulation table, latent (stage 4 negatives), large point, scene, puzzle details, TTGS, distillation, protocol with <code>tab:ogfleet</code>, <code>tab:inputs</code>, <code>tab:methods</code>, value composition details, FedAvg value baseline, ask, possible-only, withholding, broken promises, two doors (<code>tab:doors</code>, per-agent lines, predictions), region split. Moved appendix: method details, why the channel is given, reliability rule, direct control, overlap table, faults, bytes, review table, private coordinates, fleet size, more value-map results, extended related work, what the problem opens.</li>
+</ol>
+<h3>The owner's eight boxes (25 December) and where the paper stands</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Box</th><th>Status on 26 December</th><th>What moves it</th></tr></thead>
+<tbody>
+<tr><td>1. Good, important, practically and intellectually valuable problem</td><td>Framed: agents too different to merge, FedMD recipe with the mean replaced by composition.</td><td>Keep.</td></tr>
+<tr><td>2. Non-trivial learning challenge</td><td>Weak on the given channel (owner 26 December: "too obvious").</td><td>Learned channel: what to share must be learned, not declared.</td></tr>
+<tr><td>3. Non-trivial learning solution</td><td>The value map learns hop costs from private values; the channel was handcrafted.</td><td>ψ per agent, shared head, anchor, bottleneck.</td></tr>
+<tr><td>4. Thorough benchmarking on a variety of tasks</td><td>Seven OGFleet settings plus two-door world, three bodies, two domains, 8 seeds on the main rows.</td><td>Learned-channel runs on every setting.</td></tr>
+<tr><td>5. Named benchmark</td><td>OGFleet, <code>BENCHMARK.md</code>, adapters per environment.</td><td>Release with the code.</td></tr>
+<tr><td>6. Source code easy to run</td><td>Launcher scripts and <code>python3 -I</code> calls exist; not yet packaged for a reader.</td><td>Clean release after the deadline.</td></tr>
+<tr><td>7. Extremely easy to read</td><td>One thesis, Figure 1 explainer, short sentences; reviewed on 24 and 25 December.</td><td>Rewrite with the new headline.</td></tr>
+<tr><td>8. Delightfully insightful results</td><td>Composition beats pooling on 4x4; two ways to fail; estimate against distance; doors show false edges; interventions with pre-registered predictions.</td><td>Probe table: what the learned channel carries.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Planned changes for the learned channel (design note section 5)</h3>
+<ol>
+<li>Main table columns in this order: centralised value (reference), given channel (oracle), learned channel (the method), own value (noise control), per fleet with worst agent.</li>
+<li>A third contribution bullet: the channel can be learned as the minimal statistic of the fleet's hop costs, with the anchor condition that makes it identifiable.</li>
+<li>A section after the method with the gate's numbers and the probe table (what z carries).</li>
+<li><code>app:latent</code> becomes the record of the earlier learned designs (metric, isometry, equivariant, representation averaging, Gate L1).</li>
+<li>Limits rewritten: learning the channel across bodies needs anchors; pixels untested.</li>
+<li>Related work: FedQHD and FedLPD for anchors in a federation; Watahiki et al. 2024 and relative representations on alignment needing parallel anchors; FedMD paragraph; R-Tuning analogy for receiver-dependent truth.</li>
+<li>Every OGFleet setting and both door fleets get a learned-channel run for the main table.</li>
+</ol>
+<h3>Review history</h3>
+<p>19 December: two strict reviews of the technical report at weak reject (3/10); a 20-agent review panel cut off at mean 3.45; the reframing panel scored 3.75. Fixes: 8 seeds, 50 episodes, Wilcoxon, TTGS and merge-rule baselines, formal statement, fleet-size curve, pooled-channel and oracle maps, low-volume fault, shifted sender, channel noise, receiver verification. 24 December (owner on taste): "careful ICML paper, not yet one people quote"; led to the one-thesis rewrite. The deck (<code>docs/deck_fawm/</code>, artifact built 23 December) was not updated with the 26 December results.</p>
+</section>
+
+<section id="s9">
+<h2>9. Literature positioning</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+No published method combines server-only communication, offline per-agent data, different bodies and disjoint regions of one world. FedMD is the structural ancestor: our recipe is FedMD with the mean replaced by shortest-path composition. Recent preprints are concurrent work, never a threat.
+</div>
+<h3>Rules</h3>
+<ul>
+<li>Do not cite arXiv preprints from November or December 2026 that are unpublished (owner, 26 December 12:10). Earlier unpublished preprints are cited only if accepted before camera-ready.</li>
+<li>Preprints after 30 June 2026 are concurrent work. They are not a mark against novelty and are not treated as competition.</li>
+<li>Every citation is web-checked before it enters the paper. Checked so far: torrey2013, omidshafiei2019, shao2024, dellin2016lazy, zheng2026vast (fixed), and six more on 22 December. Not yet web-checked: li2019fedmd, hou2026fedqhd.</li>
+</ul>
+<h3>Anchors</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Work</th><th>What it does</th><th>Relation to FAWM</th></tr></thead>
+<tbody>
+<tr><td>FedMD (Li and Wang 2019, arXiv 1910.03581)</td><td>Heterogeneous clients share predictions on a public set; the server averages them; clients distil the consensus.</td><td>Same recipe shape: a public interface (our channel), per-client outputs on it (our one-hop costs), a server aggregate (our shortest path instead of the mean), local use. FedMD-consensus is on the baseline list for the 50-episode reruns.</td></tr>
+<tr><td>R-Tuning (Zhang et al. 2023, arXiv 2311.09677)</td><td>A model learns to refuse questions it cannot answer.</td><td>Analogy for receiver-dependent truth: a hop is true for one body and false for another; the known-hop map only reports what the sender did.</td></tr>
+<tr><td>HIQL (Park et al. 2023)</td><td>Offline hierarchical goal-conditioned RL.</td><td>The private learner each agent brings. Not our method.</td></tr>
+<tr><td>OGBench (Park et al. 2025)</td><td>Offline goal-conditioned RL benchmark: mazes, puzzles, scene, cube.</td><td>OGFleet is built from its datasets and environments.</td></tr>
+<tr><td>SoRB (Eysenbach et al. 2019), TTGS (Opryshko et al. 2025), GAS (2025), BGP (2026)</td><td>Graph search over dataset states with value-distance edges, single agent.</td><td>Baselines (Dijkstra on own graph, TTGS reimplementation). Our difference: per-agent tables merged at a server, cross-body.</td></tr>
+<tr><td>QAvg and PAvg (Jin et al. 2022), FedKL, FEDORA, FedHPD, FedGuide</td><td>Federated RL by averaging values or policies.</td><td>Baselines; all assume identical spaces.</td></tr>
+<tr><td>Hejna et al. 2020, Devin et al. 2017, Christen et al. 2021</td><td>Shared high level, body-specific low level across bodies.</td><td>Baseline (fedavg_high with channel input). All online and co-located.</td></tr>
+<tr><td>Torrey and Taylor 2013, Omidshafiei et al. 2019, Kim et al. 2020</td><td>Teaching and advising between agents.</td><td>Need a co-present teacher or shared action set; our pool arm was the offline version (0.30).</td></tr>
+<tr><td>Selective-FD (Shao et al. 2024), Cronus, FedHQL</td><td>Selective answer sharing in federated distillation.</td><td>Context for withholding and broken promises.</td></tr>
+<tr><td>FedQHD (arXiv 2605.29002), FedLPD</td><td>Anchors for aligning representations in a federation.</td><td>To be cited for the anchor condition of the learned channel.</td></tr>
+<tr><td>Relative representations (Moschella et al. 2023), Watahiki et al. 2024, DAIL, vec2vec</td><td>Alignment across representation spaces.</td><td>All need overlap or parallel anchors; this is the claim behind the stage 4 negatives and the anchor design.</td></tr>
+<tr><td>Dellin and Srinivasa 2016 (lazy shortest path)</td><td>Edge evaluation on demand.</td><td>Cited for the request version. Web-checked 26 December.</td></tr>
+<tr><td>Gaucher et al. 2025, Yang et al. 2025 (robust aggregation)</td><td>Sufficient conditions and impossibility statements.</td><td>Form of the reliability proposition.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Concurrent, not cited</h3>
+<p>SemBridge (arXiv 2612.22314), Shi and Li 2026 "Topological Necessities" (arXiv 2609.11014; its single-source design is run as a baseline), TRACE, PiSAs, Path Mirages. Listed in <code>docs/related_work/11_*</code>. A 110-entry related-work search (15 December) and three search files (01 federated RL, 02 teaching and alignment, 03 graph planning) sit in <code>docs/related_work/</code>, synthesised in <code>00_synthesis_and_baseline_plan.md</code>.</p>
+</section>
+
+<section id="s10">
+<h2>10. Infrastructure and rules</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+One server, four GPUs, four environments, four git repositories, 120 launcher scripts. Every run is logged with command, commit, seed, start time and a JSON output, then written into STATUS.md.
+</div>
+<h3>Hardware and environments</h3>
+<ul>
+<li>Server: 4 × RTX A5000 (24 GB each), 32 cores, 125 GB RAM, 16 TB free on /home. Clock is Singapore time.</li>
+<li>Base Python: anaconda3, Python 3.9.7, NumPy 1.26.4, SciPy 1.13.1.</li>
+<li>Environments: <code>fst</code> (JAX 0.6.2, MuJoCo, ogbench; all OGFleet runs), <code>flg</code> (torch; fed_growth), <code>ctm</code> (paper 2, VMAS), <code>tex</code> (tectonic, installed 24 December 01:30).</li>
+<li>Environment variables for runs: <code>XLA_PYTHON_CLIENT_PREALLOCATE=false</code>, <code>MUJOCO_GL=egl</code>, <code>OMP_NUM_THREADS=2</code>, <code>OGFLEET_ROOT</code>.</li>
+</ul>
+<h3>Repositories and worktrees</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Repository or worktree</th><th>Branch</th><th>Head on 26 Dec</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td><code>~/next_work/subgoal_teaching</code></td><td>master</td><td>8cde40b</td><td>OGFleet scripts <code>st/</code>, results <code>results/</code>, old gridworld <code>fhrl/</code>, <code>BENCHMARK.md</code></td></tr>
+<tr><td><code>~/next_work/ogfleet</code> (worktree)</td><td>ogfleet</td><td>d530892</td><td>Value map, learned channel (<code>learn_channel.py</code>, <code>vchan.py</code>); the gate runs from here</td></tr>
+<tr><td><code>~/next_work/ogfleet_doors</code> (worktree)</td><td>doors</td><td>4c54a0c</td><td>Two-door body world and its evaluations</td></tr>
+<tr><td><code>~/next_work/ogfleet_bit</code> (worktree)</td><td>possible-only</td><td>fb2500e</td><td>Possible-only map</td></tr>
+<tr><td><code>~/next_work/ogfleet_withhold</code> (worktree)</td><td>withhold</td><td>621100e</td><td>Withholding intervention</td></tr>
+<tr><td><code>~/next_work/fed_growth</code></td><td>master</td><td>4b0ac3b</td><td>Safe admission track (parked)</td></tr>
+<tr><td><code>~/next_work/cross_team</code></td><td>master</td><td>164299a</td><td>Paper 2, VMAS coordination (paused)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Merge <code>ogfleet</code> into master only after no queue reads <code>st/</code> (STATUS.md rule). The other branches are to be merged after that.</p>
+<h3>Launchers, logs, outputs</h3>
+<ul>
+<li>Launchers in <code>~/next_work/scripts/</code> (120 files): <code>st_queue_run.sh</code> (queue runner), <code>st_chan_gate.sh</code> (learned-channel gate), <code>st_doors_eval.sh</code> and <code>st_doors_eval2.sh</code>, <code>st_learned_gate.sh</code> (Gate L1), <code>st_puzzle_xor_e50.sh</code>, <code>st_puzzle_hybrid_e50.sh</code>, <code>st_humanoid_train.sh</code>, <code>st_baselines_ant_puzzle.sh</code>, <code>st_value_8seeds.sh</code>, <code>kill_at_2200.sh</code>.</li>
+<li>Launch form: <code>setsid nohup bash scripts/&lt;launcher&gt; &gt; logs/st/&lt;name&gt;_driver.out 2&gt;&amp;1 &amp;</code>. Scripts are run as <code>python3 -I &lt;script&gt; &lt;root&gt; ...</code> from outside the data folders.</li>
+<li>Logs: <code>~/next_work/logs/st/</code>. Each log starts with a line "start &lt;time&gt; commit &lt;hash&gt; gpu &lt;g&gt; seed &lt;s&gt;: &lt;args&gt;" and ends with "end" and a finish mark; the launcher skips finished items and reruns unfinished ones.</li>
+<li>Result JSON: <code>subgoal_teaching/results/vstitch/</code> (value arms, doors as <code>vstitch_doors_&lt;fleet&gt;_s&lt;seed&gt;.json</code>), <code>results/region_rel</code> and <code>results/region_rel_ant</code> (trained agents), <code>results/chan/</code> (learned channels as msgpack), <code>results/giant_rel_ant</code>, <code>results/*/graph_e50_*</code> (map arms).</li>
+<li>Paper tables are regenerated from the JSON files by <code>make_tables.py</code>, <code>make_stitch_tables.py</code>, <code>make_doors_macros.py</code>, <code>region_split.py</code>, <code>tex2html.py</code>.</li>
+</ul>
+<h3>Rules in force</h3>
+<ol>
+<li>Never fabricate results. Mark reimplemented baselines as reimplementations.</li>
+<li>Always run the noise control and report per agent with the worst one.</li>
+<li>Report the centralised number first.</li>
+<li>Verdict first; short sentences; no em dashes; define terms; be brief.</li>
+<li>Theory is unchecked until a person checks it.</li>
+<li>Ask before large compute spends (above the careful gate). Standing exceptions: review-fix experiments (19 December), the hybrid and 50-episode puzzle runs (22 December), the humanoid fleet, baselines and 8 seeds (22 December). No more 4x5 compute without the owner.</li>
+<li>Run scripts as <code>python3 -I</code> from outside data folders.</li>
+<li>Log every run; then update STATUS.md.</li>
+<li>Predictions are written before a run and marked holds or FAILED afterwards.</li>
+<li>SMU research only, kept separate from other work. No maritime or military framing.</li>
+</ol>
+<h3>Dates that constrain the week</h3>
+<ul>
+<li>26 December 22:00: own watchdog kill time for value and door runs (nothing was left to kill).</li>
+<li>27 December (Sunday): IITS reboot of the server; every process must end by Saturday 23:59.</li>
+<li>28 December (Monday): learned runs are the critical path from here.</li>
+<li>14 January 2027 AoE: ICML abstract. 22 January 2027 AoE: ICML paper.</li>
+</ul>
+</section>
+
+<section id="s11">
+<h2>11. Open problems and next steps</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+The gate result on Monday decides the design, not the framing. After it, every setting needs a learned-channel run, the door fleets need 50-episode reruns with the FedMD-consensus baseline, and the paper is rewritten with the learned channel as the method.
+</div>
+<h3>Gate predictions (written 26 December before the run)</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Prediction</th><th>Statement</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>Aligned ψ passes on the point maze (the controller is untouched; Z is only the server's index). Pass needs at least 0.73 per seed with worst agent at least 0.50.</td><td>Pending</td></tr>
+<tr><td>P2</td><td>Unaligned ψ fails (below 0.30): a shared head f alone does not align four private encoders (non-identifiability).</td><td>Pending</td></tr>
+<tr><td>P3</td><td>On the ant at d = 2 the probe R² of z to x-y is above 0.9 and of z to body state below 0.3: z carries position and not the body's state. (The point observation is x-y alone, so it has no body state to probe.)</td><td>Pending</td></tr>
+<tr><td>P4</td><td>The ant is lower than the point and mapnet beats map there, as in the given channel. Ant pass is judged on mapnet against 0.66.</td><td>Pending</td></tr>
+</tbody>
+</table>
+</div>
+<p>If the gate fails: first suspect the decoder's extrapolation past the agent's data (<code>dec_mse</code> and the trace), then the bottleneck strength (β, noise), then d. Two redesigns at most, then the result is reported as it is.</p>
+<h3>Next steps in order</h3>
+<ol>
+<li><strong>28 December.</strong> Read the gate: <code>logs/st/chan_*.log</code>, JSON under <code>results/vstitch/</code> with tags <code>_point_xy</code>, <code>_point_avg</code>, <code>_point_none</code>, <code>_ant_*</code>. Mark P1 to P4. Write the probe table.</li>
+<li><strong>Stage 2, learned channel on every setting.</strong> Ant stitch, humanoid medium and stitch, ant large, ant giant, puzzles 3x3, 4x4, 4x5, and the four door fleets. Main table columns: centralised value, given channel (oracle), learned channel (method), own value (control). Cross-body channels (mixed fleet, single and paired door fleets) need the anchor across bodies; the design says the shared head is the anchor there, untested.</li>
+<li><strong>50-episode door reruns</strong> (the first run was 10 episodes): ball, ant, single, paired, broken promises, with the FedMD-consensus baseline added (owner 26 December). Only after the reboot.</li>
+<li><strong>Paper rewrite</strong> per design note section 5: new title, third contribution, gate section, limits, related work (FedMD paragraph, R-Tuning analogy, FedQHD, FedLPD, Watahiki, relative representations), given channel to an oracle column.</li>
+<li><strong>Humanoid readout.</strong> The value map fails on humanoid stitch (0.09) while the merged map works (0.75); whether a count-weighted or known-hop-only readout recovers it is open.</li>
+<li><strong>Message size.</strong> The value map's table is about 1 MB against the merged map's 1 KB; the request version did not close the gap on mixed and ant. Open.</li>
+<li><strong>Pixel stage (stage 3).</strong> Learned channel from pixel observations, untested; listed as a limit.</li>
+<li><strong>Deck.</strong> Update <code>docs/deck_fawm/</code> with the 26 December results and the new framing.</li>
+<li><strong>Merge</strong> <code>ogfleet</code> into master once no queue reads <code>st/</code>; then doors, possible-only, withhold.</li>
+<li><strong>Owner checks still owed:</strong> the propositions (reliability, no dead ends), the citations li2019fedmd and hou2026fedqhd, the author list, ICML 2027 style.</li>
+</ol>
+<h3>Open problems the paper names</h3>
+<ol>
+<li>Learned channels (now the main line).</li>
+<li>Vetoes: sharing negative hops (what cannot be done) with a body condition. The broken-promises results show one-at-a-time withdrawal is not enough.</li>
+<li>Growing fleets: admission of a new agent's table (links to the parked fed_growth track).</li>
+<li>Object channels: channels over manipulated objects rather than positions or lights.</li>
+<li>A coverage theorem: when the union of regions makes every goal reachable in the composed cost.</li>
+</ol>
+</section>
+
+<section id="s12">
+<h2>12. Timeline, 6 to 26 December 2026</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+Three weeks from a direction search to a complete given-channel paper and a running learned-channel gate.
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Date</th><th>Events</th></tr></thead>
+<tbody>
+<tr><td>6 to 14 Dec</td><td>Nineteen research directions examined (<code>docs/RESEARCH_DIRECTIONS_reasoning.md</code>). Two survive: safe admission in a growing federation; subgoal teaching across agents.</td></tr>
+<tr><td>14 Dec</td><td>Session 1. ECG gate on fed_growth (guard_clip ties Krum and FLTrust); bearings reproduction. Subgoal pilot uninformative; OGBench teaching arm fails its pass rule; swap test shows the controller bottleneck; <code>--rel_low</code> added; OGBench terminal-state bug found (last two states terminal). Owner: military examples out, one paper per track, OGBench only, folder <code>~/next_work</code>.</td></tr>
+<tr><td>15 Dec</td><td>Subgoal graph mechanism built: merged graph 0.88 to 0.99 against own high level 0.06 to 0.12. Cross-body evaluation (ant 0.72 to 0.82 with maps from point agents). Learned abstraction v3 0.89 vs grid 0.93; ant learned 0.94 vs grid 0.72. share_states 0.40 to 0.46; PAvg 0.25; QAvg 0.07; distillation v1 FAILED. Owner shared-channel framing (14:05). 110-entry related-work search. Bearings GEM table is the last FL compute.</td></tr>
+<tr><td>16 Dec</td><td>Stage 4 negatives: equivariant 0.49, isometry 0.02, metric 0.10, encoder averaging 0.42 vs given frame 0.89. Single-source 0.41 vs merged 0.84. Boundary-overlap sweep; bridge rule; theory note; server-merge tests (union is enough; shifted sender 0.72 is the only break).</td></tr>
+<tr><td>17 Dec</td><td>Reliability rule as the algorithmic piece (strict 0.94 point, 0.96 ant vs plain 0.02). Large maze: ant merged with bridge 0.87 vs centralised 0.57. Centralised-with-planner controls (point 1.00, ant 0.93, large 0.93). Message sizes measured (763 to 1,002 bytes per map; 12.7 to 13.4 MB parameters; 800 KB trajectories). Owner names FAWM; FL growth parked (19:50); four paper-shape decisions (19:05).</td></tr>
+<tr><td>18 Dec</td><td>Scene structural negative; cube scope result (every map = direct 0.31; grasp gate); puzzle built 20:45; puzzle seed 0: fleet 0.00 alone to 1.00 merged; strict rule 1.00 at 1 to 3 faulty. Owner 23:40: puzzle is the manipulation experiment.</td></tr>
+<tr><td>19 Dec</td><td>Owner "fix all" (00:05). Formal reliability note. 8-seed training 06:26. TTGS and merge-rule baselines. Review-fix batch 17:20 (pooled-channel map, oracle map, 5 and 10 percent faults, shifted sender, verification, channel noise). 8-seed protocol complete 18:45. Review panels: 3.45 (20 agents, cut off) and 3.75 (reframing).</td></tr>
+<tr><td>20 Dec</td><td>Private-coordinates table (16:50). Bar reset 19:40 ("no ML in maps"); Gate L1 launched; paper 2 started. Value stitching built 23:30 (Spearman diagnostic). Owner order 23:55: value stitching in the given channel first.</td></tr>
+<tr><td>21 Dec</td><td>Value stitching passes its control (01:00): 0.70 (0.55) vs Dijkstra 0.51, own 0.28. Gate L1 FAILED on both bodies (03:30). 50-episode point value table (05:40) with Wilcoxon. Ant Fourier settings. Owner: full focus paper 1 (13:15). New benchmarks puzzle 4x4 and giant (20:00). 4x4 stitching fails at the input (22:50).</td></tr>
+<tr><td>22 Dec</td><td>Giant works and 4x4 saturation diagnosed (00:05); XOR fix (00:20); owner "Go" (02:25); hybrid arm (02:55); 50-episode results (11:25); hybrid results (12:32); 4x4 map ceiling 0.00 (12:38); paper as line opener (13:45); problem = lesson sharing (14:00); region split and gain landing (19:55); owner "Yes" to humanoid, baselines, 8 seeds (20:20); six citations web-checked (21:05); GPU 3 put to use (23:15).</td></tr>
+<tr><td>23 Dec</td><td>Humanoid done 04:30 (merged 0.77). Value map built 08:10 ("go, and formalise"); <code>METHOD_formal.md</code>. Two-press bug fixed (09:25). Deadline: full draft by 26 December (09:40). Value map is the single arm (11:45). "HIQL is not our method" (15:20); "don't undersell" (15:40). Baselines done, FedAvg one-hop done, 4x5 NEGATIVE, recompile bug fixed (23:55). Deck v1 built.</td></tr>
+<tr><td>24 Dec</td><td>Tectonic installed, 14.5 pages first compile (01:30). Negative-cost bug and edge rule (01:45). Cut to 8 pages (05:15). Point value map lands (07:50), ant (12:30). One-thesis rewrite and new title (15:20). Estimate-against-distance curves (16:00). Hop-capped 4x5 (17:20). Deck and mixed value map launched (18:15). "Arm" jargon replaced (18:40).</td></tr>
+<tr><td>25 Dec</td><td>Stitch fleets map (00:55; KeyError fixed, commit bdff56c). Mixed fleet value map (11:25). Reboot notice (12:00). Condition proposition (13:00), replaced by "two ways to fail" (15:00). Eight boxes. Dead-end analysis. Two rule predictions FAILED. Corrections (400 trajectories; "same readout"). Ant stitch value map. OGFleet branch and worktree. Owner's learned-channel idea. Recommender FAILED. Body world designed. SemBridge noted as concurrent. Known-hop map, request version, netreach, hop-cost control run. PDF 25b body ends page 6.</td></tr>
+<tr><td>26 Dec</td><td>Overnight: stitch runs (01:24), request version (01:37), withholding (02:27), possible-only (00:13), broken promises (00:20), fedchannel baseline (04:46). Doors chain 1 and 2 start 00:32; second launcher 10:25. Batch summary 10:40 ("five of seven"). Citation rule (12:10). Ball, single, ant, paired, promise seeds land 11:58 to 20:50. Framing discussion (16:05). Learned channel decision (19:45), design note, code, smoke tests. Paper built 20:46. Final framing (21:00). Gate launched 22:32. This record written 22:30 onward.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="s13">
+<h2>13. Other tracks, briefly</h2>
+<div class="verdict">
+<strong>Verdict</strong>
+Fed_growth is parked with a complete results summary and no open compute. The Team-of-Teams MARL plan was evaluated and not started. Paper 2 (cross-team coordination) is paused at its first gate.
+</div>
+<h3>Safe admission in a growing federation (fed_growth)</h3>
+<p>Problem: a federation admits a new site; the server must keep the gain of the old sites and not harm any of them. Method: guard_clip, a clip of the newcomer's update plus a first-order no-harm projection. Baselines (reimplementations): GEM, A-GEM, q-FFL, Krum, FLTrust. Metrics: harmed share of sites, worst site, gain kept, behaviour under attack, with a noise floor from a no-join control. Datasets: ECG (PTB-XL, raw data on disk), Paderborn bearings, CIFAR-10. Results summary tables sit in <code>docs/HANDOVER_federation_growth.md</code>. On the ECG gate guard_clip ties Krum and FLTrust (14 December). Last compute: the bearings GEM honest table (15 December) and the CIFAR clip sweep. Parked 17 December 19:50 by the owner ("focus on world model only"). The admission rule is also the natural tool for OGFleet's "growing fleets" open problem.</p>
+<h3>Paper 2: cross-team coordination (cross_team, paused)</h3>
+<p>Started 20 December under the bar reset. Setting: VMAS corridor coordination; the shared object is a learned role-based coordination policy (who goes, waits, backs off), not a map (owner: "don't reduce coordination to maps"). Gate 1 (CPU): ours 0.946 clean against centralised 0.932, FedAvg 0.833, own 0.462; alignment helps on 2 of 3 seeds; a teacher-gap bug is noted and not fixed. Paused 21 December 13:15 at gate1f.</p>
+<h3>Team-of-Teams MARL (ToT-Q), evaluated only</h3>
+<p><code>docs/tot_marl/PLAN_team_of_teams_marl.md</code> and <code>EVALUATION_2026-12-15.md</code>. Verdict of the evaluation: a sound idea with four claims; an ICML 2027 sprint is not credible (ICML acceptance under 15 percent with no results); NeurIPS 2027 is the reasonable target. Not started. If started it gets its own folder and repository outside <code>~/next_work</code>.</p>
+<h3>FL_TS (earlier work)</h3>
+<p>FedTKL and FedTLR code, rejected at ICML 2026 and NeurIPS 2026, with rebuttals, 37 GB of logs and the datasets (PTB-XL raw, ADATIME variants). Kept for data reuse only.</p>
+</section>
+
+<footer class="small" style="margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem;">
+Written 26 December 2026 from STATUS.md, the design notes, the handovers, BENCHMARK.md, the paper sources and generated tables, the launcher scripts and the live logs. Numbers not present in those files are marked "not recorded" or "not run". Nothing here is a claim beyond what those files record.
+</footer>
+</main>
+</div>
+</body>
+</html>
