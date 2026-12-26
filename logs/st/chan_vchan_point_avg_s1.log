@@ -302,3 +302,87 @@ map: mean 0.12 worst 0.00 per agent [0.2, 0.1, 0.2, 0.0]
 2026-12-26 23:16:08.831807: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
 2026-12-26 23:16:12.451513: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
   mapnet agent 1 task 2 0.00 (1321s)
+  mapnet agent 1 task 3 0.00 (1348s)
+  mapnet agent 1 task 4 0.00 (1368s)
+  mapnet agent 1 task 5 0.00 (1387s)
+  mapnet agent 1 done 0.00 (1387s)
+  mapnet agent 2 task 1 0.00 (1422s)
+  mapnet agent 2 task 2 0.00 (1455s)
+  mapnet agent 2 task 3 0.90 (1463s)
+  mapnet agent 2 task 4 0.00 (1482s)
+  mapnet agent 2 task 5 0.00 (1514s)
+  mapnet agent 2 done 0.18 (1514s)
+  mapnet agent 3 task 1 0.00 (1551s)
+  mapnet agent 3 task 2 0.00 (1576s)
+  mapnet agent 3 task 3 0.00 (1610s)
+  mapnet agent 3 task 4 0.00 (1629s)
+  mapnet agent 3 task 5 0.00 (1648s)
+  mapnet agent 3 done 0.00 (1648s)
+mapnet: mean 0.10 worst 0.00 per agent [0.24, 0.0, 0.18, 0.0]
+  vlocal agent 0 task 1 0.00 (1666s)
+  vlocal agent 0 task 2 0.00 (1682s)
+  vlocal agent 0 task 3 0.00 (1700s)
+  vlocal agent 0 task 4 0.00 (1716s)
+  vlocal agent 0 task 5 0.70 (1723s)
+  vlocal agent 0 done 0.14 (1723s)
+2026-12-26 23:23:27.644507: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:29.052599: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:30.161364: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:33.928928: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:36.934148: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:40.156426: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:43.285308: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:49.409937: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:52.734622: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:23:56.267166: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  vlocal agent 1 task 1 0.00 (1757s)
+  vlocal agent 1 task 2 0.30 (1771s)
+  vlocal agent 1 task 3 0.00 (1788s)
+  vlocal agent 1 task 4 0.00 (1807s)
+  vlocal agent 1 task 5 0.00 (1824s)
+  vlocal agent 1 done 0.06 (1824s)
+  vlocal agent 2 task 1 0.00 (1843s)
+  vlocal agent 2 task 2 0.00 (1861s)
+  vlocal agent 2 task 3 0.00 (1879s)
+  vlocal agent 2 task 4 0.00 (1897s)
+  vlocal agent 2 task 5 0.00 (1914s)
+  vlocal agent 2 done 0.00 (1914s)
+2026-12-26 23:26:37.690689: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  vlocal agent 3 task 1 1.00 (1928s)
+  vlocal agent 3 task 2 0.00 (1949s)
+  vlocal agent 3 task 3 0.00 (1967s)
+  vlocal agent 3 task 4 0.00 (1984s)
+2026-12-26 23:27:48.309869: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  vlocal agent 3 task 5 0.00 (2005s)
+  vlocal agent 3 done 0.20 (2005s)
+vlocal: mean 0.10 worst 0.00 per agent [0.14, 0.06, 0.0, 0.2]
+  vcentral agent 0 task 1 0.00 (2023s)
+  vcentral agent 0 task 2 0.00 (2040s)
+  vcentral agent 0 task 3 0.00 (2058s)
+  vcentral agent 0 task 4 0.00 (2076s)
+  vcentral agent 0 task 5 1.00 (2078s)
+  vcentral agent 0 done 0.20 (2078s)
+2026-12-26 23:29:20.121782: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:29:34.840360: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-26 23:29:41.996513: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  vcentral agent 1 task 1 0.00 (2103s)
+  vcentral agent 1 task 2 0.60 (2112s)
+  vcentral agent 1 task 3 0.00 (2130s)
+  vcentral agent 1 task 4 0.00 (2149s)
+  vcentral agent 1 task 5 0.00 (2168s)
+  vcentral agent 1 done 0.12 (2168s)
+  vcentral agent 2 task 1 0.00 (2187s)
+  vcentral agent 2 task 2 0.00 (2205s)
+  vcentral agent 2 task 3 0.80 (2210s)
+  vcentral agent 2 task 4 0.00 (2228s)
+  vcentral agent 2 task 5 0.00 (2246s)
+  vcentral agent 2 done 0.16 (2246s)
+  vcentral agent 3 task 1 1.00 (2250s)
+  vcentral agent 3 task 2 0.00 (2268s)
+  vcentral agent 3 task 3 0.00 (2285s)
+  vcentral agent 3 task 4 0.00 (2302s)
+  vcentral agent 3 task 5 0.00 (2322s)
+  vcentral agent 3 done 0.20 (2322s)
+vcentral: mean 0.17 worst 0.12 per agent [0.2, 0.12, 0.16, 0.2]
+DONE
+end 2026-12-26T23:33:28+08:00

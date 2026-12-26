@@ -1,0 +1,2 @@
+start 2026-12-26T23:36:31+08:00 commit 49b31a5 (ogfleet) gpu 2 script learn_channel.py: 0 --env pointmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel --step 100000 --n_traj 400 --d 2 --align avg --anchor dec --lam 1 --tag _point_anc
+agents 4, region transitions [161290, 160026, 122754, 151267], bodies ['pointmaze', 'pointmaze', 'pointmaze', 'pointmaze'] (16s)
