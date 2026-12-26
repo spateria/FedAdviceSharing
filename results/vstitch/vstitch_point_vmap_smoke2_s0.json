@@ -1,0 +1,276 @@
+{
+ "cmd": "subgoal_teaching/st/vstitch.py 0 --nz 1500 --nb 300 --episodes 1 --tasks 1,2 --hop_max 30 --reach_mult 0.7 --cutoff 30 --skip_diag --arms vmap --tag _point_vmap_smoke2",
+ "seed": 0,
+ "nz": 1500,
+ "nb": 300,
+ "trust": 0.5,
+ "one_hop_D0": {
+  "finite_share": 0.27687385740402193,
+  "spearman": 0.7971883569743168,
+  "by_goal_quadrant": [
+   0.776865254419178,
+   0.7454762850928259,
+   0.8701698389585484,
+   0.8083668376269845
+  ]
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.876934816059751,
+  "by_goal_quadrant": [
+   0.8551871785055194,
+   0.9077407476274699,
+   0.9125351562290399,
+   0.8676791044315281
+  ]
+ },
+ "chained_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8798625954888344,
+  "by_goal_quadrant": [
+   0.8591293891880212,
+   0.9099873037502758,
+   0.9153589979584202,
+   0.8715411820598812
+  ]
+ },
+ "centralised_value": {
+  "finite_share": 1.0,
+  "spearman": 0.8913181282344347,
+  "by_goal_quadrant": [
+   0.9012865473593005,
+   0.8703852889712886,
+   0.9130612781355201,
+   0.8915321895680973
+  ]
+ },
+ "centralised_chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.9087677848522426,
+  "by_goal_quadrant": [
+   0.912455161548119,
+   0.918590842304295,
+   0.9287925407271759,
+   0.8982825606316935
+  ]
+ },
+ "centralised_vcfit_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8926183051582599,
+  "by_goal_quadrant": [
+   0.9043584732387114,
+   0.8664908804386163,
+   0.9145846440502398,
+   0.8926689473490591
+  ]
+ },
+ "centralised_vcstitch_network": {
+  "finite_share": 1.0,
+  "spearman": 0.9088563712503617,
+  "by_goal_quadrant": [
+   0.9129714917142973,
+   0.9204276981068602,
+   0.9289279226555939,
+   0.9005319912763543
+  ]
+ },
+ "control": {
+  "vmap": {
+   "per_agent": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mean": 1.0,
+   "worst": 1.0,
+   "per_task": [
+    [
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "episodes": [
+    {
+     "agent": 0,
+     "task": 1,
+     "success": 1,
+     "steps": 284,
+     "start": [
+      0.28,
+      0.73
+     ],
+     "end": [
+      20.12,
+      20.07
+     ],
+     "goal": [
+      20.26,
+      21.0
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 2,
+     "success": 1,
+     "steps": 183,
+     "start": [
+      -0.93,
+      20.9
+     ],
+     "end": [
+      19.65,
+      -0.18
+     ],
+     "goal": [
+      20.56,
+      -0.4
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 1,
+     "success": 1,
+     "steps": 224,
+     "start": [
+      0.16,
+      0.77
+     ],
+     "end": [
+      20.02,
+      19.64
+     ],
+     "goal": [
+      19.49,
+      20.47
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 2,
+     "success": 1,
+     "steps": 169,
+     "start": [
+      -0.06,
+      19.52
+     ],
+     "end": [
+      18.35,
+      0.91
+     ],
+     "goal": [
+      19.18,
+      0.8
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 1,
+     "success": 1,
+     "steps": 221,
+     "start": [
+      0.35,
+      1.0
+     ],
+     "end": [
+      20.54,
+      19.66
+     ],
+     "goal": [
+      20.66,
+      20.5
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 2,
+     "success": 1,
+     "steps": 178,
+     "start": [
+      0.12,
+      20.03
+     ],
+     "end": [
+      19.3,
+      0.51
+     ],
+     "goal": [
+      20.17,
+      0.43
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 1,
+     "success": 1,
+     "steps": 396,
+     "start": [
+      0.85,
+      -0.71
+     ],
+     "end": [
+      20.11,
+      19.48
+     ],
+     "goal": [
+      20.07,
+      20.43
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 2,
+     "success": 1,
+     "steps": 222,
+     "start": [
+      -0.05,
+      19.78
+     ],
+     "end": [
+      18.28,
+      0.87
+     ],
+     "goal": [
+      19.17,
+      0.46
+     ]
+    }
+   ]
+  }
+ },
+ "reach": [
+  2.6127537250518795,
+  2.5826503992080685,
+  2.6014949560165403,
+  2.603057241439819
+ ],
+ "seconds": 1965,
+ "vmap": {
+  "nodes": 1800,
+  "table_edges": 268573,
+  "edges": 281518,
+  "cutoff": 30.0,
+  "plan": 362,
+  "fallback": 0,
+  "goal_(np.float32(20.257), np.float32(20.999))_reachable_nodes": 1800,
+  "goal_(np.float32(20.558), np.float32(-0.403))_reachable_nodes": 1800,
+  "goal_(np.float32(19.487), np.float32(20.472))_reachable_nodes": 1800,
+  "goal_(np.float32(19.176), np.float32(0.804))_reachable_nodes": 1800,
+  "goal_(np.float32(20.659), np.float32(20.497))_reachable_nodes": 1800,
+  "goal_(np.float32(20.173), np.float32(0.428))_reachable_nodes": 1800,
+  "goal_(np.float32(20.075), np.float32(20.429))_reachable_nodes": 1800,
+  "goal_(np.float32(19.174), np.float32(0.457))_reachable_nodes": 1800
+ }
+}

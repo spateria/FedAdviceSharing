@@ -1,0 +1,71 @@
+{
+ "cmd": "st/vstitch_puzzle.py 0 --reach_mult 2.0 --tag _pick_r2.0",
+ "seed": 0,
+ "nz": 512,
+ "nb": 420,
+ "covered": [
+  256,
+  336,
+  336,
+  256
+ ],
+ "reach": 64.0,
+ "gap": 32.0,
+ "one_hop_D0": {
+  "finite_share": 0.7101407992186864,
+  "spearman_cross_band": 0.9342319531162487
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9077933269257487
+ },
+ "centralised_value": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.937875792186616
+ },
+ "centralised_chained_table": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9412542046079801
+ },
+ "vstitch_network": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9208088766313132
+ },
+ "vcfit_network": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.949176979645681
+ },
+ "vcstitch_network": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9538600677197141
+ },
+ "pick_check": {
+  "_candidates": {
+   "n_cand": 10.166666666666666,
+   "one_press_share": 0.7259008782101614,
+   "true_one_press": 9.0
+  },
+  "vstitch": {
+   "one_press": 0.5625,
+   "closer": 0.9791666666666666,
+   "mean_presses": 1.4375
+  },
+  "vtable": {
+   "one_press": 0.5729166666666666,
+   "closer": 0.9739583333333334,
+   "mean_presses": 1.4270833333333333
+  },
+  "vcentral": {
+   "one_press": 0.4947916666666667,
+   "closer": 0.9791666666666666,
+   "mean_presses": 1.5208333333333333
+  },
+  "vcstitch": {
+   "one_press": 0.4791666666666667,
+   "closer": 0.984375,
+   "mean_presses": 1.5364583333333333
+  }
+ },
+ "control": {},
+ "seconds": 363
+}

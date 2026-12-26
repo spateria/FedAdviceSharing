@@ -1,0 +1,811 @@
+{
+ "pointmaze-medium-navigate-v0": [
+  {
+   "task_name": "task1",
+   "init_ij": [
+    1,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    0.0
+   ],
+   "goal_ij": [
+    6,
+    6
+   ],
+   "goal_xy": [
+    20.0,
+    20.0
+   ]
+  },
+  {
+   "task_name": "task2",
+   "init_ij": [
+    6,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    20.0
+   ],
+   "goal_ij": [
+    1,
+    6
+   ],
+   "goal_xy": [
+    20.0,
+    0.0
+   ]
+  },
+  {
+   "task_name": "task3",
+   "init_ij": [
+    5,
+    3
+   ],
+   "init_xy": [
+    8.0,
+    16.0
+   ],
+   "goal_ij": [
+    4,
+    2
+   ],
+   "goal_xy": [
+    4.0,
+    12.0
+   ]
+  },
+  {
+   "task_name": "task4",
+   "init_ij": [
+    6,
+    5
+   ],
+   "init_xy": [
+    16.0,
+    20.0
+   ],
+   "goal_ij": [
+    6,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    20.0
+   ]
+  },
+  {
+   "task_name": "task5",
+   "init_ij": [
+    2,
+    6
+   ],
+   "init_xy": [
+    20.0,
+    4.0
+   ],
+   "goal_ij": [
+    1,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "antmaze-medium-navigate-v0": [
+  {
+   "task_name": "task1",
+   "init_ij": [
+    1,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    0.0
+   ],
+   "goal_ij": [
+    6,
+    6
+   ],
+   "goal_xy": [
+    20.0,
+    20.0
+   ]
+  },
+  {
+   "task_name": "task2",
+   "init_ij": [
+    6,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    20.0
+   ],
+   "goal_ij": [
+    1,
+    6
+   ],
+   "goal_xy": [
+    20.0,
+    0.0
+   ]
+  },
+  {
+   "task_name": "task3",
+   "init_ij": [
+    5,
+    3
+   ],
+   "init_xy": [
+    8.0,
+    16.0
+   ],
+   "goal_ij": [
+    4,
+    2
+   ],
+   "goal_xy": [
+    4.0,
+    12.0
+   ]
+  },
+  {
+   "task_name": "task4",
+   "init_ij": [
+    6,
+    5
+   ],
+   "init_xy": [
+    16.0,
+    20.0
+   ],
+   "goal_ij": [
+    6,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    20.0
+   ]
+  },
+  {
+   "task_name": "task5",
+   "init_ij": [
+    2,
+    6
+   ],
+   "init_xy": [
+    20.0,
+    4.0
+   ],
+   "goal_ij": [
+    1,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "antmaze-large-navigate-v0": [
+  {
+   "task_name": "task1",
+   "init_ij": [
+    1,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    0.0
+   ],
+   "goal_ij": [
+    7,
+    10
+   ],
+   "goal_xy": [
+    36.0,
+    24.0
+   ]
+  },
+  {
+   "task_name": "task2",
+   "init_ij": [
+    5,
+    4
+   ],
+   "init_xy": [
+    12.0,
+    16.0
+   ],
+   "goal_ij": [
+    7,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    24.0
+   ]
+  },
+  {
+   "task_name": "task3",
+   "init_ij": [
+    7,
+    4
+   ],
+   "init_xy": [
+    12.0,
+    24.0
+   ],
+   "goal_ij": [
+    1,
+    10
+   ],
+   "goal_xy": [
+    36.0,
+    0.0
+   ]
+  },
+  {
+   "task_name": "task4",
+   "init_ij": [
+    3,
+    8
+   ],
+   "init_xy": [
+    28.0,
+    8.0
+   ],
+   "goal_ij": [
+    5,
+    4
+   ],
+   "goal_xy": [
+    12.0,
+    16.0
+   ]
+  },
+  {
+   "task_name": "task5",
+   "init_ij": [
+    1,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    0.0
+   ],
+   "goal_ij": [
+    5,
+    4
+   ],
+   "goal_xy": [
+    12.0,
+    16.0
+   ]
+  }
+ ],
+ "antmaze-giant-navigate-v0": [
+  {
+   "task_name": "task1",
+   "init_ij": [
+    1,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    0.0
+   ],
+   "goal_ij": [
+    10,
+    14
+   ],
+   "goal_xy": [
+    52.0,
+    36.0
+   ]
+  },
+  {
+   "task_name": "task2",
+   "init_ij": [
+    1,
+    14
+   ],
+   "init_xy": [
+    52.0,
+    0.0
+   ],
+   "goal_ij": [
+    10,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    36.0
+   ]
+  },
+  {
+   "task_name": "task3",
+   "init_ij": [
+    8,
+    14
+   ],
+   "init_xy": [
+    52.0,
+    28.0
+   ],
+   "goal_ij": [
+    1,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "task_name": "task4",
+   "init_ij": [
+    8,
+    3
+   ],
+   "init_xy": [
+    8.0,
+    28.0
+   ],
+   "goal_ij": [
+    5,
+    12
+   ],
+   "goal_xy": [
+    44.0,
+    16.0
+   ]
+  },
+  {
+   "task_name": "task5",
+   "init_ij": [
+    5,
+    9
+   ],
+   "init_xy": [
+    32.0,
+    16.0
+   ],
+   "goal_ij": [
+    3,
+    8
+   ],
+   "goal_xy": [
+    28.0,
+    8.0
+   ]
+  }
+ ],
+ "puzzle-3x3-play-v0": [
+  {
+   "task_name": "task1",
+   "init_button_states": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "goal_button_states": [
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "task_name": "task2",
+   "init_button_states": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "goal_button_states": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "task_name": "task3",
+   "init_button_states": [
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   "goal_button_states": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "task_name": "task4",
+   "init_button_states": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "goal_button_states": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "task_name": "task5",
+   "init_button_states": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "goal_button_states": [
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1
+   ]
+  }
+ ],
+ "puzzle-4x4-play-v0": [
+  {
+   "task_name": "task1",
+   "init_button_states": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "goal_button_states": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "task_name": "task2",
+   "init_button_states": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "goal_button_states": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "task_name": "task3",
+   "init_button_states": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "goal_button_states": [
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "task_name": "task4",
+   "init_button_states": [
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1
+   ],
+   "goal_button_states": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "task_name": "task5",
+   "init_button_states": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "goal_button_states": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "humanoidmaze-medium-navigate-v0": [
+  {
+   "task_name": "task1",
+   "init_ij": [
+    1,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    0.0
+   ],
+   "goal_ij": [
+    6,
+    6
+   ],
+   "goal_xy": [
+    20.0,
+    20.0
+   ]
+  },
+  {
+   "task_name": "task2",
+   "init_ij": [
+    6,
+    1
+   ],
+   "init_xy": [
+    0.0,
+    20.0
+   ],
+   "goal_ij": [
+    1,
+    6
+   ],
+   "goal_xy": [
+    20.0,
+    0.0
+   ]
+  },
+  {
+   "task_name": "task3",
+   "init_ij": [
+    5,
+    3
+   ],
+   "init_xy": [
+    8.0,
+    16.0
+   ],
+   "goal_ij": [
+    4,
+    2
+   ],
+   "goal_xy": [
+    4.0,
+    12.0
+   ]
+  },
+  {
+   "task_name": "task4",
+   "init_ij": [
+    6,
+    5
+   ],
+   "init_xy": [
+    16.0,
+    20.0
+   ],
+   "goal_ij": [
+    6,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    20.0
+   ]
+  },
+  {
+   "task_name": "task5",
+   "init_ij": [
+    2,
+    6
+   ],
+   "init_xy": [
+    20.0,
+    4.0
+   ],
+   "goal_ij": [
+    1,
+    1
+   ],
+   "goal_xy": [
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

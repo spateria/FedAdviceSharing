@@ -1,0 +1,105 @@
+{
+ "cmd": "subgoal_teaching/st/vstitch.py 0 --nz 1500 --nb 300 --fourier 128 --fsig 8 --tag _diag_point_f128s8",
+ "seed": 0,
+ "nz": 1500,
+ "nb": 300,
+ "trust": 0.5,
+ "one_hop_D0": {
+  "finite_share": 0.27687385740402193,
+  "spearman": 0.7971883569743168,
+  "by_goal_quadrant": [
+   0.776865254419178,
+   0.7454762850928259,
+   0.8701698389585484,
+   0.8083668376269845
+  ]
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.876934816059751,
+  "by_goal_quadrant": [
+   0.8551871785055194,
+   0.9077407476274699,
+   0.9125351562290399,
+   0.8676791044315281
+  ]
+ },
+ "chained_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8778832324558871,
+  "by_goal_quadrant": [
+   0.8554180605651727,
+   0.9090267338489778,
+   0.913373431855024,
+   0.8691432196308579
+  ]
+ },
+ "centralised_value": {
+  "finite_share": 1.0,
+  "spearman": 0.8913181282344347,
+  "by_goal_quadrant": [
+   0.9012865473593005,
+   0.8703852889712886,
+   0.9130612781355201,
+   0.8915321895680973
+  ]
+ },
+ "centralised_chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.9087677848522426,
+  "by_goal_quadrant": [
+   0.912455161548119,
+   0.918590842304295,
+   0.9287925407271759,
+   0.8982825606316935
+  ]
+ },
+ "centralised_vcfit_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8921377358284043,
+  "by_goal_quadrant": [
+   0.9017276349965431,
+   0.8710054434327653,
+   0.914125784496421,
+   0.8915396613914183
+  ]
+ },
+ "centralised_vcstitch_network": {
+  "finite_share": 1.0,
+  "spearman": 0.9087158010658346,
+  "by_goal_quadrant": [
+   0.9120013403744023,
+   0.918731741641067,
+   0.9284211364859988,
+   0.8989645877327253
+  ]
+ },
+ "local_step": {
+  "vcentral": {
+   "progress_steps": 50.841314313760215,
+   "cells_closer": 0.9275,
+   "cells_farther": 0.0,
+   "n": 400
+  },
+  "vstitch": {
+   "progress_steps": 47.41214785561341,
+   "cells_closer": 0.9375,
+   "cells_farther": 0.005,
+   "n": 400
+  },
+  "vcfit": {
+   "progress_steps": 50.78333260303962,
+   "cells_closer": 0.925,
+   "cells_farther": 0.0,
+   "n": 400
+  },
+  "vcstitch": {
+   "progress_steps": 49.242795259894194,
+   "cells_closer": 0.925,
+   "cells_farther": 0.0,
+   "n": 400
+  }
+ },
+ "local_reach": 3.715169906616211,
+ "seconds": 479
+}

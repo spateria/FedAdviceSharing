@@ -1,0 +1,42 @@
+{
+ "cmd": "subgoal_teaching/st/vstitch.py 1 --nz 1500 --nb 300 --episodes 50 --arms vlocal --tag _e50_vlocal",
+ "seed": 1,
+ "nz": 1500,
+ "nb": 300,
+ "trust": 0.5,
+ "one_hop_D0": {
+  "finite_share": 0.23016016650076915,
+  "spearman": 0.8124656840297655
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.8927549184835089
+ },
+ "chained_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8939334247390676
+ },
+ "centralised_value": {
+  "finite_share": 1.0,
+  "spearman": 0.9009522204051812
+ },
+ "control": {
+  "vlocal": {
+   "per_agent": [
+    0.412,
+    0.188,
+    0.2,
+    0.344
+   ],
+   "mean": 0.28600000000000003,
+   "worst": 0.188
+  }
+ },
+ "reach": [
+  3.735762357711792,
+  3.6873788833618164,
+  3.7105441093444824,
+  3.7107982635498047
+ ],
+ "seconds": 10205
+}

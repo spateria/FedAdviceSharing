@@ -1,0 +1,42 @@
+{
+ "ball_0": {
+  "steps": 391612,
+  "gap": 3232,
+  "beam": 0
+ },
+ "ball_1": {
+  "steps": 351959,
+  "gap": 0,
+  "beam": 0
+ },
+ "ball_2": {
+  "steps": 287115,
+  "gap": 1000,
+  "beam": 0
+ },
+ "ball_3": {
+  "steps": 388892,
+  "gap": 0,
+  "beam": 0
+ },
+ "ant_0": {
+  "steps": 299688,
+  "gap": 0,
+  "beam": 0
+ },
+ "ant_1": {
+  "steps": 315397,
+  "gap": 0,
+  "beam": 0
+ },
+ "ant_2": {
+  "steps": 414416,
+  "gap": 0,
+  "beam": 479
+ },
+ "ant_3": {
+  "steps": 391978,
+  "gap": 0,
+  "beam": 0
+ }
+}

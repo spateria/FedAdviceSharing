@@ -10,7 +10,7 @@ The paper (`~/next_work/docs/paper/main.tex`) releases the following as a benchm
 | Medium ant | antmaze-medium-navigate-v0 | x-y | quadrants, margin 2 | 400 | 300k | `results/region_rel_ant` |
 | Medium humanoid | humanoidmaze-medium-navigate-v0 | x-y | quadrants, margin 2 | 400 | 500k | `results/region_rel_humanoid` |
 | Large ant | antmaze-large-navigate-v0 | x-y | quadrants, margin 2 | 400 | 300k | `results/large_rel_ant` |
-| Giant ant | antmaze-giant-navigate-v0 | x-y | quadrants, margin 2 | 1000 | 300k | `results/giant_rel_ant` |
+| Giant ant | antmaze-giant-navigate-v0 | x-y | quadrants, margin 2 | 400 | 300k | `results/giant_rel_ant` |
 | Puzzle 3x3 | puzzle-3x3-play-v0 | 9 lights | bands by lights on (0-3, 4, 5, 6-9), margin one light | 1000 | 200k | `results/puzzle_rel_ev_ol` |
 | Puzzle 4x4 | puzzle-4x4-play-v0 | 16 lights | bands by lights on, margin one light | 1000 | 200k | `results/puzzle44_rel_ev_ol` |
 | Cube (scope) | cube-single-play-v0 | cube x-y-z | strips along the table | 1000 | 200k | `results/cube_rel_ev` |

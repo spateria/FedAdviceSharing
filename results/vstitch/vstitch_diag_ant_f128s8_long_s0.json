@@ -1,0 +1,105 @@
+{
+ "cmd": "subgoal_teaching/st/vstitch.py 0 --env antmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant --step 300000 --nz 1500 --nb 300 --fourier 128 --fsig 8 --fit_steps 60000 --tag _diag_ant_f128s8_long",
+ "seed": 0,
+ "nz": 1500,
+ "nb": 300,
+ "trust": 0.5,
+ "one_hop_D0": {
+  "finite_share": 0.2142986261749819,
+  "spearman": 0.3929511743741701,
+  "by_goal_quadrant": [
+   0.416146210998695,
+   0.24987061583873202,
+   0.6076211270334918,
+   0.4620478840213242
+  ]
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.7839574729953609,
+  "by_goal_quadrant": [
+   0.7720291957997125,
+   0.81453787068374,
+   0.8299794899874554,
+   0.7652682676887013
+  ]
+ },
+ "chained_network": {
+  "finite_share": 1.0,
+  "spearman": 0.7829640668943999,
+  "by_goal_quadrant": [
+   0.7706425468728721,
+   0.8115041978781933,
+   0.832902906201659,
+   0.7629092476008047
+  ]
+ },
+ "centralised_value": {
+  "finite_share": 1.0,
+  "spearman": 0.7173697031398208,
+  "by_goal_quadrant": [
+   0.7369058834766471,
+   0.7028216444704134,
+   0.7238136749774143,
+   0.710705417889524
+  ]
+ },
+ "centralised_chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.7582825293550314,
+  "by_goal_quadrant": [
+   0.7833348219156564,
+   0.7417405494631963,
+   0.7627206717806246,
+   0.7571866768522927
+  ]
+ },
+ "centralised_vcfit_network": {
+  "finite_share": 1.0,
+  "spearman": 0.7201126459522325,
+  "by_goal_quadrant": [
+   0.7420424115415679,
+   0.7024923500783637,
+   0.7317303604415092,
+   0.7133714897047134
+  ]
+ },
+ "centralised_vcstitch_network": {
+  "finite_share": 1.0,
+  "spearman": 0.759970329454155,
+  "by_goal_quadrant": [
+   0.7846330096275078,
+   0.7413555386011993,
+   0.7681694017606217,
+   0.7621595077706286
+  ]
+ },
+ "local_step": {
+  "vcentral": {
+   "progress_steps": 48.94317750059714,
+   "cells_closer": 0.5825,
+   "cells_farther": 0.01,
+   "n": 400
+  },
+  "vstitch": {
+   "progress_steps": 17.72177561967128,
+   "cells_closer": 0.5375,
+   "cells_farther": 0.015,
+   "n": 400
+  },
+  "vcfit": {
+   "progress_steps": 25.633807928738282,
+   "cells_closer": 0.4825,
+   "cells_farther": 0.0175,
+   "n": 400
+  },
+  "vcstitch": {
+   "progress_steps": 24.710632506277534,
+   "cells_closer": 0.5475,
+   "cells_farther": 0.0125,
+   "n": 400
+  }
+ },
+ "local_reach": 2.686782121658325,
+ "seconds": 632
+}
