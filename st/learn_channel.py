@@ -136,6 +136,13 @@ if __name__ == '__main__':
             if m.sum() < 20: align.append(dict(pair=[i, j], n=int(m.sum()), err=None)); continue
             zi = encode(i, Oi[si[m]]); zj = encode(j, Oj[sj[k_[m]]]); err = float(np.median(np.linalg.norm(zi - zj, axis=1)) / np.mean([REACH[i], REACH[j]]))
             align.append(dict(pair=[i, j], n=int(m.sum()), err=err))  # median Z-distance of co-located states, in reach units; well below 1 means aligned
+    # ---- folds (26 Dec 23:30 finding): the converse of alignment. States of agent i that have a state of agent j within the cover radius in Z but far away
+    #      in x-y: distinct abstract states that the server would merge. The 26 Dec gate failed on these (agents 1 and 3: 96% near in Z, half of them > 3 units apart).
+    for a_ in align:
+        i, j = a_['pair']; Oi, Oj = OS[SPEC[i][1]], OS[SPEC[j][1]]; si, sj = IDX[i][::5], IDX[j][::5]; d_, k_ = cKDTree(Zall[j]).query(Zall[i]); near = d_ <= 0.3 * REACH[i]
+        dx = np.linalg.norm(Oi[si][near, :2] - Oj[sj][k_[near], :2], axis=1) if near.any() else np.zeros(0)
+        a_['near'] = float(near.mean()); a_['fold'] = float((dx > 3.0).mean()) if len(dx) else None; a_['fold_median_xy'] = float(np.median(dx)) if len(dx) else None
+    print('folds (share of agent i states with a j state within cover in Z; share of those > 3 units apart in x-y)', [(a_['pair'], round(a_['near'], 2), None if a_['fold'] is None else round(a_['fold'], 2)) for a_ in align], flush=True)
     print('probe', probe, flush=True); print('reach in Z', np.round(REACH, 3).tolist(), flush=True); print('alignment (overlap pairs, Z-distance / reach)', [(a['pair'], a['n'], None if a['err'] is None else round(a['err'], 2)) for a in align], flush=True)
     os.makedirs(A.out, exist_ok=True); base = os.path.join(A.out, f'chan{A.tag}_s{A.seed}')
     open(base + '.msgpack', 'wb').write(flax.serialization.msgpack_serialize({**{f'psi_{q}': PSI[q] for q in range(len(SPEC))}, **{f'dec_{q}': DEC[q] for q in range(len(SPEC))}, 'f': F[0]}))
