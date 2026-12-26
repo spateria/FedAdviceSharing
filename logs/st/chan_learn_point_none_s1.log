@@ -1,0 +1,4 @@
+start 2026-12-26T22:42:18+08:00 commit d530892 (ogfleet) gpu 1 seed learn_channel.py: 1 --env pointmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel --step 100000 --n_traj 400 --d 2 --align none --tag _point_none
+agents 4, region transitions [156530, 155416, 123561, 151976], bodies ['pointmaze', 'pointmaze', 'pointmaze', 'pointmaze'] (9s)
+round 0: mse [0.1089, 0.1173, 0.1029, 0.1034] bott [12.03, 10.27, 12.79, 11.34] (25s)
+round 20: mse [0.0519, 0.0446, 0.0392, 0.0421] bott [15.76, 15.8, 20.15, 18.72] (46s)

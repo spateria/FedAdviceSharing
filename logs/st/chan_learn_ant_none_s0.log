@@ -1,0 +1,4 @@
+start 2026-12-26T22:42:18+08:00 commit d530892 (ogfleet) gpu 3 seed learn_channel.py: 0 --env antmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant --step 300000 --n_traj 400 --d 2 --align none --tag _ant_none
+agents 4, region transitions [155823, 149038, 119174, 140518], bodies ['antmaze', 'antmaze', 'antmaze', 'antmaze'] (14s)
+round 0: mse [0.1312, 0.1381, 0.1309, 0.1331] bott [5.88, 6.87, 6.71, 7.35] (30s)
+round 20: mse [0.0795, 0.0779, 0.084, 0.0788] bott [13.79, 14.15, 14.35, 12.99] (53s)

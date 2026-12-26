@@ -1,0 +1,10 @@
+start 2026-12-26T22:36:52+08:00 commit d530892 (ogfleet) gpu 1 seed learn_channel.py: learn_channel.py --env pointmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel --step 100000 --n_traj 400 --d 2 --align none --tag _point_none
+usage: learn_channel.py [-h] [--env ENV] [--dir DIR] [--step STEP]
+                        [--agents AGENTS] [--n_traj N_TRAJ] [--margin MARGIN]
+                        [--cutoff CUTOFF] [--d D] [--hidden HIDDEN]
+                        [--rounds ROUNDS] [--local LOCAL] [--batch BATCH]
+                        [--lr LR] [--align {avg,none}] [--noise NOISE]
+                        [--beta BETA] [--same_run SAME_RUN]
+                        [--dec_steps DEC_STEPS] [--tag TAG] [--out OUT]
+                        seed
+learn_channel.py: error: argument seed: invalid int value: 'learn_channel.py'

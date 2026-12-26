@@ -17,7 +17,7 @@
 # Compute: learn_channel about 10 min per seed and setting on one GPU; vchan point about 30 min per seed; ant several hours per seed. Under 12 GPU-hours in all.
 N=/home/shubhamp/next_work; cd $N; export XLA_PYTHON_CLIENT_PREALLOCATE=false MUJOCO_GL=egl OMP_NUM_THREADS=2 OGFLEET_ROOT=$N/subgoal_teaching
 PY=~/anaconda3/envs/fst/bin/python; R=$N/subgoal_teaching/results; C=$(git -C ogfleet rev-parse --short HEAD); mkdir -p logs/st
-run() { g=$1; n=$2; s=$3; shift 3; l=logs/st/chan_$n.log; [ -f $l ] && grep -q '^end ' $l && grep -qE 'CHAN DONE|^DONE' $l && { echo "skip $n (finished)"; return; }; [ -f $l ] && { echo "rerun $n (log without a finish mark, moved to $l.killed)"; mv $l $l.killed.$(date +%s); }; echo "start $(date -Is) commit $C (ogfleet) gpu $g seed $s: $*" > $l; CUDA_VISIBLE_DEVICES=$g $PY -I ogfleet/st/$s "$@" >> $l 2>&1; echo "end $(date -Is)" >> $l; }
+run() { local g=$1 n=$2 s=$3; shift 3; l=logs/st/chan_$n.log; [ -f $l ] && grep -q '^end ' $l && grep -qE 'CHAN DONE|^DONE' $l && { echo "skip $n (finished)"; return; }; [ -f $l ] && { echo "rerun $n (log without a finish mark, moved to $l.killed)"; mv $l $l.killed.$(date +%s); }; echo "start $(date -Is) commit $C (ogfleet) gpu $g seed $s: $*" > $l; CUDA_VISIBLE_DEVICES=$g $PY -I ogfleet/st/$s "$@" >> $l 2>&1; echo "end $(date -Is)" >> $l; }
 PT="--env pointmaze-medium-navigate-v0 --dir $R/region_rel --step 100000 --n_traj 400"; PV="$PT --reach_mult 0.7 --hop_max 30 --lift_k 1 --episodes 10"
 AT="--env antmaze-medium-navigate-v0 --dir $R/region_rel_ant --step 300000 --n_traj 400"; AV="$AT --reach_mult 1.0 --hop_max 0 --lift_k 4 --episodes 10"
 point() { s=$1; g=$2

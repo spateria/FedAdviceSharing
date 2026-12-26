@@ -1,0 +1,12 @@
+start 2026-12-26T22:41:16+08:00 commit d530892 (ogfleet) gpu 0 seed vchan.py: learn_channel.py --env antmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant --step 300000 --n_traj 400 --reach_mult 1.0 --hop_max 0 --lift_k 4 --episodes 10 --chan xy --arms map,mapnet,vlocal,vcentral --tag _ant_xy
+usage: vchan.py [-h] [--chan CHAN] [--env ENV] [--dir DIR] [--step STEP]
+                [--agents AGENTS] [--n_traj N_TRAJ] [--margin MARGIN]
+                [--cutoff CUTOFF] [--nz NZ] [--node_frac NODE_FRAC]
+                [--cov_frac COV_FRAC] [--reach_mult REACH_MULT]
+                [--reach_per_agent REACH_PER_AGENT] [--hop_max HOP_MAX]
+                [--hop_max_per_agent HOP_MAX_PER_AGENT] [--lift_k LIFT_K]
+                [--net_steps NET_STEPS] [--episodes EPISODES] [--tasks TASKS]
+                [--arms ARMS] [--tag TAG] [--out OUT]
+                seed
+vchan.py: error: argument seed: invalid int value: 'learn_channel.py'
+end 2026-12-26T22:41:18+08:00
