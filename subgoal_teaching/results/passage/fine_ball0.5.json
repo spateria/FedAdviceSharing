@@ -1,0 +1,15 @@
+{
+ "cmd": "ogfleet/st/passage_probe.py ball0.5 subgoal_teaching/results/passage/fine_ball0.5.json 30 fine",
+ "body": "ball0.5",
+ "tries": 30,
+ "passed": {
+  "gap_1.1": 1.0,
+  "gap_1.2": 1.0,
+  "gap_1.3": 1.0,
+  "gap_1.4": 1.0,
+  "beam_0.7": 0.0,
+  "beam_0.75": 0.0,
+  "beam_0.8": 1.0,
+  "beam_0.9": 1.0
+ }
+}

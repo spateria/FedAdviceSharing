@@ -1,0 +1,896 @@
+{
+ "cmd": "subgoal_teaching/st/vstitch.py 0 --nz 1500 --nb 300 --episodes 2 --hop_max 30 --reach_mult 0.7 --skip_diag --arms vmap --tag _point_vmap_smoke",
+ "seed": 0,
+ "nz": 1500,
+ "nb": 300,
+ "trust": 0.5,
+ "one_hop_D0": {
+  "finite_share": 0.27687385740402193,
+  "spearman": 0.7971883569743168,
+  "by_goal_quadrant": [
+   0.776865254419178,
+   0.7454762850928259,
+   0.8701698389585484,
+   0.8083668376269845
+  ]
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.876934816059751,
+  "by_goal_quadrant": [
+   0.8551871785055194,
+   0.9077407476274699,
+   0.9125351562290399,
+   0.8676791044315281
+  ]
+ },
+ "chained_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8798625954888344,
+  "by_goal_quadrant": [
+   0.8591293891880212,
+   0.9099873037502758,
+   0.9153589979584202,
+   0.8715411820598812
+  ]
+ },
+ "centralised_value": {
+  "finite_share": 1.0,
+  "spearman": 0.8913181282344347,
+  "by_goal_quadrant": [
+   0.9012865473593005,
+   0.8703852889712886,
+   0.9130612781355201,
+   0.8915321895680973
+  ]
+ },
+ "centralised_chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.9087677848522426,
+  "by_goal_quadrant": [
+   0.912455161548119,
+   0.918590842304295,
+   0.9287925407271759,
+   0.8982825606316935
+  ]
+ },
+ "centralised_vcfit_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8927122725497808,
+  "by_goal_quadrant": [
+   0.9043715977825237,
+   0.8713630501188712,
+   0.9110388182902938,
+   0.8927066954130057
+  ]
+ },
+ "centralised_vcstitch_network": {
+  "finite_share": 1.0,
+  "spearman": 0.9079109703384316,
+  "by_goal_quadrant": [
+   0.9135100874290029,
+   0.920957006673969,
+   0.928483376962809,
+   0.8933389007288456
+  ]
+ },
+ "control": {
+  "vmap": {
+   "per_agent": [
+    0.2,
+    0.3,
+    0.4,
+    0.2
+   ],
+   "mean": 0.275,
+   "worst": 0.2,
+   "per_task": [
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.5,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "episodes": [
+    {
+     "agent": 0,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      0.33,
+      0.4
+     ],
+     "end": [
+      20.11,
+      -0.26
+     ],
+     "goal": [
+      19.89,
+      19.44
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      0.87,
+      -0.66
+     ],
+     "end": [
+      19.22,
+      -0.73
+     ],
+     "goal": [
+      19.19,
+      20.76
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 2,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      -0.38,
+      20.55
+     ],
+     "end": [
+      11.25,
+      8.92
+     ],
+     "goal": [
+      19.76,
+      0.03
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 2,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      0.35,
+      19.78
+     ],
+     "end": [
+      11.53,
+      8.46
+     ],
+     "goal": [
+      19.77,
+      0.01
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 3,
+     "success": 1,
+     "steps": 118,
+     "start": [
+      8.03,
+      15.44
+     ],
+     "end": [
+      3.24,
+      12.88
+     ],
+     "goal": [
+      4.2,
+      12.88
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 3,
+     "success": 1,
+     "steps": 105,
+     "start": [
+      7.29,
+      15.9
+     ],
+     "end": [
+      4.19,
+      10.42
+     ],
+     "goal": [
+      3.81,
+      11.26
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      15.69,
+      19.04
+     ],
+     "end": [
+      17.67,
+      20.32
+     ],
+     "goal": [
+      -0.84,
+      20.66
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      15.73,
+      20.18
+     ],
+     "end": [
+      17.74,
+      20.3
+     ],
+     "goal": [
+      -0.47,
+      19.48
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      19.2,
+      3.96
+     ],
+     "end": [
+      19.69,
+      -0.05
+     ],
+     "goal": [
+      -0.99,
+      -0.93
+     ]
+    },
+    {
+     "agent": 0,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      19.25,
+      3.88
+     ],
+     "end": [
+      19.49,
+      3.86
+     ],
+     "goal": [
+      -0.97,
+      0.55
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      0.32,
+      -0.35
+     ],
+     "end": [
+      19.7,
+      -0.95
+     ],
+     "goal": [
+      19.67,
+      19.1
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      -0.91,
+      0.96
+     ],
+     "end": [
+      -1.32,
+      1.8
+     ],
+     "goal": [
+      19.51,
+      19.43
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 2,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      0.69,
+      20.94
+     ],
+     "end": [
+      11.47,
+      10.96
+     ],
+     "goal": [
+      20.03,
+      0.95
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 2,
+     "success": 1,
+     "steps": 195,
+     "start": [
+      0.2,
+      20.39
+     ],
+     "end": [
+      18.29,
+      0.12
+     ],
+     "goal": [
+      19.14,
+      0.36
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 3,
+     "success": 1,
+     "steps": 118,
+     "start": [
+      8.43,
+      15.15
+     ],
+     "end": [
+      3.13,
+      12.93
+     ],
+     "goal": [
+      3.99,
+      12.77
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 3,
+     "success": 1,
+     "steps": 104,
+     "start": [
+      8.9,
+      16.51
+     ],
+     "end": [
+      5.15,
+      10.55
+     ],
+     "goal": [
+      5.0,
+      11.49
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      15.6,
+      19.89
+     ],
+     "end": [
+      20.44,
+      18.59
+     ],
+     "goal": [
+      0.13,
+      20.7
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      15.04,
+      19.01
+     ],
+     "end": [
+      20.53,
+      18.76
+     ],
+     "goal": [
+      0.47,
+      19.28
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      20.94,
+      4.7
+     ],
+     "end": [
+      20.3,
+      3.52
+     ],
+     "goal": [
+      -0.58,
+      0.29
+     ]
+    },
+    {
+     "agent": 1,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      20.39,
+      3.98
+     ],
+     "end": [
+      19.65,
+      3.82
+     ],
+     "goal": [
+      0.46,
+      0.41
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      0.5,
+      -0.64
+     ],
+     "end": [
+      18.95,
+      -0.92
+     ],
+     "goal": [
+      19.56,
+      20.69
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      -0.94,
+      0.9
+     ],
+     "end": [
+      -1.33,
+      2.11
+     ],
+     "goal": [
+      20.82,
+      19.3
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 2,
+     "success": 1,
+     "steps": 238,
+     "start": [
+      0.8,
+      20.71
+     ],
+     "end": [
+      18.12,
+      -0.14
+     ],
+     "goal": [
+      19.07,
+      -0.2
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 2,
+     "success": 1,
+     "steps": 442,
+     "start": [
+      0.83,
+      19.6
+     ],
+     "end": [
+      19.29,
+      0.02
+     ],
+     "goal": [
+      20.15,
+      0.1
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 3,
+     "success": 1,
+     "steps": 101,
+     "start": [
+      7.71,
+      15.25
+     ],
+     "end": [
+      2.61,
+      12.81
+     ],
+     "goal": [
+      3.5,
+      12.44
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 3,
+     "success": 1,
+     "steps": 117,
+     "start": [
+      7.98,
+      15.53
+     ],
+     "end": [
+      3.08,
+      12.9
+     ],
+     "goal": [
+      3.97,
+      12.74
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      15.04,
+      20.85
+     ],
+     "end": [
+      20.62,
+      18.77
+     ],
+     "goal": [
+      0.08,
+      20.15
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      15.93,
+      19.46
+     ],
+     "end": [
+      20.56,
+      18.91
+     ],
+     "goal": [
+      0.57,
+      19.43
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      21.0,
+      3.03
+     ],
+     "end": [
+      20.74,
+      3.87
+     ],
+     "goal": [
+      0.95,
+      0.27
+     ]
+    },
+    {
+     "agent": 2,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      19.65,
+      3.9
+     ],
+     "end": [
+      20.53,
+      4.06
+     ],
+     "goal": [
+      -0.11,
+      -0.37
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      -0.72,
+      0.14
+     ],
+     "end": [
+      -1.33,
+      2.12
+     ],
+     "goal": [
+      19.66,
+      19.85
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 1,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      -0.3,
+      -0.9
+     ],
+     "end": [
+      -1.32,
+      1.81
+     ],
+     "goal": [
+      20.18,
+      20.86
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 2,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      0.17,
+      19.93
+     ],
+     "end": [
+      11.44,
+      11.1
+     ],
+     "goal": [
+      20.79,
+      0.17
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 2,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      -0.66,
+      19.77
+     ],
+     "end": [
+      20.5,
+      18.29
+     ],
+     "goal": [
+      19.34,
+      -0.17
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 3,
+     "success": 1,
+     "steps": 105,
+     "start": [
+      7.38,
+      15.07
+     ],
+     "end": [
+      4.28,
+      11.1
+     ],
+     "goal": [
+      4.07,
+      11.93
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 3,
+     "success": 1,
+     "steps": 135,
+     "start": [
+      8.03,
+      15.01
+     ],
+     "end": [
+      2.63,
+      13.17
+     ],
+     "goal": [
+      3.59,
+      12.96
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      16.12,
+      19.11
+     ],
+     "end": [
+      17.76,
+      20.37
+     ],
+     "goal": [
+      -0.95,
+      20.77
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 4,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      15.82,
+      19.9
+     ],
+     "end": [
+      18.11,
+      20.24
+     ],
+     "goal": [
+      0.91,
+      19.69
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      20.09,
+      4.69
+     ],
+     "end": [
+      20.55,
+      3.84
+     ],
+     "goal": [
+      0.34,
+      0.88
+     ]
+    },
+    {
+     "agent": 3,
+     "task": 5,
+     "success": 0,
+     "steps": 1000,
+     "start": [
+      19.32,
+      4.09
+     ],
+     "end": [
+      20.12,
+      3.6
+     ],
+     "goal": [
+      0.46,
+      0.56
+     ]
+    }
+   ]
+  }
+ },
+ "reach": [
+  2.6127537250518795,
+  2.5826503992080685,
+  2.6014949560165403,
+  2.603057241439819
+ ],
+ "seconds": 2666,
+ "vmap": {
+  "nodes": 1800,
+  "table_edges": 526536,
+  "edges": 642926,
+  "cutoff": 50.0,
+  "plan": 6133,
+  "fallback": 0,
+  "goal_(np.float32(19.891), np.float32(19.444))_reachable_nodes": 1800,
+  "goal_(np.float32(19.188), np.float32(20.755))_reachable_nodes": 1800,
+  "goal_(np.float32(19.759), np.float32(0.03))_reachable_nodes": 1800,
+  "goal_(np.float32(19.767), np.float32(0.011))_reachable_nodes": 1800,
+  "goal_(np.float32(4.196), np.float32(12.876))_reachable_nodes": 1800,
+  "goal_(np.float32(3.809), np.float32(11.264))_reachable_nodes": 1800,
+  "goal_(np.float32(-0.843), np.float32(20.663))_reachable_nodes": 1800,
+  "goal_(np.float32(-0.466), np.float32(19.483))_reachable_nodes": 1800,
+  "goal_(np.float32(-0.991), np.float32(-0.935))_reachable_nodes": 1800,
+  "goal_(np.float32(-0.969), np.float32(0.546))_reachable_nodes": 1800,
+  "goal_(np.float32(19.665), np.float32(19.097))_reachable_nodes": 1800,
+  "goal_(np.float32(19.509), np.float32(19.431))_reachable_nodes": 1800,
+  "goal_(np.float32(20.029), np.float32(0.949))_reachable_nodes": 1800,
+  "goal_(np.float32(19.143), np.float32(0.363))_reachable_nodes": 1800,
+  "goal_(np.float32(3.989), np.float32(12.769))_reachable_nodes": 1800,
+  "goal_(np.float32(4.995), np.float32(11.491))_reachable_nodes": 1800,
+  "goal_(np.float32(0.128), np.float32(20.704))_reachable_nodes": 1800,
+  "goal_(np.float32(0.471), np.float32(19.277))_reachable_nodes": 1800,
+  "goal_(np.float32(-0.581), np.float32(0.293))_reachable_nodes": 1800,
+  "goal_(np.float32(0.462), np.float32(0.41))_reachable_nodes": 1800,
+  "goal_(np.float32(19.56), np.float32(20.692))_reachable_nodes": 1800,
+  "goal_(np.float32(20.819), np.float32(19.3))_reachable_nodes": 1800,
+  "goal_(np.float32(19.075), np.float32(-0.204))_reachable_nodes": 1800,
+  "goal_(np.float32(20.152), np.float32(0.098))_reachable_nodes": 1800,
+  "goal_(np.float32(3.501), np.float32(12.438))_reachable_nodes": 1800,
+  "goal_(np.float32(3.97), np.float32(12.739))_reachable_nodes": 1800,
+  "goal_(np.float32(0.081), np.float32(20.149))_reachable_nodes": 1800,
+  "goal_(np.float32(0.572), np.float32(19.43))_reachable_nodes": 1800,
+  "goal_(np.float32(0.95), np.float32(0.27))_reachable_nodes": 1800,
+  "goal_(np.float32(-0.109), np.float32(-0.373))_reachable_nodes": 1800,
+  "goal_(np.float32(19.655), np.float32(19.85))_reachable_nodes": 1800,
+  "goal_(np.float32(20.179), np.float32(20.863))_reachable_nodes": 1800,
+  "goal_(np.float32(20.793), np.float32(0.174))_reachable_nodes": 1800,
+  "goal_(np.float32(19.338), np.float32(-0.169))_reachable_nodes": 1800,
+  "goal_(np.float32(4.067), np.float32(11.925))_reachable_nodes": 1800,
+  "goal_(np.float32(3.591), np.float32(12.964))_reachable_nodes": 1800,
+  "goal_(np.float32(-0.948), np.float32(20.77))_reachable_nodes": 1800,
+  "goal_(np.float32(0.913), np.float32(19.691))_reachable_nodes": 1800,
+  "goal_(np.float32(0.338), np.float32(0.879))_reachable_nodes": 1800,
+  "goal_(np.float32(0.461), np.float32(0.564))_reachable_nodes": 1800
+ }
+}

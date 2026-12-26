@@ -1,0 +1,258 @@
+{
+ "cmd": "subgoal_teaching/st/vstitch_puzzle_n.py 0 --env puzzle-3x3-play-v0 --dir subgoal_teaching/results/puzzle_rel_ev_ol --fit_steps 20000 --tag _dbg3",
+ "seed": 0,
+ "env": "puzzle-3x3-play-v0",
+ "nz": 512,
+ "nb": 400,
+ "covered": [
+  256,
+  336,
+  336,
+  256
+ ],
+ "union": 512,
+ "reach": 64.0,
+ "gap": 32.0,
+ "one_hop_D0": {
+  "finite_share": 0.7066747783764992,
+  "spearman_cross_band": 0.9405579552424076
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9187754510789448
+ },
+ "centralised_one_hop": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9451597076757096
+ },
+ "centralised_chained_table": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9488799272085492
+ },
+ "vstitch_network": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9337297883255435
+ },
+ "vcstitch_network": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.9628920534744614
+ },
+ "goals": [
+  {
+   "task": 1,
+   "start": 0,
+   "goal": 427,
+   "goal_visited": true,
+   "true_presses": 2
+  },
+  {
+   "task": 2,
+   "start": 511,
+   "goal": 510,
+   "goal_visited": true,
+   "true_presses": 5
+  },
+  {
+   "task": 3,
+   "start": 186,
+   "goal": 341,
+   "goal_visited": true,
+   "true_presses": 8
+  },
+  {
+   "task": 4,
+   "start": 170,
+   "goal": 511,
+   "goal_visited": true,
+   "true_presses": 9
+  },
+  {
+   "task": 5,
+   "start": 511,
+   "goal": 365,
+   "goal_visited": true,
+   "true_presses": 7
+  }
+ ],
+ "goal_rank": [
+  {
+   "task": 1,
+   "vstitch": 0.9232070181835987,
+   "vcentral": 0.7803025369098185
+  },
+  {
+   "task": 2,
+   "vstitch": 0.9035596149426278,
+   "vcentral": 0.9002614294320797
+  },
+  {
+   "task": 3,
+   "vstitch": 0.9666871218735729,
+   "vcentral": 0.9172358670673411
+  },
+  {
+   "task": 4,
+   "vstitch": 0.8862598422051478,
+   "vcentral": 0.9072642298792057
+  },
+  {
+   "task": 5,
+   "vstitch": 0.9531263082941723,
+   "vcentral": 0.6585565590132224
+  }
+ ],
+ "trace": {
+  "1_vstitch": [
+   2,
+   3,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3
+  ],
+  "1_vcentral": [
+   2,
+   1,
+   0
+  ],
+  "1_vtable": [
+   2,
+   3,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3
+  ],
+  "2_vstitch": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "2_vcentral": [
+   5,
+   3,
+   2,
+   0
+  ],
+  "2_vtable": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "3_vstitch": [
+   8,
+   6,
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "3_vcentral": [
+   8,
+   5,
+   3,
+   2,
+   1,
+   0
+  ],
+  "3_vtable": [
+   8,
+   6,
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "4_vstitch": [
+   9,
+   7,
+   6,
+   5,
+   4,
+   3,
+   3,
+   2,
+   1,
+   0
+  ],
+  "4_vcentral": [
+   9,
+   8,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "4_vtable": [
+   9,
+   8,
+   6,
+   5,
+   4,
+   3,
+   2,
+   0
+  ],
+  "5_vstitch": [
+   7,
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "5_vcentral": [
+   7,
+   6,
+   5,
+   3,
+   2,
+   0
+  ],
+  "5_vtable": [
+   7,
+   6,
+   5,
+   3,
+   2,
+   1,
+   0
+  ]
+ },
+ "control": {},
+ "seconds": 259
+}

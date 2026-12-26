@@ -1,0 +1,280 @@
+{
+ "cmd": "st/vstitch.py 0 --agents /home/shubhamp/next_work/subgoal_teaching/results/region_rel:balldoors-medium-stitch-v0:0:100000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant:antdoors-medium-stitch-v0:1:300000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant:antdoors-medium-stitch-v0:2:300000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel:balldoors-medium-stitch-v0:3:100000 --reach_per_agent .7,1,1,.7 --hop_max_per_agent 30,0,0,30 --n_traj 2000 --nz 300 --nb 60 --fourier 256 --fsig 12 --lift_k 1 --fit_steps 500 --cutoff 50 --skip_diag --episodes 1 --tasks 5 --arms vmap --promise 1 --promise_modes none,body --tag _smoke_doorsP",
+ "seed": 0,
+ "nz": 300,
+ "nb": 60,
+ "trust": 0.5,
+ "one_hop_D0": {
+  "finite_share": 0.3302752293577982,
+  "spearman": 0.7232170263976235,
+  "by_goal_quadrant": [
+   0.8166535844059444,
+   0.7250484729659824,
+   0.8083039880864177,
+   0.651257880050907
+  ]
+ },
+ "chained_table": {
+  "finite_share": 1.0,
+  "spearman": 0.8552226108287232,
+  "by_goal_quadrant": [
+   0.913854848874856,
+   0.8263184216039132,
+   0.8677784828449283,
+   0.9073459073230288
+  ]
+ },
+ "chained_network": {
+  "finite_share": 1.0,
+  "spearman": 0.8517025060091487,
+  "by_goal_quadrant": [
+   0.9087602152713513,
+   0.8389998055216904,
+   0.8653686060423638,
+   0.9029356562488746
+  ]
+ },
+ "promise": {
+  "none": {
+   "trips": [
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 3,
+     "success": 0,
+     "steps": 1000,
+     "known_before": 0,
+     "broke": 7,
+     "end": [
+      0.12,
+      5.48
+     ]
+    },
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 1,
+     "success": 1,
+     "steps": 364,
+     "known_before": 0,
+     "broke": 0,
+     "end": [
+      -0.53,
+      11.67
+     ]
+    },
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 2,
+     "success": 1,
+     "steps": 219,
+     "known_before": 0,
+     "broke": 0,
+     "end": [
+      -0.26,
+      13.02
+     ]
+    },
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 0,
+     "success": 0,
+     "steps": 1000,
+     "known_before": 0,
+     "broke": 9,
+     "end": [
+      0.06,
+      0.64
+     ]
+    }
+   ],
+   "drops": {
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": []
+   }
+  },
+  "body": {
+   "trips": [
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 3,
+     "success": 0,
+     "steps": 1000,
+     "known_before": 0,
+     "broke": 7,
+     "end": [
+      0.12,
+      5.48
+     ]
+    },
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 1,
+     "success": 1,
+     "steps": 364,
+     "known_before": 0,
+     "broke": 0,
+     "end": [
+      -0.53,
+      11.67
+     ]
+    },
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 2,
+     "success": 1,
+     "steps": 219,
+     "known_before": 0,
+     "broke": 0,
+     "end": [
+      -0.26,
+      13.02
+     ]
+    },
+    {
+     "round": 0,
+     "task": 5,
+     "agent": 0,
+     "success": 0,
+     "steps": 1000,
+     "known_before": 7,
+     "broke": 4,
+     "end": [
+      -0.07,
+      5.48
+     ]
+    }
+   ],
+   "drops": {
+    "0": [
+     [
+      [
+       0.04,
+       5.48
+      ],
+      [
+       0.46,
+       12.51
+      ]
+     ],
+     [
+      [
+       0.07,
+       5.48
+      ],
+      [
+       0.46,
+       12.51
+      ]
+     ],
+     [
+      [
+       0.09,
+       5.48
+      ],
+      [
+       0.46,
+       12.51
+      ]
+     ],
+     [
+      [
+       0.11,
+       5.48
+      ],
+      [
+       0.46,
+       12.51
+      ]
+     ],
+     [
+      [
+       0.11,
+       5.48
+      ],
+      [
+       0.46,
+       12.51
+      ]
+     ],
+     [
+      [
+       0.12,
+       5.48
+      ],
+      [
+       0.46,
+       12.51
+      ]
+     ],
+     [
+      [
+       0.12,
+       5.48
+      ],
+      [
+       0.46,
+       12.51
+      ]
+     ],
+     [
+      [
+       0.11,
+       0.63
+      ],
+      [
+       0.1,
+       0.63
+      ]
+     ],
+     [
+      [
+       -0.46,
+       2.3
+      ],
+      [
+       -0.49,
+       2.31
+      ]
+     ],
+     [
+      [
+       -0.68,
+       2.94
+      ],
+      [
+       -0.31,
+       2.9
+      ]
+     ],
+     [
+      [
+       -0.08,
+       5.48
+      ],
+      [
+       -0.76,
+       11.22
+      ]
+     ]
+    ],
+    "1": [],
+    "2": [],
+    "3": []
+   }
+  }
+ },
+ "reach": [
+  0.15784625709056854,
+  2.51922607421875,
+  2.218257427215576,
+  0.1486235409975052
+ ]
+}

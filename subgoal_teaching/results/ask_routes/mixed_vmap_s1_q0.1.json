@@ -1,0 +1,71 @@
+{
+ "dump": "mixed_vmap_s1.npz",
+ "q": 0.1,
+ "rate": 6.409310337303366,
+ "reach": 2.6299717843532564,
+ "cutoff": 50.0,
+ "full_pairs": 1663078,
+ "table_edges": 305377,
+ "tasks": {
+  "1": {
+   "full_cost": 191.1345386062986,
+   "asked_cost": 197.06554801881475,
+   "vmap_cost": 191.1345386062986,
+   "asked": 4750,
+   "rounds": 1881,
+   "done": true,
+   "full_hop": 5.172321465138192,
+   "asked_hop": 5.172321465138192,
+   "vmap_hop": 5.172321465138192,
+   "sec": 14.4
+  },
+  "2": {
+   "full_cost": Infinity,
+   "asked_cost": Infinity,
+   "vmap_cost": 197.74092288920718,
+   "asked": 1104,
+   "rounds": 188,
+   "done": true,
+   "full_hop": null,
+   "asked_hop": null,
+   "vmap_hop": 6.750938298333391,
+   "sec": 1.5
+  },
+  "3": {
+   "full_cost": Infinity,
+   "asked_cost": Infinity,
+   "vmap_cost": 152.96387057071976,
+   "asked": 1485,
+   "rounds": 767,
+   "done": true,
+   "full_hop": null,
+   "asked_hop": null,
+   "vmap_hop": 7.180102932558592,
+   "sec": 5.3
+  },
+  "4": {
+   "full_cost": 215.06974429624117,
+   "asked_cost": 215.06974429624117,
+   "vmap_cost": 205.41651708206635,
+   "asked": 24804,
+   "rounds": 9036,
+   "done": true,
+   "full_hop": 6.831258253746135,
+   "asked_hop": 6.831258253746135,
+   "vmap_hop": 8.524491852680299,
+   "sec": 64.7
+  },
+  "5": {
+   "full_cost": Infinity,
+   "asked_cost": Infinity,
+   "vmap_cost": 133.58477868268335,
+   "asked": 819,
+   "rounds": 182,
+   "done": true,
+   "full_hop": null,
+   "asked_hop": null,
+   "vmap_hop": 8.220374601899822,
+   "sec": 1.4
+  }
+ }
+}

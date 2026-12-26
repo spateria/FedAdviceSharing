@@ -1,0 +1,297 @@
+{
+ "cmd": "next_work/subgoal_teaching/st/vstitch_puzzle_n.py 0 --cands flips --edge_max 60 --tag _em60",
+ "seed": 0,
+ "env": "puzzle-4x4-play-v0",
+ "nz": 1500,
+ "nb": 400,
+ "covered": [
+  9343,
+  11378,
+  12581,
+  13752
+ ],
+ "union": 23228,
+ "reach": 66.0,
+ "gap": 33.0,
+ "reachable_pair_share": 0.06279364490603363,
+ "one_hop_D0": {
+  "finite_share": 0.5970957420625154,
+  "spearman_cross_band": 0.5507478048334927
+ },
+ "chained_table": {
+  "finite_share": 0.6007875953728772,
+  "spearman_cross_band": 0.5439469265469055
+ },
+ "centralised_one_hop": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.7591546080080992
+ },
+ "centralised_chained_table": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.7591446474252309
+ },
+ "vstitch_network": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.31666589741307666
+ },
+ "vcstitch_network": {
+  "finite_share": 1.0,
+  "spearman_cross_band": 0.7776804333223855
+ },
+ "goals": [
+  {
+   "task": 1,
+   "start": 0,
+   "goal": 65535,
+   "goal_visited": false,
+   "true_presses": 4
+  },
+  {
+   "task": 2,
+   "start": 65535,
+   "goal": 63903,
+   "goal_visited": true,
+   "true_presses": 6
+  },
+  {
+   "task": 3,
+   "start": 32769,
+   "goal": 23130,
+   "goal_visited": false,
+   "true_presses": 6
+  },
+  {
+   "task": 4,
+   "start": 39321,
+   "goal": 0,
+   "goal_visited": false,
+   "true_presses": 6
+  },
+  {
+   "task": 5,
+   "start": 6218,
+   "goal": 0,
+   "goal_visited": false,
+   "true_presses": 7
+  }
+ ],
+ "goal_rank": [
+  {
+   "task": 1,
+   "vstitch": 0.25860850443995836,
+   "vcentral": 0.732621139215827
+  },
+  {
+   "task": 2,
+   "vstitch": 0.45113109838896825,
+   "vcentral": 0.7316970956909166
+  },
+  {
+   "task": 3,
+   "vstitch": 0.6570626092815438,
+   "vcentral": 0.7717287586520672
+  },
+  {
+   "task": 4,
+   "vstitch": 0.2617525521972245,
+   "vcentral": 0.5837271589760568
+  },
+  {
+   "task": 5,
+   "vstitch": 0.2617525521972245,
+   "vcentral": 0.820403826655722
+  }
+ ],
+ "flips": [
+  19,
+  39,
+  78,
+  140,
+  305,
+  626,
+  1252,
+  2248,
+  4880,
+  10016,
+  12544,
+  20032,
+  29184,
+  35968,
+  51200,
+  58368
+ ],
+ "trace": {
+  "1_vstitch": [
+   4,
+   5,
+   4,
+   3,
+   2,
+   1,
+   1,
+   0
+  ],
+  "1_vcentral": [
+   4,
+   3,
+   2,
+   0
+  ],
+  "1_vtable": [
+   4,
+   5,
+   3,
+   3,
+   4,
+   5,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4
+  ],
+  "2_vstitch": [
+   6,
+   5,
+   4,
+   2,
+   0
+  ],
+  "2_vcentral": [
+   6,
+   2,
+   0
+  ],
+  "2_vtable": [
+   6,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4,
+   5,
+   4
+  ],
+  "3_vstitch": [
+   6,
+   5,
+   4,
+   3,
+   2,
+   0
+  ],
+  "3_vcentral": [
+   6,
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "3_vtable": [
+   6,
+   5,
+   4,
+   5,
+   6,
+   4,
+   5,
+   4,
+   5,
+   5,
+   4,
+   5,
+   6,
+   4,
+   5,
+   4,
+   5
+  ],
+  "4_vstitch": [
+   6,
+   5,
+   5,
+   6,
+   5,
+   6,
+   5,
+   0
+  ],
+  "4_vcentral": [
+   6,
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "4_vtable": [
+   6,
+   5,
+   5,
+   6,
+   5,
+   5,
+   2,
+   3,
+   4,
+   5,
+   0
+  ],
+  "5_vstitch": [
+   7,
+   6,
+   4,
+   3,
+   0
+  ],
+  "5_vcentral": [
+   7,
+   6,
+   5,
+   4,
+   3,
+   2,
+   1,
+   0
+  ],
+  "5_vtable": [
+   7,
+   6,
+   4,
+   5,
+   2,
+   4,
+   2,
+   4,
+   2,
+   4,
+   2,
+   4,
+   2,
+   4,
+   2,
+   4,
+   2
+  ]
+ },
+ "control": {},
+ "seconds": 887
+}

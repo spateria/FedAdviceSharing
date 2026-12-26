@@ -1,0 +1,1265 @@
+{
+ "definitions": "Two ways to fail (2026-12-25). Offline test, CPU, no new episodes.\nClaim A: a centralised value read greedily fails at a DEAD END (a local minimum of the value that is not the goal).\nClaim B: the value map cannot have dead ends (its distances are a min-plus closure); it fails when its route uses a FALSE EDGE, a cheap edge the controller cannot execute.\nDefinitions, fixed before any route was looked at (25 Dec 14:40):\n  geodesic      shortest path inside the free cells, on a 0.5 unit grid with 8 neighbours.\n  false edge    geodesic > 2 x straight distance AND geodesic - straight distance > 4 units (one maze cell): the straight move the controller is handed ends behind a wall.\n  route         the server's shortest path from the start (cheapest of the nodes within 2 units of it, hop included) to the task goal.\n  prediction B  a (fleet, seed, task) fails (fleet success < 0.5) if and only if its route has at least one false edge.\n  test A        failed centralised episodes end inside a dead-end cell (within its half diagonal) listed in the JSON of the run; baseline: the share of free cells, goal excluded, that are listed dead ends.\nFIRST RESULT (25 Dec 14:40): prediction B under the detour definition FAILED. On the first 43 routes it finds no false edge, yet mixed raw seed 2 fails tasks 1, 2 and 5.\nCause seen on that seed: each failed route holds one edge from the gap-filling network that is 12 to 15 units long, against a controller reach of 2.6.\nSECOND DEFINITION, chosen on those 43 routes (point 0-2, ant 0-2, mixed raw 0 and 2, mixed scaled 0; failures >= 4.8 x reach, successes <= 3.5 x) and frozen here before the\nothers were dumped or read:\n  impossible edge   straight length > 4 x the controllers' mean reach.\n  prediction B2     a (fleet, seed, task) fails (success < 0.5) if and only if its route has an impossible edge.\n  held-out          ant stitch 0-2, humanoid stitch 0-2, mixed raw 1, mixed scaled 1 and 2.\nUsage: python3 -I two_failures.py    writes results/vstitch/two_failures.json",
+ "B2_seen": {
+  "impossible edge": {
+   "fail": 3,
+   "succeed": 0
+  },
+  "clean route": {
+   "fail": 0,
+   "succeed": 40
+  }
+ },
+ "B2_held-out": {
+  "impossible edge": {
+   "fail": 1,
+   "succeed": 0
+  },
+  "clean route": {
+   "fail": 6,
+   "succeed": 7
+  }
+ },
+ "rows": [
+  {
+   "fleet": "point",
+   "seed": 0,
+   "task": 1,
+   "success": 1.0,
+   "longest": 0.6897616470178805,
+   "long_edges": [],
+   "cost": 137.15503144586992,
+   "edges": 73,
+   "route_geodesic": 38.76042475068742,
+   "true_geodesic": 30.506096654409866,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 0,
+   "task": 2,
+   "success": 1.0,
+   "longest": 1.9571365528267861,
+   "long_edges": [],
+   "cost": 148.69820417123438,
+   "edges": 72,
+   "route_geodesic": 41.564655776654526,
+   "true_geodesic": 31.627416997969497,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 0,
+   "task": 3,
+   "success": 0.94,
+   "longest": 0.36465841615184763,
+   "long_edges": [],
+   "cost": 63.58212428431669,
+   "edges": 44,
+   "route_geodesic": 19.795227017720542,
+   "true_geodesic": 14.742640687119286,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 0,
+   "task": 4,
+   "success": 1.0,
+   "longest": 1.6688872050173356,
+   "long_edges": [],
+   "cost": 150.4607819389452,
+   "edges": 56,
+   "route_geodesic": 35.352580385750294,
+   "true_geodesic": 29.52081528017129,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 0,
+   "task": 5,
+   "success": 1.0,
+   "longest": 1.578221610702553,
+   "long_edges": [],
+   "cost": 141.2523359590531,
+   "edges": 34,
+   "route_geodesic": 28.90075809967181,
+   "true_geodesic": 22.692388155425103,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 1,
+   "task": 1,
+   "success": 0.84,
+   "longest": 1.5351441398618084,
+   "long_edges": [],
+   "cost": 148.81945424179398,
+   "edges": 42,
+   "route_geodesic": 34.75551181663314,
+   "true_geodesic": 30.42031021678296,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 1,
+   "task": 2,
+   "success": 0.875,
+   "longest": 1.8823274034114321,
+   "long_edges": [],
+   "cost": 145.73461443181537,
+   "edges": 54,
+   "route_geodesic": 36.74074325049478,
+   "true_geodesic": 30.627416997969497,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 1,
+   "task": 3,
+   "success": 0.9199999999999999,
+   "longest": 1.4290324664297593,
+   "long_edges": [],
+   "cost": 80.2708690636509,
+   "edges": 39,
+   "route_geodesic": 20.29456323829678,
+   "true_geodesic": 14.53553390593274,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 1,
+   "task": 4,
+   "success": 0.995,
+   "longest": 1.9264398522836956,
+   "long_edges": [],
+   "cost": 148.94499206984415,
+   "edges": 39,
+   "route_geodesic": 33.12513084437523,
+   "true_geodesic": 27.399494936611653,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 1,
+   "task": 5,
+   "success": 0.995,
+   "longest": 1.3924487906111693,
+   "long_edges": [],
+   "cost": 124.56066121806624,
+   "edges": 40,
+   "route_geodesic": 28.152262227728162,
+   "true_geodesic": 23.72792206135784,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 2,
+   "task": 1,
+   "success": 1.0,
+   "longest": 0.8336315715112389,
+   "long_edges": [],
+   "cost": 170.32198284430783,
+   "edges": 56,
+   "route_geodesic": 40.22561032019474,
+   "true_geodesic": 31.59188309203677,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 2,
+   "task": 2,
+   "success": 1.0,
+   "longest": 3.0562628655532564,
+   "long_edges": [],
+   "cost": 141.63277477023885,
+   "edges": 38,
+   "route_geodesic": 37.96071133515721,
+   "true_geodesic": 31.213203435596398,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 2,
+   "task": 3,
+   "success": 0.94,
+   "longest": 1.4747763697286318,
+   "long_edges": [],
+   "cost": 79.15511868733418,
+   "edges": 34,
+   "route_geodesic": 21.549285390142593,
+   "true_geodesic": 15.035533905932738,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 2,
+   "task": 4,
+   "success": 1.0,
+   "longest": 1.1663215138079421,
+   "long_edges": [],
+   "cost": 148.48950742292124,
+   "edges": 69,
+   "route_geodesic": 39.332281056520294,
+   "true_geodesic": 29.435028842544384,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "point",
+   "seed": 2,
+   "task": 5,
+   "success": 1.0,
+   "longest": 1.4209935341137958,
+   "long_edges": [],
+   "cost": 155.45322432036335,
+   "edges": 35,
+   "route_geodesic": 31.391082354278243,
+   "true_geodesic": 24.52081528017129,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 0,
+   "task": 1,
+   "success": 0.9199999999999999,
+   "longest": 2.0601133275749537,
+   "long_edges": [],
+   "cost": 221.6056035908467,
+   "edges": 7,
+   "route_geodesic": 31.97056274847714,
+   "true_geodesic": 31.006096654409863,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 0,
+   "task": 2,
+   "success": 0.845,
+   "longest": 3.2818563478552,
+   "long_edges": [],
+   "cost": 182.6724043577638,
+   "edges": 6,
+   "route_geodesic": 30.745588062707483,
+   "true_geodesic": 30.627416997969497,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 0,
+   "task": 3,
+   "success": 0.7949999999999999,
+   "longest": 2.141896462574257,
+   "long_edges": [],
+   "cost": 94.97823215934262,
+   "edges": 4,
+   "route_geodesic": 15.060132664467812,
+   "true_geodesic": 14.449747468305834,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 0,
+   "task": 4,
+   "success": 0.875,
+   "longest": 2.804971060954629,
+   "long_edges": [],
+   "cost": 177.557276556563,
+   "edges": 5,
+   "route_geodesic": 27.334963533234628,
+   "true_geodesic": 28.313708498984745,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 0,
+   "task": 5,
+   "success": 0.9299999999999999,
+   "longest": 3.101678287434448,
+   "long_edges": [],
+   "cost": 146.7245967855932,
+   "edges": 5,
+   "route_geodesic": 25.551706179053433,
+   "true_geodesic": 25.227922061357837,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 1,
+   "task": 1,
+   "success": 0.9199999999999999,
+   "longest": 2.5763179427133807,
+   "long_edges": [],
+   "cost": 195.8718053476219,
+   "edges": 8,
+   "route_geodesic": 32.19791754859002,
+   "true_geodesic": 31.42031021678296,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 1,
+   "task": 2,
+   "success": 0.865,
+   "longest": 2.927619577736179,
+   "long_edges": [],
+   "cost": 187.5546521077896,
+   "edges": 6,
+   "route_geodesic": 33.05634918610405,
+   "true_geodesic": 30.627416997969494,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 1,
+   "task": 3,
+   "success": 0.94,
+   "longest": 2.887555382535167,
+   "long_edges": [],
+   "cost": 101.421519576868,
+   "edges": 3,
+   "route_geodesic": 14.829985599812709,
+   "true_geodesic": 13.742640687119286,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 1,
+   "task": 4,
+   "success": 0.875,
+   "longest": 2.9193034623558134,
+   "long_edges": [],
+   "cost": 187.96182541463662,
+   "edges": 6,
+   "route_geodesic": 32.20472191818982,
+   "true_geodesic": 27.6066017177982,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 1,
+   "task": 5,
+   "success": 0.9299999999999999,
+   "longest": 2.5863183906021905,
+   "long_edges": [],
+   "cost": 164.6735589251368,
+   "edges": 5,
+   "route_geodesic": 24.884558912056388,
+   "true_geodesic": 24.435028842544387,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 2,
+   "task": 1,
+   "success": 0.86,
+   "longest": 3.4654099336567805,
+   "long_edges": [],
+   "cost": 202.28529250200222,
+   "edges": 6,
+   "route_geodesic": 31.72792206135786,
+   "true_geodesic": 30.59188309203677,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 2,
+   "task": 2,
+   "success": 0.87,
+   "longest": 2.637953601050118,
+   "long_edges": [],
+   "cost": 185.9594803062264,
+   "edges": 7,
+   "route_geodesic": 33.903665182729405,
+   "true_geodesic": 32.54163056034259,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 2,
+   "task": 4,
+   "success": 0.9099999999999999,
+   "longest": 3.300993025657955,
+   "long_edges": [],
+   "cost": 175.69489554504833,
+   "edges": 6,
+   "route_geodesic": 30.619254929658947,
+   "true_geodesic": 28.02081528017129,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "ant",
+   "seed": 2,
+   "task": 5,
+   "success": 0.86,
+   "longest": 3.4289464876422344,
+   "long_edges": [],
+   "cost": 128.70164020445725,
+   "edges": 4,
+   "route_geodesic": 23.19371830331466,
+   "true_geodesic": 22.81370849898475,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 0,
+   "task": 1,
+   "success": 0.7250000000000001,
+   "longest": 2.0503992606013943,
+   "long_edges": [],
+   "cost": 162.723971976718,
+   "edges": 50,
+   "route_geodesic": 36.603547314370395,
+   "true_geodesic": 31.213203435596412,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 0,
+   "task": 2,
+   "success": 0.9049999999999999,
+   "longest": 3.038537379677327,
+   "long_edges": [],
+   "cost": 175.7676303373532,
+   "edges": 25,
+   "route_geodesic": 33.710635649520164,
+   "true_geodesic": 31.42031021678295,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 0,
+   "task": 3,
+   "success": 0.86,
+   "longest": 2.1796746122257837,
+   "long_edges": [],
+   "cost": 122.84129264834674,
+   "edges": 4,
+   "route_geodesic": 15.55928387711316,
+   "true_geodesic": 14.742640687119286,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 0,
+   "task": 4,
+   "success": 0.88,
+   "longest": 2.5485967958636926,
+   "long_edges": [],
+   "cost": 179.9125599660844,
+   "edges": 6,
+   "route_geodesic": 29.28917190730322,
+   "true_geodesic": 27.6066017177982,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 0,
+   "task": 5,
+   "success": 0.9299999999999999,
+   "longest": 3.1512722880542414,
+   "long_edges": [],
+   "cost": 139.35925118471454,
+   "edges": 15,
+   "route_geodesic": 25.735398436125624,
+   "true_geodesic": 24.727922061357837,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 1,
+   "task": 2,
+   "success": 0.345,
+   "longest": 3.277742737888777,
+   "long_edges": [],
+   "cost": 174.40555730788083,
+   "edges": 9,
+   "route_geodesic": 32.33432697321442,
+   "true_geodesic": 31.92031021678295,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 1,
+   "task": 3,
+   "success": 0.8200000000000001,
+   "longest": 2.121295890067809,
+   "long_edges": [],
+   "cost": 105.26138215262414,
+   "edges": 21,
+   "route_geodesic": 20.16775887488508,
+   "true_geodesic": 14.742640687119286,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 1,
+   "task": 4,
+   "success": 0.9,
+   "longest": 3.241286428773068,
+   "long_edges": [],
+   "cost": 197.01632898969424,
+   "edges": 8,
+   "route_geodesic": 33.73787787121146,
+   "true_geodesic": 28.52081528017129,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 1,
+   "task": 5,
+   "success": 0.335,
+   "longest": 3.1436826687645536,
+   "long_edges": [],
+   "cost": 124.99131512950046,
+   "edges": 21,
+   "route_geodesic": 24.405771306121927,
+   "true_geodesic": 22.899494936611653,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 2,
+   "task": 1,
+   "success": 0.0,
+   "longest": 4.814775834191323,
+   "long_edges": [
+    {
+     "a": [
+      4.9,
+      7.7
+     ],
+     "b": [
+      16.3,
+      11.8
+     ],
+     "reaches": 4.8,
+     "kind": "network"
+    }
+   ],
+   "cost": 150.84277699447478,
+   "edges": 16,
+   "route_geodesic": 31.101474416111678,
+   "true_geodesic": 30.213203435596412,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 2,
+   "task": 2,
+   "success": 0.02,
+   "longest": 5.856491579890354,
+   "long_edges": [
+    {
+     "a": [
+      1.0,
+      17.8
+     ],
+     "b": [
+      2.8,
+      4.4
+     ],
+     "reaches": 5.3,
+     "kind": "network"
+    },
+    {
+     "a": [
+      2.8,
+      4.4
+     ],
+     "b": [
+      16.6,
+      -1.0
+     ],
+     "reaches": 5.9,
+     "kind": "network"
+    }
+   ],
+   "cost": 103.26403783822172,
+   "edges": 4,
+   "route_geodesic": 39.31626752535902,
+   "true_geodesic": 29.798989873223306,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 2,
+   "task": 3,
+   "success": 0.9149999999999999,
+   "longest": 2.8031941243310907,
+   "long_edges": [],
+   "cost": 98.55914998825558,
+   "edges": 9,
+   "route_geodesic": 18.833930184598085,
+   "true_geodesic": 14.742640687119286,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed raw",
+   "seed": 2,
+   "task": 5,
+   "success": 0.0,
+   "longest": 6.078374537067292,
+   "long_edges": [
+    {
+     "a": [
+      19.0,
+      3.3
+     ],
+     "b": [
+      3.6,
+      4.2
+     ],
+     "reaches": 6.1,
+     "kind": "network"
+    }
+   ],
+   "cost": 82.09148448988407,
+   "edges": 9,
+   "route_geodesic": 24.60606497812235,
+   "true_geodesic": 23.813708498984745,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 0,
+   "task": 1,
+   "success": 0.7050000000000001,
+   "longest": 2.1629256552818794,
+   "long_edges": [],
+   "cost": 171.3486176695259,
+   "edges": 40,
+   "route_geodesic": 35.04871694572468,
+   "true_geodesic": 30.79898987322332,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 0,
+   "task": 2,
+   "success": 0.62,
+   "longest": 3.133263282033191,
+   "long_edges": [],
+   "cost": 169.3043116933145,
+   "edges": 27,
+   "route_geodesic": 33.90317432165365,
+   "true_geodesic": 30.920310216782944,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 0,
+   "task": 3,
+   "success": 0.945,
+   "longest": 2.5844855604462174,
+   "long_edges": [],
+   "cost": 92.07260952592368,
+   "edges": 3,
+   "route_geodesic": 15.441980070968324,
+   "true_geodesic": 14.242640687119286,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 0,
+   "task": 4,
+   "success": 0.8799999999999999,
+   "longest": 2.5485967958636926,
+   "long_edges": [],
+   "cost": 146.3960508166519,
+   "edges": 6,
+   "route_geodesic": 25.2936096902993,
+   "true_geodesic": 26.192388155425107,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 0,
+   "task": 5,
+   "success": 0.96,
+   "longest": 2.6707227158789952,
+   "long_edges": [],
+   "cost": 161.0476750678848,
+   "edges": 19,
+   "route_geodesic": 26.549714201144397,
+   "true_geodesic": 23.813708498984745,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 1,
+   "task": 1,
+   "success": 0.375,
+   "longest": 2.5591327585678707,
+   "long_edges": [],
+   "cost": 189.12309939049092,
+   "edges": 17,
+   "route_geodesic": 31.016278860153026,
+   "true_geodesic": 30.71320343559641,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 1,
+   "task": 2,
+   "success": 0.11000000000000001,
+   "longest": 3.7497746318719725,
+   "long_edges": [],
+   "cost": 146.39218444407803,
+   "edges": 20,
+   "route_geodesic": 35.79362133500265,
+   "true_geodesic": 29.506096654409852,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 1,
+   "task": 3,
+   "success": 0.8700000000000001,
+   "longest": 2.715687622544552,
+   "long_edges": [],
+   "cost": 72.53586101319013,
+   "edges": 2,
+   "route_geodesic": 14.156854249492381,
+   "true_geodesic": 13.949747468305834,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 1,
+   "task": 4,
+   "success": 0.8949999999999999,
+   "longest": 3.244742096164391,
+   "long_edges": [],
+   "cost": 155.78078827049046,
+   "edges": 5,
+   "route_geodesic": 30.142135623730955,
+   "true_geodesic": 28.399494936611653,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 1,
+   "task": 5,
+   "success": 0.015,
+   "longest": 3.8656882546511113,
+   "long_edges": [],
+   "cost": 124.10572926513794,
+   "edges": 14,
+   "route_geodesic": 23.403849823650553,
+   "true_geodesic": 22.899494936611653,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 2,
+   "task": 1,
+   "success": 0.27,
+   "longest": 3.5491411863731956,
+   "long_edges": [],
+   "cost": 180.3668521145497,
+   "edges": 25,
+   "route_geodesic": 37.02666503851701,
+   "true_geodesic": 31.71320343559641,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 2,
+   "task": 2,
+   "success": 0.11499999999999999,
+   "longest": 5.313833744998339,
+   "long_edges": [
+    {
+     "a": [
+      5.7,
+      6.9
+     ],
+     "b": [
+      16.6,
+      -1.0
+     ],
+     "reaches": 5.3,
+     "kind": "network"
+    }
+   ],
+   "cost": 134.3355839509449,
+   "edges": 11,
+   "route_geodesic": 35.27712674815195,
+   "true_geodesic": 29.92031021678295,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 2,
+   "task": 3,
+   "success": 0.7849999999999999,
+   "longest": 2.54990260219052,
+   "long_edges": [],
+   "cost": 87.36995428025064,
+   "edges": 3,
+   "route_geodesic": 15.653844479397558,
+   "true_geodesic": 13.828427124746192,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 2,
+   "task": 4,
+   "success": 0.7849999999999999,
+   "longest": 3.8139783874383264,
+   "long_edges": [],
+   "cost": 145.505653516892,
+   "edges": 4,
+   "route_geodesic": 28.520815280171313,
+   "true_geodesic": 29.02081528017129,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  },
+  {
+   "fleet": "mixed scaled",
+   "seed": 2,
+   "task": 5,
+   "success": 0.84,
+   "longest": 2.288316018454668,
+   "long_edges": [],
+   "cost": 188.69595149014927,
+   "edges": 27,
+   "route_geodesic": 31.14917773881391,
+   "true_geodesic": 24.106601717798195,
+   "false_edges": [],
+   "dead_ends_of_composed_cost": 0
+  }
+ ],
+ "contingency": {
+  "false edge": {
+   "fail": 0,
+   "succeed": 0
+  },
+  "clean route": {
+   "fail": 10,
+   "succeed": 47
+  }
+ },
+ "fisher_p": 1.0,
+ "centralised": {
+  "rows": [
+   {
+    "run": "vstitch_ant_e50_vcentral_s3.json",
+    "task": 1,
+    "success": 0.925,
+    "n_fail": 15,
+    "fail_in_dead_end": 7,
+    "base": 0.25,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s3.json",
+    "task": 2,
+    "success": 0.96,
+    "n_fail": 8,
+    "fail_in_dead_end": 5,
+    "base": 0.25,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s3.json",
+    "task": 3,
+    "success": 0.725,
+    "n_fail": 55,
+    "fail_in_dead_end": 6,
+    "base": 0.30434782608695654,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s3.json",
+    "task": 4,
+    "success": 0.035,
+    "n_fail": 193,
+    "fail_in_dead_end": 192,
+    "base": 0.21739130434782608,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s3.json",
+    "task": 5,
+    "success": 0.91,
+    "n_fail": 18,
+    "fail_in_dead_end": 6,
+    "base": 0.36,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s4.json",
+    "task": 1,
+    "success": 0.955,
+    "n_fail": 9,
+    "fail_in_dead_end": 1,
+    "base": 0.2,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s4.json",
+    "task": 2,
+    "success": 0.905,
+    "n_fail": 19,
+    "fail_in_dead_end": 10,
+    "base": 0.2608695652173913,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s4.json",
+    "task": 3,
+    "success": 0.71,
+    "n_fail": 58,
+    "fail_in_dead_end": 9,
+    "base": 0.3333333333333333,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s4.json",
+    "task": 4,
+    "success": 0.11,
+    "n_fail": 178,
+    "fail_in_dead_end": 170,
+    "base": 0.21739130434782608,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s4.json",
+    "task": 5,
+    "success": 0.935,
+    "n_fail": 13,
+    "fail_in_dead_end": 7,
+    "base": 0.3333333333333333,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s5.json",
+    "task": 1,
+    "success": 0.95,
+    "n_fail": 10,
+    "fail_in_dead_end": 1,
+    "base": 0.20833333333333334,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s5.json",
+    "task": 2,
+    "success": 0.905,
+    "n_fail": 19,
+    "fail_in_dead_end": 10,
+    "base": 0.25,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s5.json",
+    "task": 3,
+    "success": 0.705,
+    "n_fail": 59,
+    "fail_in_dead_end": 11,
+    "base": 0.28,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s5.json",
+    "task": 4,
+    "success": 0.19,
+    "n_fail": 162,
+    "fail_in_dead_end": 155,
+    "base": 0.21739130434782608,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s5.json",
+    "task": 5,
+    "success": 0.94,
+    "n_fail": 12,
+    "fail_in_dead_end": 8,
+    "base": 0.32,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s6.json",
+    "task": 1,
+    "success": 0.93,
+    "n_fail": 14,
+    "fail_in_dead_end": 2,
+    "base": 0.20833333333333334,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s6.json",
+    "task": 2,
+    "success": 0.94,
+    "n_fail": 12,
+    "fail_in_dead_end": 9,
+    "base": 0.28,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s6.json",
+    "task": 3,
+    "success": 0.73,
+    "n_fail": 54,
+    "fail_in_dead_end": 48,
+    "base": 0.2916666666666667,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s6.json",
+    "task": 4,
+    "success": 0.47,
+    "n_fail": 106,
+    "fail_in_dead_end": 20,
+    "base": 0.20833333333333334,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s6.json",
+    "task": 5,
+    "success": 0.95,
+    "n_fail": 10,
+    "fail_in_dead_end": 5,
+    "base": 0.391304347826087,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s7.json",
+    "task": 1,
+    "success": 0.935,
+    "n_fail": 13,
+    "fail_in_dead_end": 1,
+    "base": 0.16666666666666666,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s7.json",
+    "task": 2,
+    "success": 0.915,
+    "n_fail": 17,
+    "fail_in_dead_end": 9,
+    "base": 0.25,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s7.json",
+    "task": 3,
+    "success": 0.75,
+    "n_fail": 50,
+    "fail_in_dead_end": 6,
+    "base": 0.25,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s7.json",
+    "task": 4,
+    "success": 0.035,
+    "n_fail": 193,
+    "fail_in_dead_end": 192,
+    "base": 0.20833333333333334,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_ant_e50_vcentral_s7.json",
+    "task": 5,
+    "success": 0.945,
+    "n_fail": 11,
+    "fail_in_dead_end": 5,
+    "base": 0.375,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s0.json",
+    "task": 1,
+    "success": 0.9,
+    "n_fail": 20,
+    "fail_in_dead_end": 7,
+    "base": 0.16,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s0.json",
+    "task": 2,
+    "success": 0.89,
+    "n_fail": 22,
+    "fail_in_dead_end": 5,
+    "base": 0.16,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s0.json",
+    "task": 3,
+    "success": 0.64,
+    "n_fail": 72,
+    "fail_in_dead_end": 51,
+    "base": 0.20833333333333334,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s0.json",
+    "task": 4,
+    "success": 0.0,
+    "n_fail": 200,
+    "fail_in_dead_end": 200,
+    "base": 0.17391304347826086,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s0.json",
+    "task": 5,
+    "success": 0.87,
+    "n_fail": 26,
+    "fail_in_dead_end": 8,
+    "base": 0.20833333333333334,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s1.json",
+    "task": 1,
+    "success": 0.89,
+    "n_fail": 22,
+    "fail_in_dead_end": 0,
+    "base": 0.125,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s1.json",
+    "task": 2,
+    "success": 0.62,
+    "n_fail": 76,
+    "fail_in_dead_end": 14,
+    "base": 0.16,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s1.json",
+    "task": 3,
+    "success": 0.515,
+    "n_fail": 97,
+    "fail_in_dead_end": 63,
+    "base": 0.13043478260869565,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s1.json",
+    "task": 4,
+    "success": 0.0,
+    "n_fail": 200,
+    "fail_in_dead_end": 200,
+    "base": 0.16666666666666666,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s1.json",
+    "task": 5,
+    "success": 0.945,
+    "n_fail": 11,
+    "fail_in_dead_end": 4,
+    "base": 0.21739130434782608,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s2.json",
+    "task": 1,
+    "success": 0.87,
+    "n_fail": 26,
+    "fail_in_dead_end": 10,
+    "base": 0.20833333333333334,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s2.json",
+    "task": 2,
+    "success": 0.905,
+    "n_fail": 19,
+    "fail_in_dead_end": 2,
+    "base": 0.16,
+    "start_in_dead_end": false
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s2.json",
+    "task": 3,
+    "success": 0.33,
+    "n_fail": 134,
+    "fail_in_dead_end": 117,
+    "base": 0.12,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s2.json",
+    "task": 4,
+    "success": 0.0,
+    "n_fail": 200,
+    "fail_in_dead_end": 200,
+    "base": 0.2,
+    "start_in_dead_end": true
+   },
+   {
+    "run": "vstitch_antstitch_e50_vcentral_s2.json",
+    "task": 5,
+    "success": 0.685,
+    "n_fail": 63,
+    "fail_in_dead_end": 53,
+    "base": 0.24,
+    "start_in_dead_end": false
+   }
+  ],
+  "failed_episodes": 2496,
+  "in_dead_end_cell": 0.7327724358974359,
+  "chance": 0.20776883593498136
+ }
+}

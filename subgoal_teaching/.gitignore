@@ -1,0 +1,9 @@
+ext/
+data/
+__pycache__/
+results/timing/
+# model checkpoints, graph dumps and pickles stay on the server (about 40 GB); JSON and CSV results are tracked
+results/**/*.msgpack
+results/**/*.npz
+results/**/*.pkl
+results/**/*.pt

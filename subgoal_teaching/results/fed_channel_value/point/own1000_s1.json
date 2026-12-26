@@ -1,0 +1,1 @@
+{"cmd": "ogfleet/st/fed_channel_value.py 1 --env pointmaze-medium-navigate-v0 --steps 100000 --variant own1000 --out /home/shubhamp/next_work/subgoal_teaching/results/fed_channel_value/point", "seed": 1, "variant": "own1000", "sync": 1000, "steps": 100000, "transitions": [156530, 155416, 123561, 151976], "commit": "c8d421c", "sec": 436.79046416282654}

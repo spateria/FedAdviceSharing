@@ -1,0 +1,15 @@
+{
+ "cmd": "ogfleet/st/passage_probe.py ant subgoal_teaching/results/passage/fine_ant.json 30 fine",
+ "body": "ant",
+ "tries": 30,
+ "passed": {
+  "gap_1.1": 0.0,
+  "gap_1.2": 0.0,
+  "gap_1.3": 0.03333333333333333,
+  "gap_1.4": 0.43333333333333335,
+  "beam_0.7": 1.0,
+  "beam_0.75": 1.0,
+  "beam_0.8": 1.0,
+  "beam_0.9": 1.0
+ }
+}
