@@ -1,1 +1,0 @@
-{"cmd": "ogfleet/st/fed_channel_value.py 0 --env pointmaze-medium-navigate-v0 --steps 100000 --variant pool --out /home/shubhamp/next_work/subgoal_teaching/results/fed_channel_value/point", "seed": 0, "variant": "pool", "sync": 1000, "steps": 100000, "transitions": [400400], "commit": "c8d421c", "sec": 147.488831281662}

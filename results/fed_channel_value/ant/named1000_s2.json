@@ -1,1 +1,0 @@
-{"cmd": "ogfleet/st/fed_channel_value.py 2 --env antmaze-medium-navigate-v0 --steps 300000 --variant named1000 --out /home/shubhamp/next_work/subgoal_teaching/results/fed_channel_value/ant", "seed": 2, "variant": "named1000", "sync": 1000, "steps": 300000, "transitions": [152619, 157194, 114833, 146312], "commit": "113ad62", "sec": 1617.2814168930054}
