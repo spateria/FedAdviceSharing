@@ -1,0 +1,14 @@
+<section id="gap" style="padding-bottom:160px" class="alt" data-transition="fade">
+<p class="eyebrow">Related approaches</p>
+<h2>What existing families assume, and which assumption fails here</h2>
+<table>
+<tr><th>Family</th><th>Shares</th><th>Assumes</th><th>In this setting</th></tr>
+<tr><td>Federated RL (parameter or Q averaging)</td><td>Parameters</td><td>One body, one observation space</td><td>Bodies differ. Averaging on the ant region split: 0.18 to 0.33 (reimplemented, early seeds).</td></tr>
+<tr><td>Cross-embodiment world models</td><td>A learned latent space</td><td>Pooled data to learn it</td><td>Data is not pooled.</td></tr>
+<tr><td>Multi-robot map merging</td><td>Occupancy or topological maps</td><td>The map is sufficient to act</td><td>Agents still need their own low-level skills to execute.</td></tr>
+<tr><td>Graph planners in offline GCRL</td><td>Nothing (single agent)</td><td>One dataset, one controller</td><td>Several disjoint datasets and controllers.</td></tr>
+</table>
+<p>We did not find a method that covers different bodies, disjoint experience and private data at once. We therefore state the problem as a protocol and a benchmark first, independent of any method.</p>
+<p class="pagenum">3 / 15</p>
+<aside>Baseline numbers are reimplementations; say so if asked. The claim is "did not find", not "none exists".</aside>
+</section>

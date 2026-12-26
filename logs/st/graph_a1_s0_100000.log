@@ -1,0 +1,10 @@
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 265}
+agent 0 graph_local 0.58 [1.0, 0.9, 0.0, 0.0, 1.0] ep_len [183, 245, 1000, 1000, 127] nopath 0 (24s)
+agent 0 graph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [214, 174, 94, 167, 137] nopath 0 (6s)
+agent 1 graph_local 0.40 [1.0, 1.0, 0.0, 0.0, 0.0] ep_len [163, 148, 1000, 1000, 1000] nopath 0 (31s)
+agent 1 graph_merged 0.56 [1.0, 1.0, 0.8, 0.0, 0.0] ep_len [168, 174, 279, 1000, 1000] nopath 0 (20s)
+agent 2 graph_local 0.48 [0.0, 1.0, 1.0, 0.0, 0.4] ep_len [1000, 173, 97, 1000, 678] nopath 0 (26s)
+agent 2 graph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [172, 199, 102, 173, 146] nopath 0 (6s)
+agent 3 graph_local 0.62 [1.0, 0.0, 0.3, 0.8, 1.0] ep_len [160, 1000, 728, 346, 127] nopath 0 (18s)
+agent 3 graph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [186, 215, 104, 178, 150] nopath 0 (5s)
+DONE

@@ -1,0 +1,55 @@
+start 2026-12-17T00:29:59+08:00 commit e4b8685 gpu 2: pilot.py alone 2 --domain scene --env scene-play-v0 --split region --n_traj 400 --margin 0.5 --rel_low --steps 200000 --eval_every 50000 --episodes 10 --save --out /home/shubhamp/next_work/subgoal_teaching/results/scene_rel
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+{'cmd': 'subgoal_teaching/st/pilot.py alone 2 --domain scene --env scene-play-v0 --split region --n_traj 400 --margin 0.5 --rel_low --steps 200000 --eval_every 50000 --episodes 10 --save --out /home/shubhamp/next_work/subgoal_teaching/results/scene_rel', 'ogbench_commit': '6eda274', 'start': '2026-12-17T00:30:03', 'args': {'arm': 'alone', 'seed': 2, 'env': 'scene-play-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 200000, 'eval_every': 50000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 0.5, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'scene', 'rep_dim': 0, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/scene_rel'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0]], [[0.0, 0.0, 0.0, 0.0, 1.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [-1.0, -0.0, -0.0, -0.0, -0.0]], [[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -1.0], [0.0, 1.0, 0.0, 0.0, 0.0]], [[-0.0, -0.0, -0.0, -1.0, -0.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0]]]}
+transitions per agent [149225, 145691, 122260, 117068]
+2026-12-17 00:30:15.641536: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-17 00:30:15.642029: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+step 5000 134s value_loss 0.271
+step 10000 208s value_loss 0.614
+step 15000 280s value_loss 0.572
+step 20000 354s value_loss 0.905
+step 25000 429s value_loss 1.089
+step 30000 502s value_loss 0.814
+step 35000 575s value_loss 0.788
+step 40000 649s value_loss 0.871
+step 45000 724s value_loss 1.098
+step 50000 797s value_loss 0.858
+EVAL step 50000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 508s)
+step 55000 1378s value_loss 1.256
+step 60000 1451s value_loss 1.304
+step 65000 1526s value_loss 0.732
+step 70000 1601s value_loss 0.713
+step 75000 1675s value_loss 0.779
+step 80000 1748s value_loss 0.812
+step 85000 1823s value_loss 0.745
+step 90000 1897s value_loss 1.191
+step 95000 1970s value_loss 0.841
+step 100000 2042s value_loss 0.856
+EVAL step 100000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 516s)
+step 105000 2633s value_loss 0.716
+step 110000 2708s value_loss 0.804
+step 115000 2783s value_loss 0.716
+step 120000 2856s value_loss 1.012
+step 125000 2930s value_loss 0.738
+step 130000 3004s value_loss 0.681
+step 135000 3079s value_loss 0.663
+step 140000 3153s value_loss 0.613
+step 145000 3226s value_loss 0.649
+step 150000 3300s value_loss 0.900
+EVAL step 150000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 586s)
+step 155000 4034s value_loss 0.645
+step 160000 4181s value_loss 0.559
+step 165000 4328s value_loss 0.677
+step 170000 4475s value_loss 0.788
+step 175000 4622s value_loss 0.588
+step 180000 4770s value_loss 0.572
+step 185000 4917s value_loss 0.664
+step 190000 5064s value_loss 0.585
+step 195000 5196s value_loss 0.580
+step 200000 5283s value_loss 1.041
+EVAL step 200000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 1110s)
+DONE
+end 2026-12-17T02:16:48+08:00

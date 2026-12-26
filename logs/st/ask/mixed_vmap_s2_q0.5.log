@@ -1,0 +1,6 @@
+1 {'full_cost': 190.6916839873731, 'asked_cost': 239.21446059329236, 'vmap_cost': 163.58001440286947, 'asked': 305, 'rounds': 56, 'done': True, 'full_hop': 3.9174791980683867, 'asked_hop': 5.222819259386204, 'vmap_hop': 12.187069577945007, 'sec': 0.4}
+2 {'full_cost': inf, 'asked_cost': inf, 'vmap_cost': 120.864164140995, 'asked': 681, 'rounds': 161, 'done': True, 'full_hop': None, 'asked_hop': None, 'vmap_hop': 14.82384078193757, 'sec': 0.8}
+3 {'full_cost': 111.23140102077596, 'asked_cost': 119.3288093866039, 'vmap_cost': 110.2909070099861, 'asked': 777, 'rounds': 334, 'done': True, 'full_hop': 7.095391978814214, 'asked_hop': 5.126968442601376, 'vmap_hop': 7.095391978814214, 'sec': 1.4}
+4 {'full_cost': inf, 'asked_cost': inf, 'vmap_cost': inf, 'asked': 591, 'rounds': 144, 'done': True, 'full_hop': None, 'asked_hop': None, 'vmap_hop': None, 'sec': 0.7}
+5 {'full_cost': inf, 'asked_cost': inf, 'vmap_cost': 89.5403807536088, 'asked': 516, 'rounds': 154, 'done': True, 'full_hop': None, 'asked_hop': None, 'vmap_hop': 15.385466728897095, 'sec': 0.8}
+DONE

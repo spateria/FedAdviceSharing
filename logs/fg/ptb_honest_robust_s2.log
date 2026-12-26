@@ -1,0 +1,24 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth ptb honest 2 --robust', 'commit': 'fde6274', 'seed': 2, 'start': '2026-12-14T02:27:51', 'lr': 0.05, 'device': 'cuda'}
+[two_new_devices_join] nI 44 nG 11 | err central 0.173 M1 0.175 noA 0.177 | noise worse 0.00 [846s]
+   plain           worse 0.11 mean -0.12pt worst +6.5pt | newcomer err 0.122 (before 0.138) gain kept 1.0
+   blend           worse 0.14 mean +0.04pt worst +4.4pt | newcomer err 0.128 (before 0.138) gain kept 0.6243149912893455
+   penalty_weak    worse 0.07 mean -0.26pt worst +5.5pt | newcomer err 0.127 (before 0.138) gain kept 0.7268312952671133
+   penalty_strong  worse 0.05 mean -0.25pt worst +2.3pt | newcomer err 0.134 (before 0.138) gain kept 0.27655907726897033
+   guard           worse 0.11 mean -0.63pt worst +5.5pt | newcomer err 0.123 (before 0.138) gain kept 0.9425610347758236
+   guard_clip      worse 0.02 mean -0.18pt worst +4.4pt | newcomer err 0.132 (before 0.138) gain kept 0.4038930589822484
+   median          worse 0.25 mean +0.41pt worst +7.0pt | newcomer err 0.130 (before 0.138) gain kept 0.4887415688244503
+   trimmed         worse 0.16 mean -0.18pt worst +3.3pt | newcomer err 0.125 (before 0.138) gain kept 0.8041444904754353
+   krum            worse 0.09 mean -0.79pt worst +4.2pt | newcomer err 0.127 (before 0.138) gain kept 0.7121893942121651
+   fltrust         worse 0.05 mean -0.56pt worst +2.8pt | newcomer err 0.129 (before 0.138) gain kept 0.5524484953194505
+[random_half] nI 27 nG 28 | err central 0.173 M1 0.179 noA 0.182 | noise worse 0.00 [790s]
+   plain           worse 0.19 mean -1.38pt worst +6.5pt | newcomer err 0.185 (before 0.180) gain kept 1.0
+   blend           worse 0.07 mean -1.13pt worst +3.4pt | newcomer err 0.179 (before 0.180) gain kept -0.11345516443876627
+   penalty_weak    worse 0.15 mean -1.34pt worst +5.1pt | newcomer err 0.190 (before 0.180) gain kept 1.9448688932238376
+   penalty_strong  worse 0.04 mean -1.58pt worst +3.2pt | newcomer err 0.181 (before 0.180) gain kept 0.20948099895049593
+   guard           worse 0.11 mean -1.76pt worst +4.8pt | newcomer err 0.184 (before 0.180) gain kept 0.7383185531489656
+   guard_clip      worse 0.00 mean -1.11pt worst +1.5pt | newcomer err 0.177 (before 0.180) gain kept -0.5277967794979116
+   median          worse 0.22 mean -0.26pt worst +8.1pt | newcomer err 0.180 (before 0.180) gain kept 0.09509259949558546
+   trimmed         worse 0.15 mean -1.01pt worst +6.5pt | newcomer err 0.182 (before 0.180) gain kept 0.4793528993148517
+   krum            worse 0.07 mean -1.55pt worst +2.2pt | newcomer err 0.174 (before 0.180) gain kept -1.083948185595682
+   fltrust         worse 0.00 mean -0.76pt worst +1.5pt | newcomer err 0.180 (before 0.180) gain kept 0.01760281711015791
+DONE

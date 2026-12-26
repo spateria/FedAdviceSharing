@@ -1,0 +1,70 @@
+start 2026-12-18T01:47:26+08:00: reach_mult 2
+ERROR:2026-12-18 01:47:28,969:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+graph sizes [{'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 91, 'edges': 465, 'radius': 0.9932348132133484, 'scale': 12.585140828440716}] merged [{'nodes': 30, 'edges': 105}] parts before/after bridge [1] [1] bridge edges [0]
+local fold nodes per agent [0] | merged nodes shared by >=2 agents 0 of which folds (>4 units apart) 0
+  trace task 1 success 1 steps 37 distinct_goals 2 switches 1 steps_on_true_goal 10 min_dist_to_pick 0.85 final_dist_to_goal 0.28
+  trace task 1 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.07 final_dist_to_goal 2.01
+  trace task 1 success 0 steps 200 distinct_goals 2 switches 1 steps_on_true_goal 175 min_dist_to_pick 0.85 final_dist_to_goal 0.66
+  trace task 1 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.01 final_dist_to_goal 1.91
+  trace task 1 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.10 final_dist_to_goal 2.00
+  trace task 1 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.16 final_dist_to_goal 2.07
+  trace task 1 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.05 final_dist_to_goal 1.97
+  trace task 1 success 0 steps 200 distinct_goals 2 switches 1 steps_on_true_goal 90 min_dist_to_pick 0.83 final_dist_to_goal 1.58
+  trace task 1 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.01 final_dist_to_goal 1.92
+  trace task 1 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.10 final_dist_to_goal 2.09
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.59
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.60
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.43
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.48
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.41
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.44
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.46
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.42
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.58
+  trace task 2 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.46
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.47
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.03
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.59
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.55
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.58
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.44
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 0.99
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.55
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.56
+  trace task 3 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 200 min_dist_to_pick inf final_dist_to_goal 1.03
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.97 final_dist_to_goal 4.20
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.12 final_dist_to_goal 4.37
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.01 final_dist_to_goal 4.24
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.11 final_dist_to_goal 4.31
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.09 final_dist_to_goal 4.33
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.92 final_dist_to_goal 4.14
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.02 final_dist_to_goal 4.22
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.04 final_dist_to_goal 4.30
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.96 final_dist_to_goal 4.19
+  trace task 4 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.13 final_dist_to_goal 4.40
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.08 final_dist_to_goal 4.26
+  trace task 5 success 1 steps 173 distinct_goals 6 switches 23 steps_on_true_goal 12 min_dist_to_pick 0.63 final_dist_to_goal 0.31
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 0.85 final_dist_to_goal 4.09
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.19 final_dist_to_goal 4.45
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.02 final_dist_to_goal 4.23
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 0.93 final_dist_to_goal 4.17
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 0.92 final_dist_to_goal 4.18
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.06 final_dist_to_goal 4.22
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.01 final_dist_to_goal 4.22
+  trace task 5 success 0 steps 200 distinct_goals 1 switches 0 steps_on_true_goal 0 min_dist_to_pick 1.04 final_dist_to_goal 4.36
+agent 0 agraph_local 0.04 [0.1, 0.0, 0.0, 0.0, 0.1] ep_len [184, 200, 200, 200, 197] nopath 0 (20s)
+DONE
+end 2026-12-18T01:48:23+08:00

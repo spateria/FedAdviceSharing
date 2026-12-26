@@ -1,0 +1,29 @@
+start 2026-12-16T08:07:55+08:00 commit ec24af2
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 1 --split region --n_traj 400 --rep_dim 4 --iso 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d4', 'ogbench_commit': '6eda274', 'start': '2026-12-16T08:07:57', 'args': {'arm': 'rep_avg', 'seed': 1, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'iso': 1.0, 'metric': False, 'rep_dim': 4, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d4'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [156530, 155416, 123561, 151976]
+step 5000 285s value_loss 35.452
+step 10000 480s value_loss 25.481
+step 15000 673s value_loss 22.260
+step 20000 866s value_loss 17.150
+EVAL step 20000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 281s)
+step 25000 1340s value_loss 15.849
+step 30000 1534s value_loss 17.887
+step 35000 1727s value_loss 15.242
+step 40000 1878s value_loss 10.513
+EVAL step 40000 per-agent success [0.0, 0.0, 0.1, 0.0] (eval 320s)
+step 45000 2391s value_loss 11.023
+step 50000 2585s value_loss 8.868
+step 55000 2778s value_loss 9.217
+step 60000 2893s value_loss 8.952
+EVAL step 60000 per-agent success [0.24, 0.0, 0.14, 0.0] (eval 320s)
+step 65000 3407s value_loss 8.233
+step 70000 3600s value_loss 7.083
+step 75000 3776s value_loss 6.897
+step 80000 3870s value_loss 5.558
+EVAL step 80000 per-agent success [0.18, 0.0, 0.04, 0.0] (eval 330s)
+step 85000 4393s value_loss 5.530
+step 90000 4585s value_loss 5.950
+step 95000 4753s value_loss 4.228
+step 100000 4846s value_loss 6.405
+EVAL step 100000 per-agent success [0.18, 0.0, 0.02, 0.08] (eval 201s)
+DONE

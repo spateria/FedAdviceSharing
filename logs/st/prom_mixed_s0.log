@@ -1,0 +1,51 @@
+start 2026-12-25T22:15:02+08:00 commit ea3ab79 (ogfleet) gpu 0: vstitch.py 0 --agents /home/shubhamp/next_work/subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:0:100000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:1:100000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:2:300000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:3:300000 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000  --cutoff 50   --reach_per_agent 0.7,0.7,1.0,1.0 --hop_max_per_agent 30,30,0,0  --episodes 1 --skip_diag --arms vmap --promise 8 --tag _promise_mixed
+2026-12-25 22:15:23.022767: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 22:15:23.022840: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 22:15:23.022872: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+bodies: ['pointmaze', 'pointmaze', 'antmaze', 'antmaze'], steps per channel unit [6.7, 6.78, 9.43, 9.27], cost scale none
+agents and coverage ready (35s), centralised reference missing
+2026-12-25 22:15:42.707568: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 22:15:44.592883: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+tables ready (92s): Z 1500 B 300, finite D0 0.42 Dst 1.00
+one-hop network (server) fitted; fleet table has 868805 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 3.3730162615911374}
+networks fitted (208s)
+one_hop_D0 {'finite_share': 0.1730247112420045, 'spearman': 0.6823602590902476, 'by_goal_quadrant': [0.6871652910891608, 0.7214352730402531, 0.6956934849141588, 0.6314498400987905]}
+chained_table {'finite_share': 1.0, 'spearman': 0.8123277731745359, 'by_goal_quadrant': [0.7544912358109921, 0.8530817843578326, 0.837179259855807, 0.8122079350808901]}
+chained_network {'finite_share': 1.0, 'spearman': 0.8125401266714469, 'by_goal_quadrant': [0.7530979950479814, 0.8523900926271533, 0.8365833255782981, 0.8141823189700539]}
+value map: 1800 nodes, 298774 table edges, 312420 edges with the one-hop network, cutoff 50.0, network edges within 8.77 channel units
+2026-12-25 22:18:47.897097: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  promise none round 0: success 0.90, broken so far 0 (342s)
+  promise none round 1: success 0.85, broken so far 0 (454s)
+  promise none round 2: success 0.70, broken so far 0 (609s)
+  promise none round 3: success 0.80, broken so far 0 (736s)
+  promise none round 4: success 0.90, broken so far 0 (850s)
+  promise none round 5: success 0.90, broken so far 0 (960s)
+  promise none round 6: success 0.80, broken so far 0 (1082s)
+  promise none round 7: success 0.85, broken so far 0 (1211s)
+  promise own round 0: success 0.95, broken so far 8 (1312s)
+  promise own round 1: success 0.95, broken so far 12 (1412s)
+  promise own round 2: success 0.95, broken so far 24 (1523s)
+  promise own round 3: success 0.80, broken so far 46 (1660s)
+  promise own round 4: success 0.90, broken so far 54 (1787s)
+  promise own round 5: success 0.95, broken so far 56 (1900s)
+  promise own round 6: success 0.75, broken so far 78 (2059s)
+  promise own round 7: success 0.85, broken so far 87 (2209s)
+  promise fleet round 0: success 0.95, broken so far 8 (2303s)
+  promise fleet round 1: success 0.85, broken so far 21 (2427s)
+  promise fleet round 2: success 0.85, broken so far 36 (2575s)
+  promise fleet round 3: success 0.80, broken so far 53 (2762s)
+  promise fleet round 4: success 0.90, broken so far 60 (2932s)
+  promise fleet round 5: success 0.70, broken so far 92 (3209s)
+  promise fleet round 6: success 0.90, broken so far 99 (3417s)
+  promise fleet round 7: success 0.85, broken so far 122 (3732s)
+  promise random round 0: success 0.90, broken so far 15 (3861s)
+  promise random round 1: success 0.75, broken so far 61 (4096s)
+  promise random round 2: success 0.60, broken so far 124 (4414s)
+  promise random round 3: success 0.75, broken so far 157 (4708s)
+  promise random round 4: success 0.45, broken so far 225 (5232s)
+  promise random round 5: success 0.40, broken so far 298 (5826s)
+  promise random round 6: success 0.10, broken so far 398 (6647s)
+  promise random round 7: success 0.10, broken so far 485 (7523s)
+DONE
+end 2026-12-26T00:20:30+08:00

@@ -1,0 +1,12 @@
+start 2026-12-21T21:39:35+08:00 commit 88b976d seed 1: --arms direct,own_high,agraph_local,agraph_merged,agraph_single
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+graph sizes [{'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 9361, 'edges': 553, 'radius': 0.8, 'scale': 12.5}, {'nodes': 11402, 'edges': 660, 'radius': 0.8, 'scale': 12.5}, {'nodes': 12600, 'edges': 781, 'radius': 0.8, 'scale': 12.5}, {'nodes': 13786, 'edges': 1062, 'radius': 0.8, 'scale': 12.5}] merged [{'nodes': 23289, 'edges': 2060}, {'nodes': 23289, 'edges': 2060}, {'nodes': 23289, 'edges': 2060}, {'nodes': 23289, 'edges': 2060}] parts before/after bridge [21229, 21229, 21229, 21229] [21229, 21229, 21229, 21229] bridge edges [0, 0, 0, 0]
+graph sizes [{'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 9361, 'edges': 553, 'radius': 0.8, 'scale': 12.5}, {'nodes': 11402, 'edges': 660, 'radius': 0.8, 'scale': 12.5}, {'nodes': 12600, 'edges': 781, 'radius': 0.8, 'scale': 12.5}, {'nodes': 13786, 'edges': 1062, 'radius': 0.8, 'scale': 12.5}] merged [{'nodes': 23289, 'edges': 2060}, {'nodes': 23289, 'edges': 2060}, {'nodes': 23289, 'edges': 2060}, {'nodes': 23289, 'edges': 2060}] parts before/after bridge [21229, 21229, 21229, 21229] [21229, 21229, 21229, 21229] bridge edges [0, 0, 0, 0]
+end 2026-12-21T23:43:17+08:00
+end 2026-12-22T12:33:59+08:00
+killed 2026-12-22T12:34:00+08:00 after 15 h without an agent line; policy on CPU, 23400-node graph; relaunched on GPU (see STATUS 2026-12-22 12:38)

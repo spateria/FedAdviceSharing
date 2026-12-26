@@ -1,0 +1,17 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth pad honest 1 slow_speed_joins --robust --extra', 'commit': '45a4c66', 'seed': 1, 'start': '2026-12-15T10:14:59', 'lr': 0.2, 'R1': 1500, 'device': 'cuda'}
+[slow_speed_joins] nI 18 nG 6 | err central 0.008 M1 0.047 noA 0.041 | noise worse 0.00 [4902s]
+   plain           worse 0.50 mean +1.02pt worst +4.5pt | newcomer err 0.093 (before 0.523) gain kept 1.0
+   blend           worse 0.44 mean +3.14pt worst +15.8pt | newcomer err 0.386 (before 0.523) gain kept 0.31998593069506065
+   penalty_weak    worse 0.44 mean +1.19pt worst +8.2pt | newcomer err 0.240 (before 0.523) gain kept 0.6587482936160636
+   penalty_strong  worse 0.44 mean +1.33pt worst +3.8pt | newcomer err 0.413 (before 0.523) gain kept 0.256282494358752
+   guard           worse 0.17 mean +0.46pt worst +2.8pt | newcomer err 0.096 (before 0.523) gain kept 0.9931158297392391
+   guard_clip      worse 0.17 mean +0.41pt worst +3.5pt | newcomer err 0.148 (before 0.523) gain kept 0.8730964494467319
+   median          worse 0.72 mean +13.31pt worst +41.9pt | newcomer err 0.349 (before 0.523) gain kept 0.40459127919082083
+   trimmed         worse 0.56 mean +3.12pt worst +16.2pt | newcomer err 0.139 (before 0.523) gain kept 0.8932248028337274
+   krum            worse 0.56 mean +5.40pt worst +18.5pt | newcomer err 0.643 (before 0.523) gain kept -0.28000009204235626
+   fltrust         worse 0.44 mean +0.84pt worst +4.0pt | newcomer err 0.198 (before 0.523) gain kept 0.7568310893452833
+   gem             worse 0.22 mean +0.22pt worst +4.1pt | newcomer err 0.100 (before 0.523) gain kept 0.9843080028650965
+   gem_clip        worse 0.17 mean +0.30pt worst +3.6pt | newcomer err 0.143 (before 0.523) gain kept 0.8837305599312041
+   agem            worse 0.33 mean +0.70pt worst +4.0pt | newcomer err 0.094 (before 0.523) gain kept 0.998116590743437
+   qffl            worse 0.67 mean +1.29pt worst +5.8pt | newcomer err 0.082 (before 0.523) gain kept 1.0265602073502695
+DONE

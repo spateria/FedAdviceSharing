@@ -1,0 +1,23 @@
+start 2026-12-19T16:03:06+08:00 commit e053f67: region_rel_ant 0 300000 --env antmaze-medium-navigate-v0 --arms agraph_local,agraph_merged --chan_noise 0.5
+ERROR:2026-12-19 16:03:09,522:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 65, 'edges': 204}, {'nodes': 62, 'edges': 188}, {'nodes': 74, 'edges': 217}, {'nodes': 67, 'edges': 201}] merged {'nodes': 173, 'edges': 554}
+abstract graph sizes [{'nodes': 117, 'edges': 835, 'radius': 1.3349156379699707, 'scale': 9.363887607915784}, {'nodes': 116, 'edges': 847, 'radius': 1.2938603162765503, 'scale': 9.661011967638277}, {'nodes': 147, 'edges': 970, 'radius': 1.2775592803955078, 'scale': 9.784281787793237}, {'nodes': 127, 'edges': 858, 'radius': 1.3254549503326416, 'scale': 9.430724142576818}] merged [{'nodes': 122, 'edges': 476}, {'nodes': 122, 'edges': 476}, {'nodes': 122, 'edges': 476}, {'nodes': 122, 'edges': 476}] parts before/after bridge [3, 3, 3, 3] [3, 3, 3, 3] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 50 of which folds (>4 units apart) 0
+agent 0 agraph_local 0.44 [0.0, 0.3, 1.0, 0.0, 0.9] ep_len [1000, 874, 475, 1000, 324] nopath 0 (65s)
+agent 0 agraph_merged 0.88 [0.8, 0.7, 1.0, 0.9, 1.0] ep_len [505, 485, 210, 448, 238] nopath 7 (35s)
+agent 1 agraph_local 0.16 [0.4, 0.1, 0.3, 0.0, 0.0] ep_len [816, 959, 887, 1000, 1000] nopath 0 (88s)
+agent 1 agraph_merged 0.96 [1.0, 1.0, 0.9, 0.9, 1.0] ep_len [378, 306, 348, 481, 244] nopath 5 (32s)
+agent 2 agraph_local 0.36 [0.0, 0.2, 1.0, 0.0, 0.6] ep_len [1000, 914, 299, 1000, 598] nopath 0 (70s)
+agent 2 agraph_merged 0.94 [0.9, 0.9, 0.9, 1.0, 1.0] ep_len [454, 392, 345, 342, 247] nopath 3 (35s)
+agent 3 agraph_local 0.26 [0.0, 0.1, 0.2, 0.8, 0.2] ep_len [1000, 932, 854, 589, 899] nopath 0 (74s)
+agent 3 agraph_merged 0.84 [0.9, 0.8, 0.7, 0.8, 1.0] ep_len [459, 430, 423, 489, 247] nopath 9 (35s)
+DONE
+end 2026-12-19T16:10:59+08:00

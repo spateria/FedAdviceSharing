@@ -1,0 +1,29 @@
+region 0 points 700 hops 4096 {'point': 10.46, 'ant': 36.4, 'humanoid': 65.38}
+region 1 points 700 hops 4096 {'point': 10.52, 'ant': 46.52, 'humanoid': 62.11}
+region 2 points 700 hops 4096 {'point': 8.32, 'ant': 33.81, 'humanoid': 66.59}
+region 3 points 700 hops 4096 {'point': 9.78, 'ant': 40.02, 'humanoid': 62.81}
+point
+    min {'err': 2.682, 'beyond': 0.139}
+    rate {'err': 0.39, 'beyond': 0.017}
+    length {'err': 0.301, 'beyond': 0.0}
+    affine {'err': 0.339, 'beyond': 0.0}
+    complete {'err': 0.332, 'beyond': 0.163}
+    shuffled {'err': 0.341, 'beyond': -0.008}
+    ceiling {'err': 0.053, 'beyond': 0.967}
+ant
+    min {'err': 0.74, 'beyond': 0.161}
+    rate {'err': 0.337, 'beyond': 0.161}
+    length {'err': 0.472, 'beyond': 0.0}
+    affine {'err': 0.404, 'beyond': 0.002}
+    complete {'err': 0.405, 'beyond': 0.191}
+    shuffled {'err': 0.402, 'beyond': 0.004}
+    ceiling {'err': 0.222, 'beyond': 0.609}
+humanoid
+    min {'err': 0.847, 'beyond': -0.116}
+    rate {'err': 0.33, 'beyond': 0.091}
+    length {'err': 0.336, 'beyond': 0.0}
+    affine {'err': 0.184, 'beyond': -0.003}
+    complete {'err': 0.181, 'beyond': 0.192}
+    shuffled {'err': 0.184, 'beyond': 0.005}
+    ceiling {'err': 0.177, 'beyond': 0.427}
+DONE

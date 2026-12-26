@@ -1,0 +1,6 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth ptb adv 0', 'commit': '1f0f2c0', 'seed': 0, 'start': '2026-12-14T01:33:32', 'lr': 0.05, 'device': 'cuda'}
+[random_half] nI 27 nG 6 | err central 0.172 M1 0.187 noA 0.186 | noise worse 0.00 [695s]
+  flip     none 0.93 (+5.2pt) | blend 0.30 (+1.1pt) | penalty 0.74 (+4.0pt) | median 0.37 (+1.2pt) | trimmed 0.67 (+2.4pt) | krum 0.07 (-0.3pt) | fltrust 0.00 (-0.7pt) | guard 0.67 (+2.6pt) | guard_clip 0.11 (+0.2pt) [1883s]
+  reverse  none 1.00 (+24.6pt) | blend 1.00 (+14.8pt) | penalty 1.00 (+20.1pt) | median 0.30 (+0.9pt) | trimmed 0.78 (+3.9pt) | krum 0.11 (-0.7pt) | fltrust 0.00 (-0.3pt) | guard 1.00 (+17.3pt) | guard_clip 0.04 (-0.1pt) [3059s]
+  noise    none 0.22 (-0.3pt) | blend 0.15 (-0.1pt) | penalty 0.15 (+0.4pt) | median 0.22 (-0.0pt) | trimmed 0.04 (-0.1pt) | krum 0.11 (-1.1pt) | fltrust 0.00 (-0.4pt) | guard 0.22 (+0.4pt) | guard_clip 0.00 (-0.0pt) [4390s]
+DONE

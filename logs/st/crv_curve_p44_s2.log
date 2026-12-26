@@ -1,0 +1,49 @@
+start 2026-12-24T15:16:39+08:00 commit 1b5dc17 gpu 2: vstitch_puzzle_n.py 2 --env puzzle-4x4-play-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/puzzle44_rel_ev_ol --cands flips --classes --fit_on onehop --gfeat xor --episodes 0 --arms vmap --vm_ham 1 --est value --curve 20 --tag _curve_p44
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (52s): covered per agent [9343, 11378, 12581, 13752], union 23228 of 65536, >=2 agents 15353; median light-change gap 33, reach 66
+flip basis rank 12 classes 16
+tables ready (127s): Z 1500 B 400, finite D0 0.04 Dst 0.06; centralised Dc0 0.06
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 23.594678741408536, 'rmse_central_table': 40.35437115062356}
+networks fitted (259s)
+one_hop_D0 {'finite_share': 0.5802145411203814, 'spearman_cross_band': 0.5153818167154965}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.2294684083096876}
+centralised_one_hop {'finite_share': 1.0, 'spearman_cross_band': 0.7591684231476913}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.7604256970188356}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.6810917611348224}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.8260797490709242}
+goals [{'task': 1, 'start': 0, 'goal': 65535, 'goal_visited': False, 'true_presses': 4}, {'task': 2, 'start': 65535, 'goal': 63903, 'goal_visited': True, 'true_presses': 6}, {'task': 3, 'start': 32769, 'goal': 23130, 'goal_visited': False, 'true_presses': 6}, {'task': 4, 'start': 39321, 'goal': 0, 'goal_visited': False, 'true_presses': 6}, {'task': 5, 'start': 6218, 'goal': 0, 'goal_visited': False, 'true_presses': 7}] 
+goal rank [{'task': 1, 'vstitch': 0.645851114946855, 'vcentral': 0.5434663448921341}, {'task': 2, 'vstitch': 0.7500937206847731, 'vcentral': 0.6643030941813209}, {'task': 3, 'vstitch': 0.7673675223527445, 'vcentral': 0.8199622040991663}, {'task': 4, 'vstitch': 0.789350167839297, 'vcentral': 0.8408104035212424}, {'task': 5, 'vstitch': 0.789350167839297, 'vcentral': 0.778647611700317}]
+observed light-flip patterns (>=3 events): 16 singles 0
+candidate masks 3523
+merged map: 22714 boards, 25162 observed transitions
+value map (270s): est value, edge masks 16 (ham 1), nodes 23228, edges 157936 (value 157936, data 0), reach 66
+  curve goal 65535 (task 1): 1323 reachable nodes, hops 1..7
+  curve goal 63903 (task 2): 1323 reachable nodes, hops 1..7
+  curve goal 23130 (task 3): 1689 reachable nodes, hops 1..8
+  curve goal 0 (task 4): 1323 reachable nodes, hops 1..8
+  curve goal 0 (task 5): 1323 reachable nodes, hops 1..8
+  curve goal 49215 (task 0): 1376 reachable nodes, hops 1..7
+  curve goal 30383 (task 0): 1288 reachable nodes, hops 1..8
+  curve goal 51168 (task 0): 1248 reachable nodes, hops 1..7
+  curve goal 11880 (task 0): 1458 reachable nodes, hops 1..7
+  curve goal 34831 (task 0): 1558 reachable nodes, hops 1..7
+  curve goal 25743 (task 0): 1719 reachable nodes, hops 1..7
+  curve goal 40 (task 0): 1428 reachable nodes, hops 1..7
+  curve goal 39428 (task 0): 1428 reachable nodes, hops 1..7
+  curve goal 1623 (task 0): 1248 reachable nodes, hops 1..8
+  curve goal 30790 (task 0): 1723 reachable nodes, hops 1..7
+  curve goal 53095 (task 0): 1558 reachable nodes, hops 1..7
+  curve goal 47168 (task 0): 1689 reachable nodes, hops 1..7
+  curve goal 59006 (task 0): 1579 reachable nodes, hops 1..7
+  curve goal 34980 (task 0): 1558 reachable nodes, hops 1..7
+  curve goal 17354 (task 0): 1341 reachable nodes, hops 1..7
+  curve goal 50117 (task 0): 1323 reachable nodes, hops 1..7
+  curve goal 65171 (task 0): 1323 reachable nodes, hops 1..7
+  curve goal 63192 (task 0): 1428 reachable nodes, hops 1..7
+  curve goal 25107 (task 0): 1235 reachable nodes, hops 1..8
+  curve goal 57946 (task 0): 1235 reachable nodes, hops 1..8
+CURVE DONE
+end 2026-12-24T15:21:35+08:00

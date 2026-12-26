@@ -1,0 +1,3 @@
+{'cmd': 'fgt/tune_m1.py /home/shubhamp/fl_work/fed_growth random_half 0 0.2 1500 10', 'commit': 'f032e78', 'start': '2026-12-14T11:28:59'}
+random_half_s0_lr0.2_r1500_ls10_k8: M1 0.0264 (worst site 0.151) central 0.0013 [1894s]
+DONE

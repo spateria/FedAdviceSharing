@@ -1,0 +1,24 @@
+start 2026-12-19T01:28:50+08:00 commit 85cbcee: --extra 0:cost:0.2,0:clean:0,1:cost:0.2,1:clean:0,2:cost:0.2,3:clean:0 --reliable 0.35 --reliable_strict
+ERROR:2026-12-19 01:28:53,615:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+extra senders ['0:cost:0.2', '0:clean:0', '1:cost:0.2', '1:clean:0', '2:cost:0.2', '3:clean:0'] [{'nodes': 256, 'edges': 590, 'fake': 0, 'radius': 0.8}, {'nodes': 256, 'edges': 585, 'fake': 0, 'radius': 0.8}, {'nodes': 336, 'edges': 896, 'fake': 0, 'radius': 0.8}, {'nodes': 336, 'edges': 897, 'fake': 0, 'radius': 0.8}, {'nodes': 336, 'edges': 957, 'fake': 0, 'radius': 0.8}, {'nodes': 256, 'edges': 625, 'fake': 0, 'radius': 0.8}] | audit {'rate': [0.003401360544217687, 0.0022148394241417496, 0.0031120331950207467, 0.004761904761904762, 0.005084745762711864, 0.0017094017094017094, 0.002232142857142857, 0.002229654403567447, 0.0010449320794148381, 0.008], 'untrusted': [False, False, False, False, False, False, False, False, False, False], 'edges_before': 1898, 'dropped': 0, 'dropped_fake': 0, 'dropped_real': 0, 'kept_fake': 0, 'kept_real': 1898, 'unsupported_nodes': 0, 'kept_fake_edges': []}
+graph sizes [{'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 256, 'edges': 588, 'radius': 0.8, 'scale': 12.5}, {'nodes': 336, 'edges': 903, 'radius': 0.8, 'scale': 12.5}, {'nodes': 336, 'edges': 964, 'radius': 0.8, 'scale': 12.5}, {'nodes': 256, 'edges': 630, 'radius': 0.8, 'scale': 12.5}] merged [{'nodes': 512, 'edges': 1898}, {'nodes': 512, 'edges': 1898}, {'nodes': 512, 'edges': 1898}, {'nodes': 512, 'edges': 1898}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 420 of which folds (>4 units apart) 0
+agent 0 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [97, 129, 192, 224, 177] nopath 0 (40s)
+agent 1 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [94, 112, 193, 222, 173] nopath 0 (38s)
+agent 2 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [90, 119, 191, 216, 175] nopath 0 (35s)
+agent 3 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [102, 135, 197, 235, 192] nopath 0 (38s)
+DONE
+end 2026-12-19T01:33:22+08:00

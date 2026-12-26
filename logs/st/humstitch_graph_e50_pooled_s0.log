@@ -1,0 +1,33 @@
+start 2026-12-24T18:50:02+08:00 commit ae0d27e seed 0: graph_eval.py /home/shubhamp/next_work/subgoal_teaching/results/region_rel_humstitch 0 500000 --rel_low --episodes 50 --n_traj 1996 --agents /home/shubhamp/next_work/subgoal_teaching/results/region_rel_humstitch:humanoidmaze-medium-stitch-v0:0:500000 --arm_prefix pooled --n_agents 1 --margin 100 --arms own_high,direct,agraph_local --tag _e50_humstitch_pooled
+ERROR:2026-12-24 18:50:05,276:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 104, 'edges': 201}] merged {'nodes': 104, 'edges': 201}
+abstract graph sizes [{'nodes': 821, 'edges': 2201, 'radius': 0.568825364112854, 'scale': 21.97511009287557}] merged [{'nodes': 707, 'edges': 1885}] parts before/after bridge [6] [6] bridge edges [0]
+local fold nodes per agent [0] | merged nodes shared by >=2 agents 0 of which folds (>4 units apart) 0
+  agent 0 task 1 0.16 (50 episodes)
+  agent 0 task 2 0.62 (50 episodes)
+  agent 0 task 3 0.14 (50 episodes)
+  agent 0 task 4 0.04 (50 episodes)
+  agent 0 task 5 0.38 (50 episodes)
+agent 0 own_high 0.27 [0.16, 0.62, 0.14, 0.04, 0.38] ep_len [1913, 1443, 1888, 1980, 1726] nopath 0 (601s)
+  agent 0 task 1 0.00 (50 episodes)
+  agent 0 task 2 0.00 (50 episodes)
+  agent 0 task 3 0.00 (50 episodes)
+  agent 0 task 4 0.00 (50 episodes)
+  agent 0 task 5 0.00 (50 episodes)
+agent 0 direct 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [2000, 2000, 2000, 2000, 2000] nopath 0 (449s)
+  agent 0 task 1 0.84 (50 episodes)
+  agent 0 task 2 0.84 (50 episodes)
+  agent 0 task 3 0.90 (50 episodes)
+  agent 0 task 4 0.88 (50 episodes)
+  agent 0 task 5 0.94 (50 episodes)
+agent 0 agraph_local 0.88 [0.84, 0.84, 0.9, 0.88, 0.94] ep_len [1334, 1312, 924, 1385, 1024] nopath 0 (321s)
+DONE
+end 2026-12-24T19:14:03+08:00

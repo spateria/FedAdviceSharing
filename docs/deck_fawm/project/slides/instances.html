@@ -1,0 +1,14 @@
+<section id="instances" style="padding-bottom:160px" data-transition="fade">
+<p class="eyebrow">Method and ablations</p>
+<h2>One method, the value map; the rest is what it is measured against</h2>
+<table class="compact">
+<tr><th>Arm</th><th>Cost c<sub>j</sub></th><th>Where it is composed</th><th>Role in the paper</th></tr>
+<tr class="hi"><td>Value map</td><td>The agent&rsquo;s value on one-hop pairs; a one-hop network for pairs no agent covers</td><td>Server Dijkstra over every covered situation; agent picks own hop + server distance</td><td>The method. Table 1 on point, ant, 3x3, 4x4, 4x5</td></tr>
+<tr><td>Merged map</td><td>Observed step counts on a greedy cover; infinite where nothing was observed</td><td>Same closure, same readout</td><td>Ablation (what the value adds) and the instance taken to scale: five mazes, three bodies, faults, private frames</td></tr>
+<tr><td>Stitched value</td><td>Same one-hop estimates</td><td>One global network fitted to the chained table, greedy readout, no search</td><td>Appendix ablation: dead ends one or two presses from the goal</td></tr>
+<tr><td>Dijkstra, hybrid</td><td>Same</td><td>Search without the gap-filling network; a hand gate between map and network</td><td>Appendix ablations</td></tr>
+</table>
+<p class="small" style="color:#14213D">No coverage test anywhere: the value map is one method on every setting, and the merged map is the same operator with the cheapest estimate.</p>
+<p class="pagenum">7 / 15</p>
+<aside>Point 0.97, ant 0.88, 3x3 0.98, 4x4 0.96, 4x5 0.07 (3 seeds). The merged map is level with it where the data holds a path and 0.00 where it does not.</aside>
+</section>

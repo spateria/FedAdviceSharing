@@ -1,0 +1,29 @@
+start 2026-12-16T09:59:55+08:00 commit cd3c701 flags --equi 1.0
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 2 --split region --n_traj 400 --rep_dim 2 --equi 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d2', 'ogbench_commit': '6eda274', 'start': '2026-12-16T09:59:58', 'args': {'arm': 'rep_avg', 'seed': 2, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'equi': 1.0, 'iso': 0.0, 'metric': False, 'rep_dim': 2, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d2'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [150215, 162732, 121420, 153547]
+step 5000 179s value_loss 70.443
+step 10000 265s value_loss 63.645
+step 15000 352s value_loss 43.558
+step 20000 437s value_loss 50.398
+EVAL step 20000 per-agent success [0.14, 0.0, 0.0, 0.0] (eval 190s)
+step 25000 714s value_loss 43.124
+step 30000 800s value_loss 35.830
+step 35000 891s value_loss 37.886
+step 40000 984s value_loss 30.523
+EVAL step 40000 per-agent success [0.2, 0.08, 0.0, 0.1] (eval 184s)
+step 45000 1255s value_loss 27.661
+step 50000 1342s value_loss 25.459
+step 55000 1429s value_loss 18.453
+step 60000 1516s value_loss 19.141
+EVAL step 60000 per-agent success [0.18, 0.2, 0.0, 0.0] (eval 178s)
+step 65000 1784s value_loss 17.841
+step 70000 1874s value_loss 16.301
+step 75000 1963s value_loss 13.616
+step 80000 2046s value_loss 11.566
+EVAL step 80000 per-agent success [0.2, 0.18, 0.02, 0.0] (eval 162s)
+step 85000 2290s value_loss 9.941
+step 90000 2373s value_loss 12.725
+step 95000 2454s value_loss 13.118
+step 100000 2536s value_loss 12.975
+EVAL step 100000 per-agent success [0.18, 0.2, 0.1, 0.0] (eval 163s)
+DONE

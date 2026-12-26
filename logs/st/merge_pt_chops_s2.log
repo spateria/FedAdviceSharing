@@ -1,0 +1,8 @@
+start 2026-12-16T02:42:44+08:00 commit 114a72c seed 2: subgoal_teaching/results/region_rel 2 100000 --rel_low --arms agraph_merged --cost hops
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 266}
+abstract graph sizes [{'nodes': 25, 'edges': 43, 'radius': 1.8691548109054565, 'scale': 6.687514553138992}, {'nodes': 25, 'edges': 42, 'radius': 1.8349841833114624, 'scale': 6.812047816914781}, {'nodes': 25, 'edges': 45, 'radius': 1.8570828437805176, 'scale': 6.7309867418479765}, {'nodes': 23, 'edges': 34, 'radius': 1.8642146587371826, 'scale': 6.705236406877891}] merged [{'nodes': 35, 'edges': 51}, {'nodes': 35, 'edges': 51}, {'nodes': 35, 'edges': 51}, {'nodes': 35, 'edges': 51}]
+agent 0 agraph_merged 0.80 [0.0, 1.0, 1.0, 1.0, 1.0] ep_len [1000, 168, 104, 158, 125] nopath 0 (52s)
+agent 1 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [222, 168, 103, 205, 156] nopath 0 (28s)
+agent 2 agraph_merged 0.90 [0.5, 1.0, 1.0, 1.0, 1.0] ep_len [588, 174, 105, 169, 146] nopath 0 (40s)
+agent 3 agraph_merged 0.62 [0.5, 0.0, 0.6, 1.0, 1.0] ep_len [601, 1000, 464, 172, 132] nopath 0 (78s)
+DONE

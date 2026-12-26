@@ -1,0 +1,13 @@
+<section id="setting" style="padding-bottom:160px" data-transition="fade">
+<p class="eyebrow">Setting</p>
+<h2>Several agents, one environment, disjoint regions, no pooling</h2>
+<div class="cards">
+<div class="card"><h3>Data</h3><p>Agent j holds a fixed offline dataset from one region of the environment. The datasets cannot be pooled.</p></div>
+<div class="card"><h3>Bodies</h3><p>Agents may have different bodies and observation spaces (point, ant, humanoid in our mazes). Parameters cannot be averaged across them.</p></div>
+<div class="card"><h3>Tasks</h3><p>Every agent is evaluated on the full task set of the environment, including goals in regions it has no data from.</p></div>
+</div>
+<p class="lead">Question: what can agent j learn from the others’ data without receiving their data, parameters or bodies, and how much of the task set does that recover?</p>
+<p class="small">We call a transferable piece of such knowledge a lesson: something an agent can act on without the sender’s body, data or parameters.</p>
+<p class="pagenum">2 / 15</p>
+<aside>State the three constraints and the question. The term lesson is defined here and used throughout.</aside>
+</section>

@@ -1,0 +1,4 @@
+environment: line 1: 3684400 Killed                  CUDA_VISIBLE_DEVICES=$gpu $PY -I subgoal_teaching/st/$script "$@" >> $log 2>&1
+Terminated
+Terminated
+ALL DONE 2026-12-23T23:43:18+08:00

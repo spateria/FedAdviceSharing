@@ -1,0 +1,18 @@
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 77}, {'nodes': 35, 'edges': 77}] merged {'nodes': 104, 'edges': 258}
+agent 0 own_high 0.36 [0.0, 0.0, 0.9, 0.0, 0.9] ep_len [1000, 1000, 214, 1000, 223] nopath 0 (32s)
+agent 0 graph_local 0.60 [1.0, 1.0, 0.0, 0.0, 1.0] ep_len [172, 145, 1000, 1000, 115] nopath 0 (19s)
+agent 0 graph_samebody 0.60 [1.0, 1.0, 0.0, 0.0, 1.0] ep_len [179, 144, 1000, 1000, 119] nopath 0 (19s)
+agent 0 graph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [187, 155, 91, 149, 120] nopath 0 (5s)
+agent 1 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (47s)
+agent 1 graph_local 0.40 [1.0, 1.0, 0.0, 0.0, 0.0] ep_len [140, 136, 1000, 1000, 1000] nopath 0 (25s)
+agent 1 graph_samebody 0.60 [1.0, 1.0, 0.0, 0.0, 1.0] ep_len [155, 140, 1000, 1000, 128] nopath 0 (18s)
+agent 1 graph_merged 0.80 [1.0, 1.0, 0.0, 1.0, 1.0] ep_len [155, 147, 1000, 169, 128] nopath 0 (10s)
+agent 2 own_high 0.18 [0.0, 0.0, 0.9, 0.0, 0.0] ep_len [1000, 1000, 336, 1000, 1000] nopath 0 (67s)
+agent 2 graph_local 0.16 [0.0, 0.3, 0.3, 0.1, 0.1] ep_len [1000, 873, 762, 999, 929] nopath 0 (56s)
+agent 2 graph_samebody 0.28 [0.2, 0.0, 0.6, 0.3, 0.3] ep_len [950, 1000, 581, 886, 800] nopath 0 (50s)
+agent 2 graph_merged 0.74 [0.9, 1.0, 0.6, 0.5, 0.7] ep_len [584, 355, 583, 773, 630] nopath 0 (35s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (77s)
+agent 3 graph_local 0.28 [0.0, 0.0, 0.1, 0.6, 0.7] ep_len [1000, 1000, 972, 654, 679] nopath 0 (53s)
+agent 3 graph_samebody 0.40 [0.1, 0.0, 0.8, 0.4, 0.7] ep_len [934, 1000, 478, 769, 598] nopath 0 (46s)
+agent 3 graph_merged 0.80 [0.8, 0.9, 0.6, 0.8, 0.9] ep_len [503, 317, 605, 605, 359] nopath 0 (29s)
+DONE

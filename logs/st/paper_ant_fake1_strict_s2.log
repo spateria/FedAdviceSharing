@@ -1,0 +1,20 @@
+start 2026-12-18T18:43:27+08:00 commit 1a004f4: region_rel_ant 2 300000 --env antmaze-medium-navigate-v0 --arms agraph_merged --extra 0:fake:1.0,0:clean:0,1:clean:0,1:clean:0,2:clean:0,3:clean:0 --reliable 0.35 --reliable_strict
+ERROR:2026-12-18 18:43:29,516:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+extra senders ['0:fake:1.0', '0:clean:0', '1:clean:0', '1:clean:0', '2:clean:0', '3:clean:0'] [{'nodes': 51, 'edges': 234, 'fake': 117, 'radius': 1.2523561716079712}, {'nodes': 41, 'edges': 86, 'fake': 0, 'radius': 1.3590047359466553}, {'nodes': 44, 'edges': 90, 'fake': 0, 'radius': 1.2215341329574585}, {'nodes': 46, 'edges': 98, 'fake': 0, 'radius': 1.3385319709777832}, {'nodes': 51, 'edges': 109, 'fake': 0, 'radius': 1.2959630489349365}, {'nodes': 52, 'edges': 114, 'fake': 0, 'radius': 1.2758474349975586}] | audit {'rate': [0.0975609756097561, 0.06976744186046512, 0.16666666666666666, 0.13043478260869565, 0.6708074534161491, 0.06521739130434782, 0.125, 0.125, 0.21428571428571427, 0.22916666666666666], 'untrusted': [False, False, False, False, True, False, False, False, False, False], 'edges_before': 311, 'dropped': 110, 'dropped_fake': 102, 'dropped_real': 8, 'kept_fake': 6, 'kept_real': 195, 'unsupported_nodes': 11, 'kept_fake_edges': [([6, 9], [(0, False), (0, False), (0, False), (4, False), (4, False), (4, False), (4, True), (5, False), (5, False)]), ([0, 2], [(0, False), (4, True), (4, True)]), ([5, 19], [(0, False), (4, False), (4, True)]), ([5, 25], [(0, False), (4, False), (4, True), (5, False), (5, False)]), ([7, 9], [(4, False), (4, True), (5, False), (5, False)]), ([1, 15], [(4, True), (5, False), (6, False)])], 'nodes_removed': 2}
+graph sizes [{'nodes': 33, 'edges': 67}, {'nodes': 32, 'edges': 64}, {'nodes': 37, 'edges': 72}, {'nodes': 35, 'edges': 74}] merged {'nodes': 104, 'edges': 235}
+abstract graph sizes [{'nodes': 50, 'edges': 106, 'radius': 1.2551419734954834, 'scale': 9.959032734112434}, {'nodes': 49, 'edges': 98, 'radius': 1.2059240341186523, 'scale': 10.365495376444342}, {'nodes': 78, 'edges': 177, 'radius': 1.0621497631072998, 'scale': 11.768585216675545}, {'nodes': 46, 'edges': 100, 'radius': 1.28251051902771, 'scale': 9.74650875337571}] merged [{'nodes': 90, 'edges': 201}, {'nodes': 90, 'edges': 201}, {'nodes': 90, 'edges': 201}, {'nodes': 90, 'edges': 201}] parts before/after bridge [2, 2, 2, 2] [2, 2, 2, 2] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 31 of which folds (>4 units apart) 0
+agent 0 agraph_merged 0.84 [0.7, 1.0, 1.0, 0.7, 0.8] ep_len [535, 314, 197, 504, 379] nopath 0 (24s)
+agent 1 agraph_merged 0.94 [0.8, 1.0, 1.0, 0.9, 1.0] ep_len [473, 317, 221, 361, 240] nopath 0 (20s)
+agent 2 agraph_merged 0.90 [1.0, 0.9, 0.9, 0.8, 0.9] ep_len [352, 389, 308, 453, 342] nopath 0 (23s)
+agent 3 agraph_merged 0.94 [0.8, 1.0, 1.0, 0.9, 1.0] ep_len [471, 332, 217, 360, 238] nopath 0 (20s)
+DONE
+end 2026-12-18T18:45:17+08:00

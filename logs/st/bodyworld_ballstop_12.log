@@ -1,0 +1,1 @@
+{'cmd': 'ogfleet/st/bodyworld_record.py ball /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ballstop_12.npz 3400 12 stop', 'start': '2026-12-25T23:17:14', 'body': 'ball', 'seed': 12, 'episodes': 3400, 'steps': 255260, 'arrived': 1.0, 'door_crossings': {'gap': 849, 'beam': 0}, 'seconds': 51}

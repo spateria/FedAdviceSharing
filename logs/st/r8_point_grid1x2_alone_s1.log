@@ -1,0 +1,30 @@
+start 2026-12-18T23:51:30+08:00 commit 4d5756b gpu 3: pilot.py alone 1 --env pointmaze-medium-navigate-v0 --split region --n_traj 400 --rel_low --steps 100000 --eval_every 20000 --save --grid 1x2 --n_agents 2 --out subgoal_teaching/results/region_rel_grid1x2
+{'cmd': 'subgoal_teaching/st/pilot.py alone 1 --env pointmaze-medium-navigate-v0 --split region --n_traj 400 --rel_low --steps 100000 --eval_every 20000 --save --grid 1x2 --n_agents 2 --out subgoal_teaching/results/region_rel_grid1x2', 'ogbench_commit': '6eda274', 'start': '2026-12-18T23:51:33', 'args': {'arm': 'alone', 'seed': 1, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 2, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'obj_local': '', 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'maze', 'regions': 'strips', 'chan': 'objects', 'event_eps': 0.0, 'event_max': 50, 'rep_dim': 0, 'grid': '1x2', 'out': 'subgoal_teaching/results/region_rel_grid1x2'}, 'quadrants': [0, 1], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]]]}
+transitions per agent [225019, 252722]
+step 5000 168s value_loss 0.233
+step 10000 245s value_loss 0.474
+step 15000 323s value_loss 0.823
+step 20000 398s value_loss 0.828
+EVAL step 20000 per-agent success [0.08, 0.02] (eval 316s)
+step 25000 780s value_loss 1.018
+step 30000 864s value_loss 0.998
+step 35000 955s value_loss 0.967
+step 40000 1045s value_loss 1.092
+EVAL step 40000 per-agent success [0.0, 0.0] (eval 365s)
+step 45000 1489s value_loss 1.115
+step 50000 1573s value_loss 0.962
+step 55000 1653s value_loss 1.021
+step 60000 1729s value_loss 1.138
+EVAL step 60000 per-agent success [0.06, 0.0] (eval 370s)
+step 65000 2170s value_loss 1.136
+step 70000 2245s value_loss 1.005
+step 75000 2322s value_loss 0.905
+step 80000 2400s value_loss 1.094
+EVAL step 80000 per-agent success [0.02, 0.0] (eval 402s)
+step 85000 2878s value_loss 1.010
+step 90000 2946s value_loss 1.040
+step 95000 3014s value_loss 1.064
+step 100000 3086s value_loss 1.188
+EVAL step 100000 per-agent success [0.22, 0.0] (eval 251s)
+DONE
+end 2026-12-19T00:47:26+08:00

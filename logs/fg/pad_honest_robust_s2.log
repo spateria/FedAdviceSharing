@@ -1,0 +1,32 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth pad honest 2 --robust', 'commit': 'fde6274', 'seed': 2, 'start': '2026-12-14T02:59:09', 'lr': 0.05, 'device': 'cuda'}
+[random_half] nI 12 nG 12 | err central 0.007 M1 0.094 noA 0.079 | noise worse 0.17 [3481s]
+   plain           worse 0.50 mean +3.36pt worst +13.5pt | newcomer err 0.085 (before 0.266) gain kept 1.0
+   blend           worse 0.33 mean +0.75pt worst +11.7pt | newcomer err 0.184 (before 0.266) gain kept 0.453696793623893
+   penalty_weak    worse 0.58 mean +4.85pt worst +24.3pt | newcomer err 0.114 (before 0.266) gain kept 0.8373749288717866
+   penalty_strong  worse 0.58 mean +3.26pt worst +19.5pt | newcomer err 0.193 (before 0.266) gain kept 0.3987617515478697
+   guard           worse 0.33 mean -0.88pt worst +4.1pt | newcomer err 0.111 (before 0.266) gain kept 0.8547623785112223
+   guard_clip      worse 0.33 mean -0.91pt worst +2.7pt | newcomer err 0.135 (before 0.266) gain kept 0.724445463858625
+   median          worse 0.58 mean +8.57pt worst +27.8pt | newcomer err 0.201 (before 0.266) gain kept 0.3546107431538738
+   trimmed         worse 0.75 mean +6.45pt worst +23.8pt | newcomer err 0.119 (before 0.266) gain kept 0.8087897752282804
+   krum            worse 0.58 mean +17.24pt worst +42.5pt | newcomer err 0.225 (before 0.266) gain kept 0.22694315631686438
+   fltrust         worse 0.42 mean +1.09pt worst +14.0pt | newcomer err 0.204 (before 0.266) gain kept 0.3415575714810154
+[W1214 07:03:17.858676968 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 58720256 bytes (free: 25034752, total: 23694016512).
+[W1214 07:03:18.946187124 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 58720256 bytes (free: 20840448, total: 23694016512).
+[W1214 07:03:18.946362749 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 58720256 bytes (free: 20840448, total: 23694016512).
+Traceback (most recent call last):
+  File "/home/shubhamp/fl_work/fed_growth/fgt/exp_join.py", line 75, in <module>
+    I, G = build(Ii, Gi); t0 = time.time(); k = min(MM, len(I))
+           ^^^^^^^^^^^^^
+  File "/home/shubhamp/fl_work/fed_growth/fgt/exp_join.py", line 62, in build
+    return [S(i) for i in I], [S(i) for i in G]
+                              ^^^^^^^^^^^^^^^^^
+  File "/home/shubhamp/fl_work/fed_growth/fgt/exp_join.py", line 62, in <listcomp>
+    return [S(i) for i in I], [S(i) for i in G]
+                               ^^^^
+  File "/home/shubhamp/fl_work/fed_growth/fgt/exp_join.py", line 61, in <lambda>
+    S = lambda i: Site(mk(raw[i]['Xtr']), raw[i]['ytr'].to(DEV), mk(raw[i]['Xte']), raw[i]['yte'].to(DEV), g=raw[i]['g'], cond=raw[i]['cond'])
+                       ^^^^^^^^^^^^^^^^^
+  File "/home/shubhamp/fl_work/fed_growth/fgt/exp_join.py", line 60, in <lambda>
+    mk = lambda x: ((x.float() - mu) / sd).to(DEV)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 56.00 MiB. GPU 0 has a total capacity of 22.07 GiB of which 19.88 MiB is free. Process 1039325 has 4.43 GiB memory in use. Process 1039324 has 2.98 GiB memory in use. Process 1039323 has 3.01 GiB memory in use. Process 1039321 has 4.41 GiB memory in use. Including non-PyTorch memory, this process has 4.19 GiB memory in use. Process 1039322 has 3.01 GiB memory in use. Of the allocated memory 3.80 GiB is allocated by PyTorch, and 100.38 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

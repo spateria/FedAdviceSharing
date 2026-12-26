@@ -1,0 +1,22 @@
+start 2026-12-19T06:26:30+08:00 commit 4d5756b: region_rel_ant 0 300000 --env antmaze-medium-navigate-v0 --agents subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:0:300000 --arm_prefix pooled --n_agents 1 --margin 100 --arms own_high,direct,agraph_local,ttgs_own
+ERROR:2026-12-19 06:26:33,738:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 104, 'edges': 257}] merged {'nodes': 104, 'edges': 257}
+abstract graph sizes [{'nodes': 141, 'edges': 345, 'radius': 1.3568705320358276, 'scale': 9.212374876507335}] merged [{'nodes': 65, 'edges': 113}] parts before/after bridge [1] [1] bridge edges [0]
+local fold nodes per agent [0] | merged nodes shared by >=2 agents 0 of which folds (>4 units apart) 0
+agent 0 own_high 0.80 [0.88, 0.9, 0.78, 0.48, 0.96] ep_len [413, 327, 504, 787, 263] nopath 0 (150s)
+agent 0 direct 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (276s)
+agent 0 agraph_local 0.96 [0.98, 0.96, 0.98, 0.86, 1.0] ep_len [342, 289, 196, 372, 224] nopath 0 (90s)
+/home/shubhamp/next_work/subgoal_teaching/st/ttgs.py:19: RuntimeWarning: overflow encountered in cast
+  self.W[i:i + 256] = self.penal(self.steps(S_rep, G_rep)).reshape(len(blk), M)
+agent 0 ttgs graph: 1000 nodes from 400400 own states (8s)
+agent 0 ttgs_own 0.55 [0.84, 0.62, 0.32, 0.26, 0.72] ep_len [560, 583, 894, 907, 556] nopath 0 (743s)
+DONE
+end 2026-12-19T06:48:01+08:00

@@ -1,0 +1,1 @@
+curve_ant_s2 vstitch.py 2 --env antmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant --step 300000 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000 --episodes 1 --cutoff 50 --skip_diag --arms vmap --curve 20 --tag _curve_ant

@@ -1,0 +1,49 @@
+start 2026-12-24T15:16:15+08:00 commit 1b5dc17 gpu 2: vstitch_puzzle_n.py 0 --env puzzle-4x5-play-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/puzzle45_rel_ev_ol --cands flips --classes --fit_on onehop --gfeat xor --episodes 50 --ham 1 --vm_ham 1 --arms vmap --est value --hop_cap 3 --tag _p45_vmap50_cap3
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (29s): covered per agent [11659, 12828, 13941, 16531], union 28347 of 1048576, >=2 agents 17310; median light-change gap 34, reach 68
+flip basis rank 20 classes 1
+tables ready (122s): Z 1500 B 400, finite D0 0.66 Dst 1.00; centralised Dc0 1.00
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 31.186994920015923, 'rmse_central_table': 56.221475062334875}
+networks fitted (226s)
+one_hop_D0 {'finite_share': 0.518309377138946, 'spearman_cross_band': -0.0179423549945906}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': -0.006788417744727843}
+centralised_one_hop {'finite_share': 1.0, 'spearman_cross_band': -0.016617195728224798}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': -0.016430150884986578}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': -0.01398735156689327}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': -0.014203801473775963}
+goals [{'task': 1, 'start': 895323, 'goal': 0, 'goal_visited': False, 'true_presses': 4}, {'task': 2, 'start': 0, 'goal': 1048575, 'goal_visited': False, 'true_presses': 10}, {'task': 3, 'start': 4224, 'goal': 1033791, 'goal_visited': False, 'true_presses': 14}, {'task': 4, 'start': 0, 'goal': 4224, 'goal_visited': False, 'true_presses': 16}, {'task': 5, 'start': 0, 'goal': 571857, 'goal_visited': False, 'true_presses': 20}] 
+goal rank [{'task': 1, 'vstitch': -0.04575238618792125, 'vcentral': -0.02884265463832106}, {'task': 2, 'vstitch': -0.014071674873711556, 'vcentral': 0.0003705219291854468}, {'task': 3, 'vstitch': 0.02932992855401499, 'vcentral': -0.00852498920225283}, {'task': 4, 'vstitch': 0.03139325491741689, 'vcentral': 0.0491527179692515}, {'task': 5, 'vstitch': -0.018218015855314327, 'vcentral': 0.00819708436180339}]
+observed light-flip patterns (>=3 events): 20 singles 0
+candidate masks 20
+merged map: 27795 boards, 25734 observed transitions
+value map (295s): est value, edge masks 20 (ham 1), nodes 28347, edges 71060 (value 71060, data 0), reach 68
+2026-12-24 15:21:13.691657: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 1 vstitch presses to goal [4, 3, 2, 1, 0]
+trace task 1 vcentral presses to goal [4, 3, 2, 1, 0]
+trace task 1 vtable presses to goal [4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4]
+trace task 1 vmap presses to goal [4, 3, 2, 1, 0]
+trace task 2 vstitch presses to goal [10, 9, 10, 9, 8, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10]
+trace task 2 vcentral presses to goal [10, 11, 10, 11, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10]
+trace task 2 vtable presses to goal [10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10]
+trace task 2 vmap presses to goal [10, 9, 10, 9, 10, 9, 8, 9, 8, 9, 8, 9, 8, 9, 8, 9, 8]
+trace task 3 vstitch presses to goal [14, 13, 12, 11, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10]
+trace task 3 vcentral presses to goal [14, 13, 12, 11, 10, 11, 10, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10]
+trace task 3 vtable presses to goal [14, 15, 14, 15, 14, 15, 14, 15, 14, 15, 14, 15, 14, 15, 14, 15, 14]
+trace task 3 vmap presses to goal [14, 13, 12, 11, 10, 9, 8, 9, 10, 9, 10, 9, 10, 9, 10, 9, 10]
+trace task 4 vstitch presses to goal [16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16]
+trace task 4 vcentral presses to goal [16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16]
+trace task 4 vtable presses to goal [16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16]
+trace task 4 vmap presses to goal [16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16]
+trace task 5 vstitch presses to goal [20, 19, 18, 17, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16]
+trace task 5 vcentral presses to goal [20, 19, 18, 17, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16]
+trace task 5 vtable presses to goal [20, 19, 20, 19, 20, 19, 20, 19, 20, 19, 20, 19, 20, 19, 20, 19, 20]
+2026-12-24 15:21:22.035282: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 5 vmap presses to goal [20, 19, 18, 17, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16, 15, 16]
+2026-12-24 15:45:30.801727: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 16:25:14.280488: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vmap {'per_agent': [0.2, 0.196, 0.196, 0.2], 'mean': 0.198, 'worst': 0.196, 'per_task': [[1.0, 0.0, 0.0, 0.0, 0.0], [0.98, 0.0, 0.0, 0.0, 0.0], [0.98, 0.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0, 0.0]]} (6904s)
+DONE
+end 2026-12-24T17:11:24+08:00

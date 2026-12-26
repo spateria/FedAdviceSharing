@@ -1,0 +1,14 @@
+<section id="faults" style="padding-bottom:160px" class="alt" data-transition="fade">
+<p class="eyebrow">Faulty senders</p>
+<h2>Effect of senders that report invented edges, and a server-side rule</h2>
+<div class="cards">
+<div class="card"><p class="num">0.28</p><p class="label">Plain union, point maze, one of ten senders inventing as many edges as it has real ones (clean: 0.89)</p></div>
+<div class="card"><p class="num">0.02</p><p class="label">Plain union, three faulty senders of ten</p></div>
+<div class="card ours"><p class="num">0.93+</p><p class="label">With the rule, 0.93 to 0.96 at one to three faulty senders; the flagged set equals the faulty set in every seed</p></div>
+<div class="card ours"><p class="num">0.99</p><p class="label">Puzzle with the rule, one to three faulty senders (plain union: 0.30, 0.01, 0.01)</p></div>
+</div>
+<p style="font-size:28px">Rule: an edge reported by one sender alone, in a place another sender covers without reporting it, is unconfirmed and excluded. It uses the messages only. Majority vote, multi-Krum and credibility weighting (reimplemented) either drop real edges or keep invented ones in this setting.</p>
+<p class="small">Ten senders per maze; 3 seeds, 10 episodes. Limitation: position jitter without invented edges is caught only in part (7 of 9 jittered senders flagged on point, 9 of 9 on ant, one clean sender flagged in one seed).</p>
+<p class="pagenum">13 / 15</p>
+<aside>The fault model is one specific one (invented edges). Say that, and give the jitter limitation.</aside>
+</section>

@@ -1,0 +1,18 @@
+start 2026-12-16T08:40:03+08:00 commit ec24af2
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 265}
+abstract graph sizes [{'nodes': 33, 'edges': 60, 'radius': 4.382423400878906, 'scale': 2.852303133807905}, {'nodes': 33, 'edges': 66, 'radius': 4.0991973876953125, 'scale': 3.0493774311824153}, {'nodes': 42, 'edges': 80, 'radius': 3.992549419403076, 'scale': 3.1308316283455966}, {'nodes': 37, 'edges': 73, 'radius': 3.9531965255737305, 'scale': 3.1619981245900406}] merged [{'nodes': 56, 'edges': 101}, {'nodes': 56, 'edges': 101}, {'nodes': 56, 'edges': 101}, {'nodes': 56, 'edges': 101}]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 26 of which folds (>4 units apart) 0
+agent 0 own_high 0.20 [0.0, 0.0, 0.0, 0.0, 1.0] ep_len [1000, 1000, 1000, 1000, 158] nopath 0 (203s)
+agent 0 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (248s)
+agent 0 agraph_merged 0.18 [0.0, 0.0, 0.0, 0.0, 0.9] ep_len [1000, 1000, 1000, 1000, 285] nopath 4000 (215s)
+agent 1 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (280s)
+agent 1 agraph_local 0.04 [0.0, 0.0, 0.2, 0.0, 0.0] ep_len [1000, 1000, 832, 1000, 1000] nopath 0 (240s)
+agent 1 agraph_merged 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 2000 (244s)
+agent 2 own_high 0.08 [0.0, 0.0, 0.4, 0.0, 0.0] ep_len [1000, 1000, 649, 1000, 1000] nopath 0 (224s)
+agent 2 agraph_local 0.20 [0.0, 0.0, 1.0, 0.0, 0.0] ep_len [1000, 1000, 113, 1000, 1000] nopath 0 (206s)
+agent 2 agraph_merged 0.30 [0.7, 0.0, 0.8, 0.0, 0.0] ep_len [613, 1000, 289, 1000, 1000] nopath 2000 (195s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (238s)
+agent 3 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (246s)
+agent 3 agraph_merged 0.14 [0.0, 0.0, 0.7, 0.0, 0.0] ep_len [1000, 1000, 415, 1000, 1000] nopath 2104 (208s)
+DONE
+scripts/st_rep_eval.sh: line 12: ,agraph_merged: command not found

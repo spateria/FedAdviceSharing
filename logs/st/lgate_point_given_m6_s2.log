@@ -1,0 +1,47 @@
+start 2026-12-20T19:41:21+08:00 commit e3cdb36 gpu 3: pilot.py alone 2 --env pointmaze-medium-navigate-v0 --split region --n_traj 400 --margin 6 --private_frame similarity --steps 100000 --eval_every 100000 --episodes 10 --save --rel_low --out subgoal_teaching/results/lgate_point_given_m6
+{'cmd': 'subgoal_teaching/st/pilot.py alone 2 --env pointmaze-medium-navigate-v0 --split region --n_traj 400 --margin 6 --private_frame similarity --steps 100000 --eval_every 100000 --episodes 10 --save --rel_low --out subgoal_teaching/results/lgate_point_given_m6', 'ogbench_commit': '6eda274', 'start': '2026-12-20T19:41:25', 'args': {'arm': 'alone', 'seed': 2, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 100000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'obj_local': '', 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 6.0, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'maze', 'regions': 'strips', 'chan': 'objects', 'event_eps': 0.0, 'event_max': 50, 'rep_dim': 0, 'grid': '', 'private_frame': 'similarity', 'out': 'subgoal_teaching/results/lgate_point_given_m6'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [277719, 274867, 273153, 273383]
+step 5000 218s value_loss 0.883
+step 10000 348s value_loss 0.408
+step 15000 478s value_loss 0.599
+step 20000 608s value_loss 0.772
+step 25000 739s value_loss 0.785
+step 30000 869s value_loss 0.843
+step 35000 999s value_loss 0.912
+step 40000 1129s value_loss 0.949
+step 45000 1259s value_loss 0.970
+step 50000 1389s value_loss 0.986
+step 55000 1519s value_loss 1.007
+step 60000 1649s value_loss 0.942
+step 65000 1779s value_loss 0.977
+step 70000 1909s value_loss 0.976
+step 75000 2039s value_loss 0.889
+step 80000 2169s value_loss 0.971
+step 85000 2298s value_loss 0.928
+step 90000 2428s value_loss 0.899
+step 95000 2558s value_loss 0.969
+step 100000 2688s value_loss 1.035
+EVAL step 100000 per-agent success [0.32, 0.4, 0.18, 0.16] (eval 247s)
+DONE
+train end 2026-12-20T20:30:33+08:00
+eval start 2026-12-20T20:30:33+08:00: graph_eval.py subgoal_teaching/results/lgate_point_given_m6 2 100000 --env pointmaze-medium-navigate-v0 --margin 6 --private_frame similarity --episodes 50 --rel_low --arm_prefix alone --private similarity --arms own_high,agraph_privlocal,agraph_private,agraph_aligned,agraph_truealign --tag _lgate
+ERROR:2026-12-20 20:30:36,450:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+private frames: similarity | fleet {'score': 145.0, 'explained': 147, 'probes': 157, 'conflicts': 1} | alignment error per agent (maze units) [0.0, 1.0, 0.73, 0.8] | merged 33 nodes 48 edges 1 parts (347.7s)
+graph sizes [{'nodes': 56, 'edges': 133}, {'nodes': 54, 'edges': 122}, {'nodes': 57, 'edges': 138}, {'nodes': 57, 'edges': 128}] merged {'nodes': 104, 'edges': 266}
+abstract graph sizes [{'nodes': 38, 'edges': 66, 'radius': 1.8734170198440552, 'scale': 6.67229979635848}, {'nodes': 35, 'edges': 51, 'radius': 1.872705340385437, 'scale': 6.67483545351949}, {'nodes': 34, 'edges': 60, 'radius': 1.880368709564209, 'scale': 6.647632422524718}, {'nodes': 36, 'edges': 51, 'radius': 1.8758398294448853, 'scale': 6.6636819433027545}] merged [{'nodes': 40, 'edges': 63}, {'nodes': 40, 'edges': 63}, {'nodes': 40, 'edges': 63}, {'nodes': 40, 'edges': 63}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 28 of which folds (>4 units apart) 0
+agent 0 own_high 0.26 [0.0, 0.0, 0.3, 0.0, 0.98] ep_len [1000, 1000, 743, 1000, 155] nopath 0 (251s)
+agent 0 agraph_privlocal 0.20 [1.0, 0.0, 0.0, 0.0, 0.0] ep_len [128, 1000, 1000, 1000, 1000] nopath 0 (212s)
+agent 0 agraph_private 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (256s)
+agent 0 agraph_aligned 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (326s)
+agent 0 agraph_truealign 0.20 [1.0, 0.0, 0.0, 0.0, 0.0] ep_len [141, 1000, 1000, 1000, 1000] nopath 0 (303s)
+agent 1 own_high 0.41 [0.0, 0.98, 0.06, 0.0, 1.0] ep_len [1000, 173, 950, 1000, 141] nopath 0 (351s)
+END 2026-12-20T21:10:31+08:00

@@ -1,0 +1,32 @@
+start 2026-12-18T18:34:47+08:00 commit 1a004f4 gpu 3: pilot.py pooled 0 --domain scene --chan hand --env scene-play-v0 --split region --n_traj 400 --margin 0.5 --rel_low --event_eps 1.0 --event_max 100 --eval_every 50000 --episodes 10 --save  --steps 100000  --out subgoal_teaching/results/scene_ctl
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+{'cmd': 'subgoal_teaching/st/pilot.py pooled 0 --domain scene --chan hand --env scene-play-v0 --split region --n_traj 400 --margin 0.5 --rel_low --event_eps 1.0 --event_max 100 --eval_every 50000 --episodes 10 --save --steps 100000 --out subgoal_teaching/results/scene_ctl', 'ogbench_commit': '6eda274', 'start': '2026-12-18T18:34:50', 'args': {'arm': 'pooled', 'seed': 0, 'env': 'scene-play-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 50000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'obj_local': False, 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 0.5, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'scene', 'regions': 'strips', 'chan': 'hand', 'event_eps': 1.0, 'event_max': 100, 'rep_dim': 0, 'out': 'subgoal_teaching/results/scene_ctl'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0]], [[0.0, 0.0, 0.0, 0.0, 1.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [-1.0, -0.0, -0.0, -0.0, -0.0]], [[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -1.0], [0.0, 1.0, 0.0, 0.0, 0.0]], [[-0.0, -0.0, -0.0, -1.0, -0.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0]]]}
+event goals: channel moved > 1.0 within 100 steps for 0.99 of the steps, median gap 6 steps
+transitions per agent [400400]
+2026-12-18 18:35:03.345806: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+step 5000 33s value_loss 0.234
+step 10000 49s value_loss 0.579
+step 15000 65s value_loss 0.797
+step 20000 81s value_loss 1.285
+step 25000 97s value_loss 1.018
+step 30000 119s value_loss 0.727
+step 35000 140s value_loss 1.113
+step 40000 162s value_loss 1.053
+step 45000 185s value_loss 0.872
+step 50000 208s value_loss 0.765
+EVAL step 50000 per-agent success [0.16] (eval 148s)
+step 55000 379s value_loss 0.754
+step 60000 403s value_loss 0.869
+step 65000 429s value_loss 0.706
+step 70000 452s value_loss 1.234
+step 75000 477s value_loss 0.939
+step 80000 502s value_loss 0.732
+step 85000 526s value_loss 1.004
+step 90000 551s value_loss 0.777
+step 95000 575s value_loss 0.703
+step 100000 599s value_loss 0.857
+EVAL step 100000 per-agent success [0.1] (eval 144s)
+DONE

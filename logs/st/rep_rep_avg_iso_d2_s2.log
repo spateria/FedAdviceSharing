@@ -1,0 +1,29 @@
+start 2026-12-16T08:07:55+08:00 commit ec24af2
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 2 --split region --n_traj 400 --rep_dim 2 --iso 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d2', 'ogbench_commit': '6eda274', 'start': '2026-12-16T08:07:57', 'args': {'arm': 'rep_avg', 'seed': 2, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'iso': 1.0, 'metric': False, 'rep_dim': 2, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d2'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [150215, 162732, 121420, 153547]
+step 5000 176s value_loss 32.523
+step 10000 260s value_loss 29.875
+step 15000 342s value_loss 31.636
+step 20000 425s value_loss 27.133
+EVAL step 20000 per-agent success [0.02, 0.0, 0.0, 0.0] (eval 192s)
+step 25000 701s value_loss 25.124
+step 30000 785s value_loss 24.977
+step 35000 869s value_loss 29.576
+step 40000 958s value_loss 35.461
+EVAL step 40000 per-agent success [0.0, 0.0, 0.0, 0.06] (eval 202s)
+step 45000 1244s value_loss 34.040
+step 50000 1328s value_loss 36.724
+step 55000 1411s value_loss 26.580
+step 60000 1495s value_loss 26.423
+EVAL step 60000 per-agent success [0.0, 0.0, 0.0, 0.1] (eval 189s)
+step 65000 1772s value_loss 20.699
+step 70000 1864s value_loss 16.512
+step 75000 1955s value_loss 12.205
+step 80000 2048s value_loss 11.976
+EVAL step 80000 per-agent success [0.0, 0.0, 0.06, 0.02] (eval 195s)
+step 85000 2327s value_loss 10.447
+step 90000 2411s value_loss 9.543
+step 95000 2494s value_loss 9.705
+step 100000 2579s value_loss 12.223
+EVAL step 100000 per-agent success [0.0, 0.0, 0.06, 0.0] (eval 188s)
+DONE

@@ -1,0 +1,19 @@
+<section id="existing" class="foot" data-transition="fade">
+<h2>What existing methods share, and what each lacks</h2>
+<table>
+<tr class="head"><th style="width:21%">What is shared</th><th style="width:21%">Representative papers</th><th style="width:12%">Different embodiments</th><th style="width:12%">Disjoint regions</th><th style="width:11%">Small message</th><th style="width:11%">Private data</th><th style="width:12%">Point maze</th></tr>
+<tr><td>Nothing (learn alone)</td><td>HIQL, Park et al. 2023</td><td class="part">n/a</td><td class="no">No</td><td class="ok">Yes</td><td class="ok">Yes</td><td>0.10, worst 0</td></tr>
+<tr><td>All policy weights</td><td>FedAvg, McMahan 2017</td><td class="no">No: one net</td><td class="no">No: noisy</td><td class="no">No: model</td><td class="ok">Yes</td><td>0 in pilot</td></tr>
+<tr><td>High policy or value</td><td>PAvg, QAvg, Jin 2022</td><td class="part">Partly</td><td class="no">No: noisy</td><td class="part">Partly</td><td class="ok">Yes</td><td>0.24 / 0.07</td></tr>
+<tr><td>Shared high level only</td><td>Hejna 2020; Devin 2017</td><td class="ok">Yes</td><td class="no">No: same maze</td><td class="part">Partly</td><td class="ok">Yes</td><td>0.21</td></tr>
+<tr><td>Aligned encoders</td><td>Gupta 2017; DAIL 2020</td><td class="ok">Yes</td><td class="no">No: overlap</td><td class="ok">Yes</td><td class="ok">Yes</td><td>not run</td></tr>
+<tr><td>Subgoal advice</td><td>Kim 2020</td><td class="ok">Yes</td><td class="part">Partly</td><td class="ok">Yes</td><td class="ok">Yes</td><td>0.30</td></tr>
+<tr><td>State records</td><td>Duan 2026 style</td><td class="ok">Yes</td><td class="ok">Yes</td><td class="no">No: 1.2 MB</td><td class="no">No</td><td>0.41</td></tr>
+<tr><td>One graph, one dataset</td><td>GAS 2025; Shi and Li 2026</td><td class="part">Transfer only</td><td class="no">No</td><td class="ok">Yes</td><td class="no">No: pooled</td><td>0.38 own graph</td></tr>
+<tr><td>All data pooled</td><td>Abe et al. 2026</td><td class="no">No</td><td class="ok">Yes</td><td class="no">No</td><td class="no">No</td><td>0.66</td></tr>
+<tr class="ours"><td>Ours: merged graph</td><td>this work</td><td class="ok">Yes</td><td class="ok">Yes</td><td class="ok">Yes: bytes</td><td class="ok">Yes</td><td>0.93</td></tr>
+</table>
+<p class="footer">Yes and No are design properties. Last column: mean success, point maze, four agents, 3 seeds, 100k steps. Every baseline is our reimplementation. Shi and Li 2026 (arXiv 2609.11014, concurrent preprint, unpublished): one graph from one dataset, transferred to other bodies, no server. Duan 2026 also averages weights, one body.</p>
+<p class="pnum">7 / 15</p>
+<aside>HIQL is the offline hierarchical method every agent trains locally. PAvg and QAvg average only the policy or only the value function. FedHPD averages action distributions on a public state set; it is flat and needs matching spaces, so it is a distillation baseline, not subgoal advice. Walk the columns. Only the graph row ticks every column. The nearest line is the concurrent preprint of Shi and Li 2026: a graph with topological gates from one offline maze dataset, frozen and transferred to ant and humanoid by swapping the controller. It is unpublished, so it is not cited; it is the design to differentiate against and to run as a baseline: one dataset covering the maze, one-way transfer, no data locality.</aside>
+</section>

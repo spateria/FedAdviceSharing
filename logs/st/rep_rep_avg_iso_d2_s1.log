@@ -1,0 +1,29 @@
+start 2026-12-16T08:07:55+08:00 commit ec24af2
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 1 --split region --n_traj 400 --rep_dim 2 --iso 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d2', 'ogbench_commit': '6eda274', 'start': '2026-12-16T08:07:57', 'args': {'arm': 'rep_avg', 'seed': 1, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'iso': 1.0, 'metric': False, 'rep_dim': 2, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d2'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [156530, 155416, 123561, 151976]
+step 5000 174s value_loss 57.669
+step 10000 255s value_loss 57.950
+step 15000 336s value_loss 31.791
+step 20000 418s value_loss 36.571
+EVAL step 20000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 192s)
+step 25000 692s value_loss 41.588
+step 30000 773s value_loss 35.136
+step 35000 855s value_loss 28.181
+step 40000 942s value_loss 24.557
+EVAL step 40000 per-agent success [0.0, 0.06, 0.0, 0.0] (eval 202s)
+step 45000 1226s value_loss 29.018
+step 50000 1310s value_loss 27.495
+step 55000 1392s value_loss 21.978
+step 60000 1474s value_loss 20.235
+EVAL step 60000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 189s)
+step 65000 1748s value_loss 20.171
+step 70000 1837s value_loss 21.510
+step 75000 1927s value_loss 21.915
+step 80000 2018s value_loss 18.184
+EVAL step 80000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 201s)
+step 85000 2301s value_loss 15.825
+step 90000 2384s value_loss 17.619
+step 95000 2465s value_loss 14.569
+step 100000 2548s value_loss 17.524
+EVAL step 100000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 190s)
+DONE

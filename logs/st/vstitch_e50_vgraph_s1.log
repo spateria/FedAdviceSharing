@@ -1,0 +1,15 @@
+start 2026-12-21T04:04:27+08:00 commit f3e7da3 gpu 2: vstitch.py 1 --nz 1500 --nb 300 --episodes 50 --arms vgraph --tag _e50_vgraph
+2026-12-21 04:04:55.067119: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 04:04:55.067207: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 04:04:55.067252: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+agents and coverage ready (42s), centralised reference found
+2026-12-21 04:05:24.425915: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 04:05:28.102024: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+tables ready (210s): Z 1500 B 300, finite D0 0.44 Dst 1.00
+one_hop_D0 {'finite_share': 0.23016016650076915, 'spearman': 0.8124656840297655}
+chained_table {'finite_share': 1.0, 'spearman': 0.8927549184835089}
+chained_network {'finite_share': 1.0, 'spearman': 0.8939334247390676}
+centralised_value {'finite_share': 1.0, 'spearman': 0.9009522204051812}
+2026-12-21 04:09:15.428797: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vgraph {'per_agent': [0.504, 0.5, 0.3, 0.428], 'mean': 0.433, 'worst': 0.3} (7862s)
+DONE

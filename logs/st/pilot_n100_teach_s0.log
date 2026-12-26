@@ -1,0 +1,27 @@
+{'cmd': 'st/pilot.py teach 0 --n_traj 100 --steps 100000 --eval_every 20000 --out /home/shubhamp/fl_work/subgoal_teaching/results/pilot_n100', 'ogbench_commit': '6eda274', 'start': '2026-12-14T06:52:08', 'args': {'arm': 'teach', 'seed': 0, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 100, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'out': '/home/shubhamp/fl_work/subgoal_teaching/results/pilot_n100'}, 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+step 5000 224s value_loss 0.178 pool_accept 1.00
+step 10000 376s value_loss 0.457 pool_accept 0.93
+step 15000 529s value_loss 0.719 pool_accept 0.95
+step 20000 680s value_loss 1.567 pool_accept 0.96
+EVAL step 20000 per-agent success [0.08, 0.16, 0.22, 0.22] (eval 215s)
+step 25000 1047s value_loss 1.860 pool_accept 0.95
+step 30000 1199s value_loss 0.934 pool_accept 0.95
+step 35000 1351s value_loss 1.000 pool_accept 0.95
+step 40000 1479s value_loss 2.705 pool_accept 0.96
+EVAL step 40000 per-agent success [0.5, 0.48, 0.4, 0.58] (eval 132s)
+step 45000 1727s value_loss 1.050 pool_accept 0.94
+step 50000 1879s value_loss 0.957 pool_accept 0.95
+step 55000 2031s value_loss 1.073 pool_accept 0.95
+step 60000 2183s value_loss 1.061 pool_accept 0.96
+EVAL step 60000 per-agent success [0.14, 0.6, 0.5, 0.36] (eval 194s)
+step 65000 2481s value_loss 1.057 pool_accept 0.95
+step 70000 2630s value_loss 1.926 pool_accept 0.95
+step 75000 2782s value_loss 1.088 pool_accept 0.95
+step 80000 2918s value_loss 3.153 pool_accept 0.95
+EVAL step 80000 per-agent success [0.28, 0.26, 0.56, 0.52] (eval 211s)
+step 85000 3233s value_loss 2.512 pool_accept 0.95
+step 90000 3338s value_loss 1.417 pool_accept 0.95
+step 95000 3485s value_loss 1.578 pool_accept 0.94
+step 100000 3618s value_loss 1.163 pool_accept 0.95
+EVAL step 100000 per-agent success [0.24, 0.24, 0.38, 0.32] (eval 248s)
+DONE

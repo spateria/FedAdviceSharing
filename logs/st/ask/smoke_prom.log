@@ -1,0 +1,25 @@
+2026-12-25 19:06:57.213912: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 19:06:57.214005: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 19:06:57.214039: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+bodies: ['pointmaze', 'pointmaze', 'antmaze', 'antmaze'], steps per channel unit [6.69, 6.81, 10.5, 9.77], cost scale none
+agents and coverage ready (36s), centralised reference missing
+2026-12-25 19:07:17.055060: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 19:07:18.933133: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+tables ready (99s): Z 1500 B 300, finite D0 0.41 Dst 1.00
+one-hop network (server) fitted; fleet table has 795012 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 10.803328827130656}
+networks fitted (118s)
+one_hop_D0 {'finite_share': 0.23585730724971232, 'spearman': 0.6252452647960781, 'by_goal_quadrant': [0.7143153198616701, 0.6250340397151696, 0.6457232841440753, 0.604455731233025]}
+chained_table {'finite_share': 1.0, 'spearman': 0.8424507022852137, 'by_goal_quadrant': [0.8061815377607092, 0.8617181411273189, 0.8745208820596156, 0.8564317939604063]}
+chained_network {'finite_share': 1.0, 'spearman': 0.8527907519378246, 'by_goal_quadrant': [0.8111660491640361, 0.8648790007561286, 0.8895830748363749, 0.8722212197778456]}
+value map: 1800 nodes, 287159 table edges, 326504 edges with the one-hop network, cutoff 50.0, network edges within 15.85 channel units
+2026-12-25 19:08:51.246169: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  promise none round 0: success 0.00, broken so far 0 (252s)
+  promise none round 1: success 0.00, broken so far 0 (361s)
+  promise own round 0: success 0.12, broken so far 18 (471s)
+  promise own round 1: success 0.00, broken so far 32 (584s)
+  promise fleet round 0: success 0.12, broken so far 18 (703s)
+  promise fleet round 1: success 0.38, broken so far 33 (813s)
+  promise random round 0: success 0.00, broken so far 33 (935s)
+  promise random round 1: success 0.00, broken so far 63 (1068s)
+DONE

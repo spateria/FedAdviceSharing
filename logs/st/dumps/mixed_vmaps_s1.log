@@ -1,0 +1,18 @@
+start 2026-12-25T14:34:15+08:00 commit bdff56c gpu 2: vstitch.py 1 --agents /home/shubhamp/next_work/subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:0:100000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:1:100000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:2:300000,/home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:3:300000 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000 --episodes 50 --cutoff 50 --skip_diag --arms vmap --reach_per_agent 0.7,0.7,1.0,1.0 --hop_max_per_agent 30,30,0,0 --body_scale
+2026-12-25 14:34:40.158351: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:34:40.158534: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:34:40.158592: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+bodies: ['pointmaze', 'pointmaze', 'antmaze', 'antmaze'], steps per channel unit [6.69, 6.78, 9.87, 8.96], cost scale {0: 0.8287317353522183, 1: 0.8396058337100926, 2: 1.2224379567623262, 3: 1.1092244741753627}
+agents and coverage ready (46s), centralised reference missing
+2026-12-25 14:35:06.252861: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:35:09.073796: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+tables ready (115s): Z 1500 B 300, finite D0 0.44 Dst 1.00
+one-hop network (server) fitted; fleet table has 908511 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 3.27929817369006}
+networks fitted (273s)
+one_hop_D0 {'finite_share': 0.26100068540095955, 'spearman': 0.6313838995289897, 'by_goal_quadrant': [0.630712988047043, 0.705440330954267, 0.6128017030778877, 0.682802854391723]}
+chained_table {'finite_share': 1.0, 'spearman': 0.8286506652235746, 'by_goal_quadrant': [0.8033811520629938, 0.8463125031488175, 0.8688512280956604, 0.8391483146936394]}
+chained_network {'finite_share': 1.0, 'spearman': 0.8286272608711591, 'by_goal_quadrant': [0.8026555997712601, 0.8462093715915066, 0.8691488133572898, 0.8383534773495342]}
+2026-12-25 14:39:05.906812: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+VMAP_DUMP written subgoal_teaching/results/vmap_dumps/mixed_vmaps_s1.npz
+end 2026-12-25T14:39:20+08:00 rc 0

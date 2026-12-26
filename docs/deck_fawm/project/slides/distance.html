@@ -1,0 +1,13 @@
+<section id="distance" style="padding-bottom:160px" data-transition="fade">
+<p class="eyebrow">Results, the predictive handle</p>
+<h2>What each estimate says the distance is, against the truth</h2>
+<img src="/_blob/eea9c050ae06a7b731ad0c398904637f" alt="Five panels, one per setting: estimated distance in each estimator's own one-hop unit against the true distance. On the 3x3 and 4x4 puzzles the composed cost of the value map lies on the identity line to the last bin while the centralised value saturates and the stitched network sits between. On the point and ant mazes the three estimates track distance alike. On the 4x5 puzzle the composed cost is flat beyond three presses." style="width:100%; max-height:52%; object-fit:contain">
+<div class="cards tight">
+<div class="card ours"><h3>Puzzles</h3><p>The composed cost is the true press count all the way out: 8.0 at 8 presses on 3x3, 6.6 at 7 on 4x4. The centralised value saturates (3.4, 3.6); the stitched network sits between (4.1, 4.3). This is the 4x4 result in one curve.</p></div>
+<div class="card"><h3>Mazes</h3><p>All three estimates track distance alike, so the value map gains nothing in ranking there. Its gain over the centralised value comes from dead ends, which a shortest-path cost cannot have.</p></div>
+<div class="card"><h3>4x5</h3><p>The server&rsquo;s route is 15 edges long whatever the true distance and the composed cost is flat beyond 3 presses: a closure over noise finds spuriously cheap long routes. The hop cap confirms it.</p></div>
+</div>
+<p class="small">Every node of the value map, 25 goals per seed (the five task goals and twenty random points), 3 seeds. Each estimate divided by its own cost per unit at the nearest bin (one press; two maze cells). Dotted line: identity.</p>
+<p class="pagenum">11 / 15</p>
+<aside>This slide is the answer to "is the method predictable": the composed cost behaves like a distance where the agents' near estimates carry information, and like noise where they do not.</aside>
+</section>

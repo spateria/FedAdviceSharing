@@ -1,0 +1,1 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth pad honest 0 random_half --extra', 'commit': '285dc6b', 'seed': 0, 'start': '2026-12-15T11:34:55', 'lr': 0.2, 'R1': 1500, 'device': 'cuda', 'arms': ['guard_clip', 'gem_clip', 'vgate'], 'vtau': 0.0, 'vrel': 1.0}

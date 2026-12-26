@@ -1,0 +1,37 @@
+start 2026-12-24T15:16:34+08:00 commit 1b5dc17 gpu 3: vstitch.py 2 --env antmaze-medium-navigate-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_ant --step 300000 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000 --episodes 1 --cutoff 50 --skip_diag --arms vmap --curve 20 --tag _curve_ant
+2026-12-24 15:17:16.608733: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 15:17:16.608830: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 15:17:16.608880: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+agents and coverage ready (98s), centralised reference found
+2026-12-24 15:18:21.840032: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 15:18:27.425488: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.58 of pairs
+tables ready (217s): Z 1500 B 300, finite D0 0.40 Dst 1.00
+one-hop network (server) fitted; fleet table has 738013 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 4.353986649636468}
+networks fitted (529s)
+one_hop_D0 {'finite_share': 0.19116052060737526, 'spearman': 0.3959019263979971, 'by_goal_quadrant': [0.28431630540958125, 0.3034821776510472, 0.5194877688855446, 0.4205911459859484]}
+chained_table {'finite_share': 1.0, 'spearman': 0.683364888296483, 'by_goal_quadrant': [0.6434859118213109, 0.6190138870037222, 0.6988231615495847, 0.7574077066486743]}
+chained_network {'finite_share': 1.0, 'spearman': 0.6864261796416568, 'by_goal_quadrant': [0.6502112962820022, 0.6222555855142887, 0.7000745275540664, 0.7577357240789178]}
+centralised_value {'finite_share': 1.0, 'spearman': 0.713356941599315, 'by_goal_quadrant': [0.6945697758032524, 0.7051508989492635, 0.7380331857029968, 0.7288650668460747]}
+centralised_chained_table {'finite_share': 1.0, 'spearman': 0.7389591669884225, 'by_goal_quadrant': [0.7023199810727961, 0.7282208832333577, 0.7618643477384142, 0.763879663454282]}
+centralised_vcfit_network {'finite_share': 1.0, 'spearman': 0.7156468539883486, 'by_goal_quadrant': [0.674995840376972, 0.716838756317763, 0.75218618949337, 0.7266393346523837]}
+centralised_vcstitch_network {'finite_share': 1.0, 'spearman': 0.7399217431158247, 'by_goal_quadrant': [0.7040763235965165, 0.7294200115990424, 0.7639739062762898, 0.7639353333931317]}
+value map: 1800 nodes, 112636 table edges, 125663 edges with the one-hop network, cutoff 50.0, network edges within 9.07 channel units
+2026-12-24 15:25:38.103019: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  curve goal [19.899999618530273, 20.600000381469727] (task 1): 1766 reachable nodes, hops 1..9
+  curve goal [20.0, -0.20000000298023224] (task 2): 1766 reachable nodes, hops 1..12
+  curve goal [4.699999809265137, 11.399999618530273] (task 3): 1766 reachable nodes, hops 1..8
+  curve goal [-0.20000000298023224, 19.299999237060547] (task 4): 1766 reachable nodes, hops 1..8
+  curve goal [0.699999988079071, 0.4000000059604645] (task 5): 1766 reachable nodes, hops 1..8
+  curve goal [4.699999809265137, 2.4000000953674316] (task 0): 1766 reachable nodes, hops 1..7
+  curve goal [19.0, 11.800000190734863] (task 0): 1766 reachable nodes, hops 1..7
+Traceback (most recent call last):
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 322, in <module>
+    G_ = np.repeat(g[None], len(sub_), 0).astype(np.float32); pooled_ = val('c', NP[sub_], G_) if CEN is not None else np.full(len(sub_), np.nan); far_ = np.asarray(gnet.apply(NETS['vstitch'], np.concatenate([sc(NP[sub_]), sc(G_)], 1))) * 100
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 36, in val
+    ag, lf = (CEN, LIFTC) if k == 'c' else (AG[k], LIFT[k]); return steps(ag, lf(X), lf(Y))
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 32, in lift
+    X = np.asarray(X, np.float32); S_ = P[tree.query(X, k=rank + 1)[1].reshape(len(X), -1)[:, rank]].copy(); S_[:, :2] = X; return S_.astype(np.float32)
+ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+end 2026-12-24T15:25:53+08:00

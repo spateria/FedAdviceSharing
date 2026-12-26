@@ -1,0 +1,18 @@
+start 2026-12-16T11:18:46+08:00
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 266}
+abstract graph sizes [{'nodes': 27, 'edges': 48, 'radius': 7.768918037414551, 'scale': 1.6089756565587252}, {'nodes': 22, 'edges': 43, 'radius': 7.395298957824707, 'scale': 1.6902629726380687}, {'nodes': 23, 'edges': 39, 'radius': 7.923213958740234, 'scale': 1.5776426163793082}, {'nodes': 25, 'edges': 42, 'radius': 7.5203633308410645, 'scale': 1.6621537351443394}] merged [{'nodes': 37, 'edges': 58}, {'nodes': 37, 'edges': 58}, {'nodes': 37, 'edges': 58}, {'nodes': 37, 'edges': 58}]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 17 of which folds (>4 units apart) 0
+agent 0 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (225s)
+agent 0 agraph_local 0.18 [0.0, 0.0, 0.3, 0.0, 0.6] ep_len [1000, 1000, 733, 1000, 486] nopath 0 (193s)
+agent 0 agraph_merged 0.16 [0.0, 0.0, 0.0, 0.0, 0.8] ep_len [1000, 1000, 1000, 1000, 323] nopath 0 (197s)
+agent 1 own_high 0.08 [0.0, 0.4, 0.0, 0.0, 0.0] ep_len [1000, 666, 1000, 1000, 1000] nopath 0 (213s)
+agent 1 agraph_local 0.20 [0.0, 0.0, 1.0, 0.0, 0.0] ep_len [1000, 1000, 123, 1000, 1000] nopath 0 (196s)
+agent 1 agraph_merged 0.28 [0.0, 0.0, 0.9, 0.0, 0.5] ep_len [1000, 1000, 199, 1000, 624] nopath 0 (182s)
+agent 2 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (227s)
+agent 2 agraph_local 0.10 [0.0, 0.0, 0.5, 0.0, 0.0] ep_len [1000, 1000, 553, 1000, 1000] nopath 0 (217s)
+agent 2 agraph_merged 0.16 [0.0, 0.0, 0.8, 0.0, 0.0] ep_len [1000, 1000, 294, 1000, 1000] nopath 0 (204s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (228s)
+agent 3 agraph_local 0.26 [1.0, 0.0, 0.3, 0.0, 0.0] ep_len [226, 1000, 733, 1000, 1000] nopath 0 (189s)
+agent 3 agraph_merged 0.42 [0.0, 0.7, 0.9, 0.5, 0.0] ep_len [1000, 438, 213, 611, 1000] nopath 0 (155s)
+DONE
+EVAL DONE 2026-12-16T12:01:58+08:00

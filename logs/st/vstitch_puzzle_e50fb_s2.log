@@ -1,0 +1,28 @@
+start 2026-12-21T17:37:42+08:00 commit 04ea0f0 seed 2 gpu 2: vstitch_puzzle.py 2 --readout nearest --reach_mult 2.0 --hop_fallback --episodes 50 --arms vstitch --tag _e50fb
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (19s): covered configurations per agent [256, 336, 336, 256], union 512, >=2 agents 420; median steps between light changes 32, reach 64
+tables ready (62s): Z 512 B 420, finite D0 0.78 Dst 1.00; centralised Dc0 1.00
+networks fitted (120s)
+one_hop_D0 {'finite_share': 0.7101407992186864, 'spearman_cross_band': 0.9337988591324343}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.905859285059755}
+centralised_value {'finite_share': 1.0, 'spearman_cross_band': 0.9457694748839353}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.949895152262068}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9217001366341905}
+vcfit_network {'finite_share': 1.0, 'spearman_cross_band': 0.9587485819867916}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9638452287688285}
+2026-12-21 17:40:41.763617: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:40:58.967121: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:42:33.412620: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:45:28.050712: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:46:48.232011: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+pick check _candidates {'n_cand': 10.239583333333334, 'one_press_share': 0.7196242483007188, 'true_one_press': 9.0}
+pick check vstitch {'one_press': 0.9427083333333334, 'closer': 0.984375, 'mean_presses': 1.0572916666666667}
+pick check vtable {'one_press': 0.9322916666666666, 'closer': 0.96875, 'mean_presses': 1.0677083333333333}
+pick check vcentral {'one_press': 0.921875, 'closer': 0.9739583333333334, 'mean_presses': 1.078125}
+pick check vcstitch {'one_press': 0.90625, 'closer': 0.9791666666666666, 'mean_presses': 1.09375}
+2026-12-21 17:54:20.157599: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vstitch {'per_agent': [0.792, 0.588, 0.6, 0.616], 'mean': 0.649, 'worst': 0.588, 'per_task': [[0.0, 1.0, 1.0, 1.0, 0.96], [0.0, 1.0, 1.0, 0.94, 0.0], [0.0, 1.0, 1.0, 1.0, 0.0], [0.0, 1.0, 1.0, 0.98, 0.1]]} (2503s)
+DONE

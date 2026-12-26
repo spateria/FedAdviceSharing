@@ -1,0 +1,19 @@
+2026-12-24 01:30:31.251759: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 01:30:31.251886: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 01:30:31.251934: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+agents and coverage ready (29s), centralised reference found
+2026-12-24 01:30:50.019847: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 01:30:51.775688: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.87 of pairs
+tables ready (94s): Z 1500 B 300, finite D0 0.42 Dst 1.00
+one-hop network (server) fitted; fleet table has 615143 pairs <= 90 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 3.4596408057442787}
+networks fitted (170s)
+one_hop_D0 {'finite_share': 0.24100604902897166, 'spearman': 0.8341234251809032, 'by_goal_quadrant': [0.8568810863549712, 0.7956699675795599, 0.8440906166620394, 0.8757603415552989]}
+chained_table {'finite_share': 1.0, 'spearman': 0.905771349254119, 'by_goal_quadrant': [0.890795516666916, 0.8872812996558368, 0.9208534118790267, 0.9386714755886075]}
+chained_network {'finite_share': 1.0, 'spearman': 0.9078361689277973, 'by_goal_quadrant': [0.8908572685373897, 0.8957535828042155, 0.9211506602998633, 0.9390191815641181]}
+centralised_value {'finite_share': 1.0, 'spearman': 0.9021504109167562, 'by_goal_quadrant': [0.916535058707924, 0.9018490089962224, 0.9255741190451955, 0.9397484689839436]}
+centralised_chained_table {'finite_share': 1.0, 'spearman': 0.9231157497798921, 'by_goal_quadrant': [0.9014977202050443, 0.9275113992516064, 0.9267897731698769, 0.9516860245353012]}
+centralised_vcfit_network {'finite_share': 1.0, 'spearman': 0.9039852774277736, 'by_goal_quadrant': [0.9153585032623847, 0.9055420044858133, 0.9267084919170699, 0.9433956385042245]}
+centralised_vcstitch_network {'finite_share': 1.0, 'spearman': 0.9232737696585708, 'by_goal_quadrant': [0.9011068936547251, 0.9275856333617402, 0.9281665005945097, 0.9523514989996027]}
+VMAP_DUMP written subgoal_teaching/results/vstitch/diag/vmap_point_s2.npz

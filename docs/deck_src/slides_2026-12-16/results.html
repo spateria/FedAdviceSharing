@@ -1,0 +1,44 @@
+<section id="results" class="foot tight" data-transition="fade">
+<h2>Results on the point maze and the mixed fleet</h2>
+<div class="row" style="gap:40px; align-items:flex-start">
+<div style="width:1010px; flex:none; display:flex; flex-direction:column; gap:8px">
+<h3 style="font-size:30px">Table 1. What to share: four point agents, one quadrant each</h3>
+<table>
+<tr class="head"><th style="width:42%">Method</th><th style="width:28%">Shared object</th><th style="width:12%">Mean</th><th style="width:18%">Worst agent</th></tr>
+<tr><td>Learn alone (HIQL, Park 2023)</td><td>nothing</td><td>0.10</td><td>0.00</td></tr>
+<tr><td>FedAvg (McMahan 2017)</td><td>all weights</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>PAvg (Jin 2022)</td><td>high-level policy</td><td>0.24</td><td>0.08 to 0.20</td></tr>
+<tr><td>QAvg (Jin 2022)</td><td>value function</td><td>0.07</td><td>0.00</td></tr>
+<tr><td>Shared high level (Hejna 2020, Devin 2017)</td><td>channel-input high level</td><td>0.21</td><td>0.06 to 0.20</td></tr>
+<tr><td>Subgoal advice (Kim 2020)</td><td>subgoal triples</td><td>0.30</td><td>0.00 to 0.30</td></tr>
+<tr><td>State records (after Duan 2026)</td><td>x-y runs, 1.2 MB</td><td>0.41</td><td>0.20 to 0.40</td></tr>
+<tr><td>Own graph, no sharing (SoRB 2019 style)</td><td>nothing</td><td>0.38</td><td>0.20 to 0.40</td></tr>
+<tr><td>All data pooled, one agent (reference)</td><td>all raw data</td><td>0.66</td><td>one agent</td></tr>
+<tr class="ours"><td>Merged grid graph (ours)</td><td>cells, edges</td><td>0.93</td><td>0.80 to 0.98</td></tr>
+<tr class="ours"><td>Merged learned graph (ours)</td><td>nodes, edges, costs</td><td>0.89</td><td>0.56 to 0.80</td></tr>
+</table>
+</div>
+<div class="col" style="gap:8px">
+<h3 style="font-size:30px">Table 2. Does the embodiment matter: two points, two ants</h3>
+<table>
+<tr class="head"><th>Method</th><th>Point 0</th><th>Point 1</th><th>Ant 2</th><th>Ant 3</th><th>Mean</th></tr>
+<tr><td>Learn alone</td><td>0.30</td><td>0.00</td><td>0.15</td><td>0.00</td><td>0.11</td></tr>
+<tr><td>Own graph, no sharing</td><td>0.40</td><td>0.36</td><td>0.19</td><td>0.19</td><td>0.29</td></tr>
+<tr><td>Same embodiment only</td><td>0.52</td><td>0.60</td><td>0.22</td><td>0.27</td><td>0.40</td></tr>
+<tr class="ours"><td>Merged, all four (ours)</td><td>0.99</td><td>0.91</td><td>0.76</td><td>0.76</td><td>0.86</td></tr>
+</table>
+<h3 style="font-size:30px; margin-top:10px">Table 3. Four ants, 300k steps, learned abstraction</h3>
+<table>
+<tr class="head"><th>Method</th><th>Mean</th><th>Worst agent</th></tr>
+<tr><td>Learn alone</td><td>0.15</td><td>0.00</td></tr>
+<tr><td>Own learned graph</td><td>0.33</td><td>0.12 to 0.18</td></tr>
+<tr><td>Merged grid graph</td><td>0.72</td><td>0.62 to 0.64</td></tr>
+<tr><td>Ant on all data (reference)</td><td>0.86 to 0.92</td><td>one agent</td></tr>
+<tr class="ours"><td>Merged learned (ours)</td><td>0.94</td><td>0.88 to 0.96</td></tr>
+</table>
+</div>
+</div>
+<p class="footer">Success: goal-reaching episodes, 5 goals x 10 episodes per agent, 3 seeds; worst agent as a range over seeds. Tables 1 and 2: 100k steps, grid graph. Baselines are our reimplementations; Duan 2026 also averages weights and assumes one body. Pooled-data references have no planner.</p>
+<p class="pnum">10 / 15</p>
+<aside>Table 1 answers what to share: the graph beats every published sharing scheme and pooled raw data. Table 2 answers whether the embodiment matters: ants reach 0.76 from a map drawn mostly by point agents. Table 3: with more training and the learned abstraction, ants beat the ant trained on all the data.</aside>
+</section>

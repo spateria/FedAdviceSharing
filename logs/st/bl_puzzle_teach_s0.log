@@ -1,0 +1,54 @@
+start 2026-12-23T12:14:04+08:00 commit f07b914 gpu 1: pilot.py teach 0 --domain puzzle --env puzzle-3x3-play-v0 --split region --n_traj 1000 --margin 1 --rel_low --steps 200000 --eval_every 200000 --episodes 50 --save --event_eps 0.5 --event_max 50 --obj_local all --out /home/shubhamp/next_work/subgoal_teaching/results/puzzle_rel_ev_ol
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+{'cmd': 'subgoal_teaching/st/pilot.py teach 0 --domain puzzle --env puzzle-3x3-play-v0 --split region --n_traj 1000 --margin 1 --rel_low --steps 200000 --eval_every 200000 --episodes 50 --save --event_eps 0.5 --event_max 50 --obj_local all --out /home/shubhamp/next_work/subgoal_teaching/results/puzzle_rel_ev_ol', 'ogbench_commit': '6eda274', 'start': '2026-12-23T12:14:13', 'args': {'arm': 'teach', 'seed': 0, 'env': 'puzzle-3x3-play-v0', 'n_agents': 4, 'n_traj': 1000, 'steps': 200000, 'eval_every': 200000, 'episodes': 50, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'obj_local': 'all', 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 1.0, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'puzzle', 'regions': 'strips', 'chan': 'objects', 'event_eps': 0.5, 'event_max': 50, 'rep_dim': 0, 'grid': '', 'private_frame': 'none', 'out': '/home/shubhamp/next_work/subgoal_teaching/results/puzzle_rel_ev_ol'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0]], [[0.0, 0.0, 0.0, 0.0, 1.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [-1.0, -0.0, -0.0, -0.0, -0.0]], [[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -1.0], [0.0, 1.0, 0.0, 0.0, 0.0]], [[-0.0, -0.0, -0.0, -1.0, -0.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0]]]}
+event goals: channel moved > 0.5 within 50 steps for 0.55 of the steps, median gap 16 steps
+event goals: channel moved > 0.5 within 50 steps for 0.64 of the steps, median gap 16 steps
+event goals: channel moved > 0.5 within 50 steps for 0.64 of the steps, median gap 16 steps
+event goals: channel moved > 0.5 within 50 steps for 0.55 of the steps, median gap 16 steps
+transitions per agent [492457, 652253, 652435, 500023]
+step 5000 370s value_loss 0.322 pool_accept 1.00
+step 10000 587s value_loss 0.578 pool_accept 1.00
+step 15000 810s value_loss 1.097 pool_accept 1.00
+step 20000 1033s value_loss 1.419 pool_accept 1.00
+step 25000 1257s value_loss 1.179 pool_accept 1.00
+step 30000 1474s value_loss 1.160 pool_accept 1.00
+step 35000 1702s value_loss 1.168 pool_accept 1.00
+step 40000 1930s value_loss 1.359 pool_accept 1.00
+step 45000 2163s value_loss 1.253 pool_accept 1.00
+step 50000 2391s value_loss 1.247 pool_accept 1.00
+step 55000 2625s value_loss 1.267 pool_accept 1.00
+step 60000 2867s value_loss 0.933 pool_accept 1.00
+step 65000 3108s value_loss 1.159 pool_accept 1.00
+step 70000 3344s value_loss 1.186 pool_accept 1.00
+step 75000 3570s value_loss 0.911 pool_accept 1.00
+step 80000 3794s value_loss 1.522 pool_accept 1.00
+step 85000 4022s value_loss 1.101 pool_accept 1.00
+step 90000 4245s value_loss 1.190 pool_accept 1.00
+step 95000 4487s value_loss 1.199 pool_accept 1.00
+step 100000 4715s value_loss 1.006 pool_accept 1.00
+step 105000 4945s value_loss 0.970 pool_accept 1.00
+step 110000 5170s value_loss 0.981 pool_accept 1.00
+step 115000 5391s value_loss 1.023 pool_accept 1.00
+step 120000 5622s value_loss 1.154 pool_accept 1.00
+step 125000 5854s value_loss 0.977 pool_accept 1.00
+step 130000 6068s value_loss 1.205 pool_accept 1.00
+step 135000 6293s value_loss 1.094 pool_accept 1.00
+step 140000 6519s value_loss 0.995 pool_accept 1.00
+step 145000 6757s value_loss 1.021 pool_accept 1.00
+step 150000 6984s value_loss 1.037 pool_accept 1.00
+step 155000 7208s value_loss 1.148 pool_accept 1.00
+step 160000 7424s value_loss 1.010 pool_accept 1.00
+step 165000 7643s value_loss 0.972 pool_accept 1.00
+step 170000 7858s value_loss 0.838 pool_accept 1.00
+step 175000 8067s value_loss 0.912 pool_accept 1.00
+step 180000 8282s value_loss 0.887 pool_accept 1.00
+step 185000 8497s value_loss 0.916 pool_accept 1.00
+step 190000 8714s value_loss 0.879 pool_accept 1.00
+step 195000 8927s value_loss 0.920 pool_accept 1.00
+step 200000 9147s value_loss 1.156 pool_accept 1.00
+EVAL step 200000 per-agent success [0.01, 0.01, 0.0, 0.03] (eval 4146s)
+DONE
+end 2026-12-23T15:56:17+08:00

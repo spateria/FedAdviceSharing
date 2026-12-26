@@ -1,0 +1,30 @@
+start 2026-12-21T17:37:47+08:00 commit 04ea0f0 seed 3 gpu 3: vstitch_puzzle.py 3 --readout nearest --reach_mult 2.0 --hop_fallback --episodes 50 --arms vstitch --tag _e50fb
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (19s): covered configurations per agent [256, 336, 336, 256], union 512, >=2 agents 420; median steps between light changes 32, reach 64
+tables ready (61s): Z 512 B 420, finite D0 0.78 Dst 1.00; centralised Dc0 1.00
+networks fitted (119s)
+one_hop_D0 {'finite_share': 0.7101407992186864, 'spearman_cross_band': 0.9329476345374753}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.9137311373665654}
+centralised_value {'finite_share': 1.0, 'spearman_cross_band': 0.9445662719292789}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.9491447119184917}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9301500815711828}
+vcfit_network {'finite_share': 1.0, 'spearman_cross_band': 0.9588758608298084}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9633034956426101}
+2026-12-21 17:40:41.376214: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:40:43.319841: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:42:21.183941: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:42:40.913319: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:43:11.087646: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:43:35.039793: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:45:19.452499: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 17:46:54.377732: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+pick check _candidates {'n_cand': 10.765625, 'one_press_share': 0.6882914789074087, 'true_one_press': 9.0}
+pick check vstitch {'one_press': 0.9375, 'closer': 0.984375, 'mean_presses': 1.0625}
+pick check vtable {'one_press': 0.9270833333333334, 'closer': 0.984375, 'mean_presses': 1.0729166666666667}
+pick check vcentral {'one_press': 0.9270833333333334, 'closer': 0.9635416666666666, 'mean_presses': 1.0729166666666667}
+pick check vcstitch {'one_press': 0.9427083333333334, 'closer': 0.9739583333333334, 'mean_presses': 1.0572916666666667}
+control vstitch {'per_agent': [0.764, 0.808, 0.992, 0.916], 'mean': 0.87, 'worst': 0.764, 'per_task': [[0.98, 1.0, 0.14, 0.7, 1.0], [1.0, 1.0, 0.04, 1.0, 1.0], [1.0, 1.0, 0.96, 1.0, 1.0], [1.0, 1.0, 0.9, 0.68, 1.0]]} (2117s)
+DONE

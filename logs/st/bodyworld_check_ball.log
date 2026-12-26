@@ -1,0 +1,6 @@
+ball task 1 {'task': 1, 'own': 1.0, 'own_cells': 4, 'other': 0.0, 'other_cells': 10} (8s)
+ball task 2 {'task': 2, 'own': 1.0, 'own_cells': 9, 'other': 0.0, 'other_cells': 17} (18s)
+ball task 3 {'task': 3, 'own': 1.0, 'own_cells': 8, 'other': 0.0, 'other_cells': 4} (26s)
+ball task 4 {'task': 4, 'own': 1.0, 'own_cells': 7, 'other': 0.0, 'other_cells': 5} (35s)
+ball task 5 {'task': 5, 'own': 1.0, 'own_cells': 5, 'other': 1.0, 'other_cells': 5} (37s)
+DONE

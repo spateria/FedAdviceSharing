@@ -1,0 +1,72 @@
+start 2026-12-22T23:42:50+08:00 commit f07b914 gpu 3: vstitch_puzzle_n.py 4 --env puzzle-3x3-play-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/puzzle_rel_ev_ol --cands flips --classes --fit_on onehop --gfeat xor --episodes 50 --arms vstitch,vcstitch,vcentral --tag _p33_e50
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (21s): covered per agent [256, 336, 336, 256], union 512 of 512, >=2 agents 420; median light-change gap 32, reach 64
+flip basis rank 9 classes 1
+tables ready (62s): Z 512 B 400, finite D0 0.78 Dst 1.00; centralised Dc0 1.00
+networks fitted (139s)
+one_hop_D0 {'finite_share': 0.7124500781385658, 'spearman_cross_band': 0.9343374681924728}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.9101116270218913}
+centralised_one_hop {'finite_share': 1.0, 'spearman_cross_band': 0.9391789053893844}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.9433404739493902}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9733618442979856}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9802721742243152}
+goals [{'task': 1, 'start': 0, 'goal': 427, 'goal_visited': True, 'true_presses': 2}, {'task': 2, 'start': 511, 'goal': 510, 'goal_visited': True, 'true_presses': 5}, {'task': 3, 'start': 186, 'goal': 341, 'goal_visited': True, 'true_presses': 8}, {'task': 4, 'start': 170, 'goal': 511, 'goal_visited': True, 'true_presses': 9}, {'task': 5, 'start': 511, 'goal': 365, 'goal_visited': True, 'true_presses': 7}] 
+goal rank [{'task': 1, 'vstitch': 0.9743103075808109, 'vcentral': 0.8845850026862114}, {'task': 2, 'vstitch': 0.9743103075808109, 'vcentral': 0.8915954655891307}, {'task': 3, 'vstitch': 0.9743103075808109, 'vcentral': 0.8201597585250087}, {'task': 4, 'vstitch': 0.9743103075808109, 'vcentral': 0.8990998376217186}, {'task': 5, 'vstitch': 0.9743103075808109, 'vcentral': 0.8392667305832809}]
+observed light-flip patterns (>=3 events): 9 singles 0
+candidate masks 381
+merged map: 512 boards, 3792 observed transitions
+trace task 1 vstitch presses to goal [2, 1, 0]
+trace task 1 vcentral presses to goal [2, 0]
+2026-12-22 23:45:34.511205: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-22 23:45:38.470237: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 1 vtable presses to goal [2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2]
+trace task 2 vstitch presses to goal [5, 4, 3, 2, 1, 0]
+trace task 2 vcentral presses to goal [5, 0]
+2026-12-22 23:45:50.641486: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-22 23:45:53.914860: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 2 vtable presses to goal [5, 4, 3, 2, 1, 0]
+trace task 3 vstitch presses to goal [8, 7, 6, 5, 4, 3, 2, 0]
+trace task 3 vcentral presses to goal [8, 7, 6, 5, 4, 3, 2, 1, 0]
+2026-12-22 23:46:05.659841: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 3 vtable presses to goal [8, 7, 5, 4, 3, 2, 1, 0]
+2026-12-22 23:46:10.787163: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 4 vstitch presses to goal [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+trace task 4 vcentral presses to goal [9, 5, 3, 2, 1, 0]
+trace task 4 vtable presses to goal [9, 7, 6, 4, 3, 2, 1, 0]
+trace task 5 vstitch presses to goal [7, 6, 5, 4, 3, 2, 0]
+trace task 5 vcentral presses to goal [7, 6, 5, 4, 0]
+trace task 5 vtable presses to goal [7, 6, 5, 4, 3, 2, 0]
+2026-12-23 00:06:41.327400: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vstitch {'per_agent': [0.764, 0.608, 0.64, 0.596], 'mean': 0.652, 'worst': 0.596, 'per_task': [[1.0, 1.0, 0.78, 1.0, 0.04], [1.0, 1.0, 0.02, 1.0, 0.02], [1.0, 0.94, 0.0, 1.0, 0.26], [1.0, 1.0, 0.0, 0.98, 0.0]]} (3742s)
+2026-12-23 00:45:16.187720: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:20.142550: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:22.101518: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:26.319540: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:28.299418: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:31.018681: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:33.487158: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:35.406561: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:45.234077: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:47.643981: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:53.384974: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:55.164714: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:45:57.749767: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:46:01.696492: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:46:11.002896: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:46:17.007968: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:46:42.645633: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:46:54.446730: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:46:59.261864: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:47:07.882989: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:47:11.625444: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:47:18.834517: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:47:40.855534: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:48:16.195007: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 00:53:03.557737: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vcstitch {'per_agent': [0.992, 0.964, 0.984, 0.992], 'mean': 0.983, 'worst': 0.964, 'per_task': [[0.98, 1.0, 1.0, 0.98, 1.0], [0.96, 0.96, 0.98, 1.0, 0.92], [0.94, 1.0, 1.0, 1.0, 0.98], [0.98, 1.0, 1.0, 1.0, 0.98]]} (5316s)
+control vcentral {'per_agent': [0.852, 0.808, 0.868, 0.828], 'mean': 0.839, 'worst': 0.808, 'per_task': [[0.94, 0.9, 0.86, 0.74, 0.82], [0.88, 0.84, 0.76, 0.76, 0.8], [0.9, 0.94, 0.82, 0.84, 0.84], [0.86, 0.78, 0.82, 0.84, 0.84]]} (7725s)
+DONE
+end 2026-12-23T01:51:41+08:00

@@ -1,0 +1,20 @@
+start 2026-12-17T13:59:34+08:00 commit 4cc55f4: point dup_r extra=0:clean:0,0:clean:0,1:clean:0,1:clean:0,2:clean:0,3:clean:0 reliable=0.35
+ERROR:2026-12-17 13:59:36,843:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+extra senders ['0:clean:0', '0:clean:0', '1:clean:0', '1:clean:0', '2:clean:0', '3:clean:0'] [{'nodes': 21, 'edges': 34, 'fake': 0, 'radius': 1.876108169555664}, {'nodes': 20, 'edges': 31, 'fake': 0, 'radius': 1.8634488582611084}, {'nodes': 18, 'edges': 25, 'fake': 0, 'radius': 1.8492457866668701}, {'nodes': 19, 'edges': 30, 'fake': 0, 'radius': 1.8284434080123901}, {'nodes': 21, 'edges': 32, 'fake': 0, 'radius': 1.859261393547058}, {'nodes': 22, 'edges': 30, 'fake': 0, 'radius': 1.8504321575164795}] | audit {'rate': [0.0, 0.0, 0.25, 0.2, 0.045454545454545456, 0.17391304347826086, 0.0, 0.1111111111111111, 0.16666666666666666, 0.058823529411764705], 'untrusted': [False, False, False, False, False, False, False, False, False, False], 'edges_before': 69, 'dropped': 0, 'dropped_fake': 0, 'dropped_real': 0, 'kept_fake': 0, 'kept_real': 69, 'unsupported_nodes': 2}
+graph sizes [{'nodes': 33, 'edges': 71}, {'nodes': 31, 'edges': 70}, {'nodes': 37, 'edges': 81}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 260}
+abstract graph sizes [{'nodes': 20, 'edges': 28, 'radius': 1.8638948202133179, 'scale': 6.706387004482049}, {'nodes': 20, 'edges': 31, 'radius': 1.8541338443756104, 'scale': 6.741692374538065}, {'nodes': 23, 'edges': 33, 'radius': 1.8513360023498535, 'scale': 6.751880795346749}, {'nodes': 21, 'edges': 33, 'radius': 1.8595982789993286, 'scale': 6.721881893075527}] merged [{'nodes': 40, 'edges': 69}, {'nodes': 40, 'edges': 69}, {'nodes': 40, 'edges': 69}, {'nodes': 40, 'edges': 69}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 15 of which folds (>4 units apart) 0
+agent 0 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [191, 161, 103, 158, 130] nopath 0 (4s)
+agent 1 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [160, 160, 102, 184, 160] nopath 0 (4s)
+agent 2 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [164, 160, 116, 159, 140] nopath 0 (4s)
+agent 3 agraph_merged 0.94 [1.0, 1.0, 1.0, 1.0, 0.7] ep_len [184, 176, 99, 171, 389] nopath 0 (5s)
+DONE
+end 2026-12-17T14:00:09+08:00

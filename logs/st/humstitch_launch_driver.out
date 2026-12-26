@@ -1,0 +1,10 @@
+dataset ready 2026-12-24T12:18:54+08:00
+navigate transitions 2001000 trajectories 1000 mean length 2001 extent [-1.9328614 -1.9256343] [21.935333 21.927746]
+stitch    transitions 2005000 trajectories 5000 mean length 401 extent [-1.9275615 -1.9285839] [21.934195 21.932863]
+n_traj 1996 (navigate 400)
+ant-stitch training done, starting 2026-12-24T14:24:06+08:00
+ALL DONE 2026-12-24T18:50:02+08:00
+TRAINING DONE 2026-12-24T18:50:02+08:00
+MAP EVALS DONE 2026-12-24T21:47:30+08:00
+ALL DONE 2026-12-24T22:00:05+08:00
+ALL DONE 2026-12-24T22:00:05+08:00

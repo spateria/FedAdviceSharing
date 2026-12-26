@@ -1,0 +1,12 @@
+start 2026-12-16T02:42:44+08:00 commit 114a72c seed 2: subgoal_teaching/results/region_rel_mixed 2 300000 --rel_low --agents subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:0:100000,subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:1:100000,subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:2:300000,subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:3:300000 --arms agraph_local,agraph_merged --n_traj_agents 400,400,400,100
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 78}, {'nodes': 35, 'edges': 69}] merged {'nodes': 104, 'edges': 253}
+abstract graph sizes [{'nodes': 25, 'edges': 43, 'radius': 1.8691548109054565, 'scale': 6.687514553138992}, {'nodes': 25, 'edges': 42, 'radius': 1.8349841833114624, 'scale': 6.812047816914781}, {'nodes': 66, 'edges': 149, 'radius': 1.1906377077102661, 'scale': 10.49857561124865}, {'nodes': 41, 'edges': 82, 'radius': 1.306938886642456, 'scale': 9.564333977476691}] merged [{'nodes': 53, 'edges': 91}, {'nodes': 53, 'edges': 91}, {'nodes': 53, 'edges': 91}, {'nodes': 53, 'edges': 91}]
+agent 0 agraph_local 0.42 [0.0, 0.6, 0.5, 0.0, 1.0] ep_len [1000, 491, 549, 1000, 124] nopath 0 (104s)
+agent 0 agraph_merged 0.80 [0.0, 1.0, 1.0, 1.0, 1.0] ep_len [1000, 174, 93, 164, 133] nopath 0 (50s)
+agent 1 agraph_local 0.46 [1.0, 1.0, 0.3, 0.0, 0.0] ep_len [156, 158, 744, 1000, 1000] nopath 0 (99s)
+agent 1 agraph_merged 0.82 [1.0, 1.0, 0.1, 1.0, 1.0] ep_len [175, 177, 912, 244, 161] nopath 0 (54s)
+agent 2 agraph_local 0.40 [0.0, 0.2, 0.9, 0.0, 0.9] ep_len [1000, 897, 292, 1000, 475] nopath 0 (132s)
+agent 2 agraph_merged 0.94 [1.0, 0.7, 1.0, 1.0, 1.0] ep_len [367, 534, 194, 295, 251] nopath 5 (59s)
+agent 3 agraph_local 0.30 [0.0, 0.0, 0.6, 0.9, 0.0] ep_len [1000, 1000, 586, 402, 1000] nopath 0 (147s)
+agent 3 agraph_merged 0.92 [0.9, 0.9, 0.9, 1.0, 0.9] ep_len [414, 339, 259, 269, 316] nopath 0 (59s)
+DONE

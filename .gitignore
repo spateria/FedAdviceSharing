@@ -1,9 +1,18 @@
-ext/
-data/
+# other projects and raw archives (not SMU research of this repo)
+archives/
+FL_TS/
+FL_TS_bkp/
+# git worktrees of subgoal_teaching: their content is on the branches ogfleet, doors, possible-only, withhold
+ogfleet/
+ogfleet_bit/
+ogfleet_doors/
+ogfleet_withhold/
+# nested repositories: imported by subtree merge, see README.md; do not add as gitlinks
+subgoal_teaching/
+fed_growth/
+# build intermediates and caches
+docs/paper/build_tex/
+docs/paper/build/
 __pycache__/
-results/timing/
-# model checkpoints, graph dumps and pickles stay on the server (about 40 GB); JSON and CSV results are tracked
-results/**/*.msgpack
-results/**/*.npz
-results/**/*.pkl
-results/**/*.pt
+*.pyc
+.claude/

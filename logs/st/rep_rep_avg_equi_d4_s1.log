@@ -1,0 +1,29 @@
+start 2026-12-16T09:59:55+08:00 commit cd3c701 flags --equi 1.0
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 1 --split region --n_traj 400 --rep_dim 4 --equi 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d4', 'ogbench_commit': '6eda274', 'start': '2026-12-16T09:59:58', 'args': {'arm': 'rep_avg', 'seed': 1, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'equi': 1.0, 'iso': 0.0, 'metric': False, 'rep_dim': 4, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d4'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [156530, 155416, 123561, 151976]
+step 5000 266s value_loss 40.451
+step 10000 443s value_loss 26.969
+step 15000 621s value_loss 41.843
+step 20000 798s value_loss 32.990
+EVAL step 20000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 257s)
+step 25000 1229s value_loss 25.626
+step 30000 1406s value_loss 24.386
+step 35000 1583s value_loss 18.947
+step 40000 1737s value_loss 16.056
+EVAL step 40000 per-agent success [0.02, 0.0, 0.0, 0.0] (eval 299s)
+step 45000 2213s value_loss 14.896
+step 50000 2390s value_loss 12.058
+step 55000 2568s value_loss 13.710
+step 60000 2679s value_loss 11.001
+EVAL step 60000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 378s)
+step 65000 3234s value_loss 10.299
+step 70000 3411s value_loss 9.064
+step 75000 3548s value_loss 8.410
+step 80000 3626s value_loss 7.400
+EVAL step 80000 per-agent success [0.14, 0.0, 0.0, 0.0] (eval 392s)
+step 85000 4196s value_loss 5.104
+step 90000 4371s value_loss 8.034
+step 95000 4474s value_loss 6.444
+step 100000 4553s value_loss 7.923
+EVAL step 100000 per-agent success [0.06, 0.0, 0.04, 0.0] (eval 209s)
+DONE

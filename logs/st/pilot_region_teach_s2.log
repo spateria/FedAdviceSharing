@@ -1,0 +1,28 @@
+{'cmd': 'st/pilot.py teach 2 --split region --n_traj 400 --steps 100000 --eval_every 20000 --out /home/shubhamp/fl_work/subgoal_teaching/results/region', 'ogbench_commit': '6eda274', 'start': '2026-12-14T11:58:34', 'args': {'arm': 'teach', 'seed': 2, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': False, 'split': 'region', 'margin': 2.0, 'min_run': 20, 'out': '/home/shubhamp/fl_work/subgoal_teaching/results/region'}, 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [150215, 162732, 121420, 153547]
+step 5000 562s value_loss 0.248 pool_accept 1.00
+step 10000 1027s value_loss 0.563 pool_accept 0.98
+step 15000 1493s value_loss 0.886 pool_accept 0.98
+step 20000 1957s value_loss 1.133 pool_accept 0.99
+EVAL step 20000 per-agent success [0.24, 0.0, 0.04, 0.02] (eval 564s)
+step 25000 2809s value_loss 1.324 pool_accept 0.99
+step 30000 3113s value_loss 1.201 pool_accept 0.99
+step 35000 3415s value_loss 1.254 pool_accept 0.98
+step 40000 3579s value_loss 1.292 pool_accept 0.98
+EVAL step 40000 per-agent success [0.18, 0.0, 0.1, 0.04] (eval 2445s)
+step 45000 6527s value_loss 1.247 pool_accept 0.99
+step 50000 7070s value_loss 1.130 pool_accept 0.99
+step 55000 7604s value_loss 1.310 pool_accept 0.99
+step 60000 7990s value_loss 1.393 pool_accept 0.99
+EVAL step 60000 per-agent success [0.18, 0.0, 0.1, 0.0] (eval 2726s)
+step 65000 11245s value_loss 1.319 pool_accept 0.99
+step 70000 11787s value_loss 1.117 pool_accept 0.99
+step 75000 12297s value_loss 1.366 pool_accept 0.98
+step 80000 12660s value_loss 1.268 pool_accept 1.00
+EVAL step 80000 per-agent success [0.22, 0.08, 0.06, 0.02] (eval 2619s)
+step 85000 15818s value_loss 1.294 pool_accept 0.99
+step 90000 16365s value_loss 1.364 pool_accept 0.99
+step 95000 16882s value_loss 1.405 pool_accept 0.99
+step 100000 17277s value_loss 1.197 pool_accept 0.99
+EVAL step 100000 per-agent success [0.12, 0.0, 0.08, 0.0] (eval 2540s)
+DONE

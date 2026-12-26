@@ -1,0 +1,29 @@
+start 2026-12-16T08:07:55+08:00 commit ec24af2
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 0 --split region --n_traj 400 --rep_dim 4 --iso 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d4', 'ogbench_commit': '6eda274', 'start': '2026-12-16T08:07:57', 'args': {'arm': 'rep_avg', 'seed': 0, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'iso': 1.0, 'metric': False, 'rep_dim': 4, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_iso_d4'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [161290, 160026, 122754, 151267]
+step 5000 283s value_loss 43.438
+step 10000 478s value_loss 23.311
+step 15000 671s value_loss 14.012
+step 20000 865s value_loss 14.448
+EVAL step 20000 per-agent success [0.16, 0.02, 0.04, 0.0] (eval 225s)
+step 25000 1244s value_loss 15.389
+step 30000 1437s value_loss 11.760
+step 35000 1630s value_loss 13.440
+step 40000 1824s value_loss 10.774
+EVAL step 40000 per-agent success [0.0, 0.0, 0.12, 0.0] (eval 274s)
+step 45000 2242s value_loss 8.788
+step 50000 2436s value_loss 9.785
+step 55000 2629s value_loss 9.116
+step 60000 2821s value_loss 8.585
+EVAL step 60000 per-agent success [0.0, 0.0, 0.2, 0.0] (eval 296s)
+step 65000 3263s value_loss 8.788
+step 70000 3456s value_loss 7.311
+step 75000 3650s value_loss 6.909
+step 80000 3811s value_loss 6.836
+EVAL step 80000 per-agent success [0.0, 0.0, 0.16, 0.0] (eval 295s)
+step 85000 4252s value_loss 6.467
+step 90000 4445s value_loss 5.749
+step 95000 4638s value_loss 5.088
+step 100000 4790s value_loss 4.863
+EVAL step 100000 per-agent success [0.12, 0.0, 0.14, 0.0] (eval 247s)
+DONE

@@ -1,0 +1,3 @@
+{'cmd': 'fgt/tune_m1.py /home/shubhamp/fl_work/fed_growth slow_speed_joins 0 0.05 1500 10', 'commit': 'f032e78', 'start': '2026-12-14T11:41:59'}
+slow_speed_joins_s0_lr0.05_r1500_ls10_k8: M1 0.0520 (worst site 0.279) central 0.0055 [1927s]
+DONE

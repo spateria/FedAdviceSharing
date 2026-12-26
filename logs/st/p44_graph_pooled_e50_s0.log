@@ -1,0 +1,28 @@
+start 2026-12-22T12:35:52+08:00 commit 0f50693 seed 0: --agents subgoal_teaching/results/puzzle44_rel_ev_ol:puzzle-4x4-play-v0:0:200000 --arm_prefix pooled --n_agents 1 --margin 100 --arms own_high,direct,agraph_local
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+graph sizes [{'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 23400, 'edges': 2415, 'radius': 0.8, 'scale': 12.5}] merged [{'nodes': 23400, 'edges': 2415}] parts before/after bridge [20985] [20985] bridge edges [0]
+local fold nodes per agent [0] | merged nodes shared by >=2 agents 0 of which folds (>4 units apart) 0
+  agent 0 task 1 0.02 (50 episodes)
+  agent 0 task 2 0.00 (50 episodes)
+  agent 0 task 3 0.00 (50 episodes)
+  agent 0 task 4 0.00 (50 episodes)
+  agent 0 task 5 0.00 (50 episodes)
+agent 0 own_high 0.00 [0.02, 0.0, 0.0, 0.0, 0.0] ep_len [498, 500, 500, 500, 500] nopath 0 (861s)
+  agent 0 task 1 0.00 (50 episodes)
+  agent 0 task 2 0.00 (50 episodes)
+  agent 0 task 3 0.00 (50 episodes)
+  agent 0 task 4 0.00 (50 episodes)
+  agent 0 task 5 0.00 (50 episodes)
+agent 0 direct 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [500, 500, 500, 500, 500] nopath 0 (820s)
+  agent 0 task 1 0.00 (50 episodes)
+  agent 0 task 2 0.00 (50 episodes)
+  agent 0 task 3 0.00 (50 episodes)
+  agent 0 task 4 0.00 (50 episodes)
+  agent 0 task 5 0.00 (50 episodes)
+agent 0 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [500, 500, 500, 500, 500] nopath 122246 (1117s)
+DONE
+end 2026-12-22T13:47:25+08:00

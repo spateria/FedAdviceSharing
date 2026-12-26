@@ -1,0 +1,8 @@
+start 2026-12-17T17:36:55+08:00 commit d9e6510: scene_stock.py pooled 1
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+{'cmd': 'subgoal_teaching/st/scene_stock.py pooled 1 --steps 1000000 --eval_every 100000 --episodes 20 --margin 0.5 --out subgoal_teaching/results/scene_stock', 'commit': '6ef6ae3', 'start': '2026-12-17T17:37:00', 'args': {'arm': 'pooled', 'seed': 1, 'env': 'scene-play-v0', 'steps': 1000000, 'eval_every': 100000, 'episodes': 20, 'n_traj': 0, 'margin': 0.5, 'min_run': 20, 'out': 'subgoal_teaching/results/scene_stock'}, 'n_runs': 123, 'n_steps': 999918, 'n_source_steps': 1001000, 'evals': []}
+step 5000 75s value_loss 0.232 low_actor_loss 104.336
+end 2026-12-17T17:38:25+08:00

@@ -1,0 +1,15 @@
+<section id="world-model" class="alt" style="gap:28px" data-transition="fade">
+<h2>The shared object: an abstract world model</h2>
+<p><b>Definition.</b> An abstract world model is M = (Z, T, c). Z is a set of abstract states that every agent can map its own observations into. T says which abstract states can be reached from which. c is the cost of each such move, counted in low-level steps.</p>
+<p><b>Shared and private.</b> M is what the agents share. Each agent keeps private its map into Z and the controller that realises a move in its own action space.</p>
+<p><b>Server rule, in general.</b> Each agent sends its local M with a measure of how much experience supports each part. The server merges the local models over Z, trusting each agent where it has experience. The rows below are cases of this rule.</p>
+<table>
+<tr class="head"><th style="width:16%">Instantiation</th><th style="width:28%">Subgoal graph: spatial navigation, the early test environment</th><th style="width:27%">Factored model: manipulation</th><th style="width:29%">Parametric model: learned Z</th></tr>
+<tr><td><b>Abstract state Z</b></td><td>a node: a region of positions of radius r</td><td>a setting of object variables: drawer, window, buttons, cube place</td><td>a latent vector</td></tr>
+<tr><td><b>Transition T, cost c</b></td><td>an edge with a step cost, from observed moves</td><td>an effect rule per object: which variable changes, at what cost</td><td>a network T(z, w) giving the next z and a cost</td></tr>
+<tr><td><b>Server merge</b></td><td>union; nodes within r merge; cheapest edge kept</td><td>union of rules, object by object</td><td>averaging or distillation over rounds; one shape for all agents, since Z is common</td></tr>
+<tr class="ours"><td>Status</td><td>measured; the rest of this deck</td><td>planned: OGBench scene, agents split by object</td><td>tested on same-sensor agents: fold-free latent, 0.49 of 0.89</td></tr>
+</table>
+<p class="pnum">4 / 15</p>
+<aside>Define the shared object before the system. An abstract world model is a transition model one level above each agent's own states and actions. The subgoal graph is one instantiation of it, the one that fits spatial navigation, which is our early test environment. A graph lists the abstract states one by one, so it suits a maze. With several objects the count multiplies, so manipulation needs a factored or parametric form. The parametric form is where iterative federated learning returns: the model has one shape for every agent, so it can be averaged, but disjoint coverage may still break averaging. That is an open question.</aside>
+</section>

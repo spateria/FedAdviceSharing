@@ -1,0 +1,6 @@
+ant task 1 {'task': 1, 'own': 0.85, 'own_cells': 10, 'other': 0.05, 'other_cells': 4} (29s)
+ant task 2 {'task': 2, 'own': 0.9, 'own_cells': 17, 'other': 0.0, 'other_cells': 9} (61s)
+ant task 3 {'task': 3, 'own': 0.95, 'own_cells': 4, 'other': 0.0, 'other_cells': 8} (85s)
+ant task 4 {'task': 4, 'own': 1.0, 'own_cells': 5, 'other': 0.0, 'other_cells': 7} (110s)
+ant task 5 {'task': 5, 'own': 1.0, 'own_cells': 5, 'other': 1.0, 'other_cells': 5} (116s)
+DONE

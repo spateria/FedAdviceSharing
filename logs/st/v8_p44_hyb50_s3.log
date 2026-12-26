@@ -1,0 +1,51 @@
+start 2026-12-23T19:33:21+08:00 commit f07b914 gpu 0: vstitch_puzzle_n.py 3 --env puzzle-4x4-play-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/puzzle44_rel_ev_ol --cands flips --classes --fit_on onehop --gfeat xor --episodes 50 --arms vhybrid --tag _p44_hyb50
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (23s): covered per agent [9343, 11378, 12581, 13752], union 23228 of 65536, >=2 agents 15353; median light-change gap 33, reach 66
+flip basis rank 12 classes 16
+tables ready (57s): Z 1500 B 400, finite D0 0.04 Dst 0.06; centralised Dc0 0.06
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 24.092890702383663, 'rmse_central_table': 38.24650421261726}
+networks fitted (158s)
+one_hop_D0 {'finite_share': 0.550665054413543, 'spearman_cross_band': 0.5103488250063898}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.2182181783068781}
+centralised_one_hop {'finite_share': 1.0, 'spearman_cross_band': 0.7537103850802839}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.7542052640515464}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.667649346211727}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.830537529437661}
+goals [{'task': 1, 'start': 0, 'goal': 65535, 'goal_visited': False, 'true_presses': 4}, {'task': 2, 'start': 65535, 'goal': 63903, 'goal_visited': True, 'true_presses': 6}, {'task': 3, 'start': 32769, 'goal': 23130, 'goal_visited': False, 'true_presses': 6}, {'task': 4, 'start': 39321, 'goal': 0, 'goal_visited': False, 'true_presses': 6}, {'task': 5, 'start': 6218, 'goal': 0, 'goal_visited': False, 'true_presses': 7}] 
+goal rank [{'task': 1, 'vstitch': 0.7187081642072751, 'vcentral': 0.7355960679971836}, {'task': 2, 'vstitch': 0.684789815639559, 'vcentral': 0.6815542664615626}, {'task': 3, 'vstitch': 0.7444702140059921, 'vcentral': 0.69493831473768}, {'task': 4, 'vstitch': 0.6487302689571909, 'vcentral': 0.37489231498160114}, {'task': 5, 'vstitch': 0.6487302689571909, 'vcentral': 0.4334645168299734}]
+observed light-flip patterns (>=3 events): 16 singles 0
+candidate masks 3523
+merged map: 22714 boards, 25162 observed transitions
+2026-12-23 19:36:11.232429: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 1 vstitch presses to goal [4, 3, 2, 1, 0]
+trace task 1 vcentral presses to goal [4, 3, 2, 1, 1, 0]
+trace task 1 vtable presses to goal [4, 3, 4, 5, 4, 5, 4, 3, 4, 5, 6, 5, 6, 5, 6, 5, 6]
+trace task 1 vhybrid presses to goal [4, 3, 2, 1, 0]
+2026-12-23 19:36:30.117081: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 2 vstitch presses to goal [6, 5, 3, 2, 1, 0]
+trace task 2 vcentral presses to goal [6, 1, 0]
+trace task 2 vtable presses to goal [6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6]
+trace task 2 vhybrid presses to goal [6, 5, 3, 2, 1, 0]
+2026-12-23 19:36:38.749705: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 3 vstitch presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 3 vcentral presses to goal [6, 5, 4, 2, 1, 1, 0]
+trace task 3 vtable presses to goal [6, 5, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4]
+trace task 3 vhybrid presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 4 vstitch presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 4 vcentral presses to goal [6, 4, 3, 2, 1, 0]
+trace task 4 vtable presses to goal [6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6]
+trace task 4 vhybrid presses to goal [6, 5, 4, 3, 2, 1, 0]
+2026-12-23 19:36:56.322456: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 19:36:59.683695: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+trace task 5 vstitch presses to goal [7, 6, 5, 6, 5, 4, 3, 2, 1, 0]
+trace task 5 vcentral presses to goal [7, 3, 2, 0]
+trace task 5 vtable presses to goal [7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7]
+trace task 5 vhybrid presses to goal [7, 6, 5, 6, 5, 4, 3, 2, 1, 0]
+2026-12-23 19:37:54.133733: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-23 19:54:09.812923: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vhybrid {'per_agent': [1.0, 0.896, 0.732, 0.8], 'mean': 0.857, 'worst': 0.732, 'per_task': [[1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 0.48, 1.0, 1.0, 1.0], [0.68, 0.88, 0.98, 1.0, 0.12], [1.0, 0.0, 1.0, 1.0, 1.0]]} (2932s)
+DONE
+end 2026-12-23T20:22:19+08:00

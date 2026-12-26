@@ -1,0 +1,30 @@
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 79}, {'nodes': 35, 'edges': 77}] merged {'nodes': 104, 'edges': 260}
+abstract graph sizes [{'nodes': 23, 'edges': 36, 'radius': 1.867881178855896}, {'nodes': 23, 'edges': 37, 'radius': 1.8436894416809082}, {'nodes': 58, 'edges': 121, 'radius': 1.2662993669509888}, {'nodes': 46, 'edges': 94, 'radius': 1.3955447673797607}] merged {'nodes': 65, 'edges': 121}
+agent 0 own_high 0.20 [0.0, 0.0, 0.0, 0.0, 1.0] ep_len [1000, 1000, 1000, 1000, 132] nopath 0 (55s)
+agent 0 graph_local 0.40 [0.0, 1.0, 0.0, 0.0, 1.0] ep_len [1000, 141, 1000, 1000, 116] nopath 0 (29s)
+agent 0 graph_samebody 0.60 [1.0, 1.0, 0.0, 0.0, 1.0] ep_len [188, 144, 1000, 1000, 122] nopath 0 (23s)
+agent 0 graph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [193, 157, 92, 150, 122] nopath 0 (6s)
+agent 0 agraph_local 0.36 [0.0, 0.1, 0.7, 0.0, 1.0] ep_len [1000, 914, 365, 1000, 125] nopath 0 (28s)
+agent 0 agraph_samebody 0.54 [1.0, 0.7, 0.0, 0.0, 1.0] ep_len [176, 406, 1000, 1000, 128] nopath 0 (20s)
+agent 0 agraph_merged 0.80 [1.0, 1.0, 0.7, 0.3, 1.0] ep_len [169, 142, 374, 739, 126] nopath 0 (12s)
+agent 1 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (60s)
+agent 1 graph_local 0.40 [1.0, 1.0, 0.0, 0.0, 0.0] ep_len [154, 133, 1000, 1000, 1000] nopath 0 (26s)
+agent 1 graph_samebody 0.60 [1.0, 1.0, 0.0, 0.0, 1.0] ep_len [166, 140, 1000, 1000, 122] nopath 0 (19s)
+agent 1 graph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [165, 148, 109, 164, 122] nopath 0 (5s)
+agent 1 agraph_local 0.40 [1.0, 1.0, 0.0, 0.0, 0.0] ep_len [142, 142, 1000, 1000, 1000] nopath 0 (25s)
+agent 1 agraph_samebody 0.54 [1.0, 0.7, 0.0, 0.0, 1.0] ep_len [162, 406, 1000, 1000, 129] nopath 0 (21s)
+agent 1 agraph_merged 0.62 [1.0, 1.0, 0.0, 0.1, 1.0] ep_len [149, 143, 1000, 915, 128] nopath 0 (17s)
+agent 2 own_high 0.18 [0.0, 0.0, 0.9, 0.0, 0.0] ep_len [1000, 1000, 448, 1000, 1000] nopath 0 (58s)
+agent 2 graph_local 0.18 [0.0, 0.0, 0.6, 0.0, 0.3] ep_len [1000, 1000, 580, 1000, 817] nopath 0 (45s)
+agent 2 graph_samebody 0.34 [0.2, 0.0, 0.4, 0.7, 0.4] ep_len [908, 1000, 691, 651, 765] nopath 0 (39s)
+agent 2 graph_merged 0.66 [0.6, 0.9, 0.4, 0.5, 0.9] ep_len [696, 387, 721, 690, 365] nopath 0 (27s)
+Traceback (most recent call last):
+  File "/home/shubhamp/next_work/subgoal_teaching/st/graph_eval.py", line 81, in <module>
+    t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
+  File "/home/shubhamp/next_work/subgoal_teaching/st/graph_eval.py", line 69, in evaluate
+    w, ok = plan(ob, g); nopath += (not ok); a = low_act(ag, ob, np.asarray(w, np.float32), sk)
+  File "/home/shubhamp/next_work/subgoal_teaching/st/abstract_graph.py", line 62, in plan
+    gk = self.assign(np.asarray(goal_z, np.float32), create=False); k = self.assign(np.asarray(z, np.float32), create=False); D = dist_from(gk)
+  File "/home/shubhamp/next_work/subgoal_teaching/st/abstract_graph.py", line 17, in assign
+    d = np.linalg.norm(self.C - z, axis=1); k = int(d.argmin())
+ValueError: operands could not be broadcast together with shapes (58,2) (29,) 

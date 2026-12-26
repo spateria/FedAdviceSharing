@@ -1,0 +1,29 @@
+start 2026-12-16T09:59:55+08:00 commit cd3c701 flags --equi 1.0
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 0 --split region --n_traj 400 --rep_dim 4 --equi 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d4', 'ogbench_commit': '6eda274', 'start': '2026-12-16T09:59:58', 'args': {'arm': 'rep_avg', 'seed': 0, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'equi': 1.0, 'iso': 0.0, 'metric': False, 'rep_dim': 4, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d4'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [161290, 160026, 122754, 151267]
+step 5000 271s value_loss 48.163
+step 10000 449s value_loss 39.316
+step 15000 626s value_loss 45.469
+step 20000 802s value_loss 40.760
+EVAL step 20000 per-agent success [0.0, 0.2, 0.2, 0.0] (eval 215s)
+step 25000 1154s value_loss 23.461
+step 30000 1331s value_loss 19.018
+step 35000 1508s value_loss 17.339
+step 40000 1686s value_loss 18.772
+EVAL step 40000 per-agent success [0.2, 0.0, 0.18, 0.0] (eval 256s)
+step 45000 2051s value_loss 13.383
+step 50000 2228s value_loss 12.681
+step 55000 2405s value_loss 12.407
+step 60000 2583s value_loss 12.724
+EVAL step 60000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 318s)
+step 65000 3023s value_loss 11.575
+step 70000 3185s value_loss 9.941
+step 75000 3362s value_loss 10.170
+step 80000 3526s value_loss 10.836
+EVAL step 80000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 314s)
+step 85000 3963s value_loss 10.730
+step 90000 4115s value_loss 8.129
+step 95000 4292s value_loss 6.930
+step 100000 4437s value_loss 6.228
+EVAL step 100000 per-agent success [0.0, 0.0, 0.0, 0.0] (eval 293s)
+DONE

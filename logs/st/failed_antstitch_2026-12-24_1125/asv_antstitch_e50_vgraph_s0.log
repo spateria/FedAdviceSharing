@@ -1,0 +1,22 @@
+start 2026-12-24T11:25:24+08:00 commit ae0d27e gpu 0: vstitch.py 0 --env antmaze-medium-stitch-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_antstitch --step 300000 --n_traj 2000 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000 --episodes 50 --arms vgraph --tag _antstitch_e50_vgraph
+Traceback (most recent call last):
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 21, in <module>
+    env, train, _ = make_env_and_datasets(ENV); starts, ends = traj_bounds(train); O = np.asarray(train['observations']); XY = O[:, :2]
+  File "/home/shubhamp/next_work/subgoal_teaching/ext/ogbench/impls/utils/env_utils.py", line 90, in make_env_and_datasets
+    env, train_dataset, val_dataset = ogbench.make_env_and_datasets(dataset_name, compact_dataset=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/ogbench/utils.py", line 199, in make_env_and_datasets
+    train_dataset = load_dataset(
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/ogbench/utils.py", line 30, in load_dataset
+    file = np.load(dataset_path)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/numpy/lib/_npyio_impl.py", line 468, in load
+    ret = NpzFile(fid, own_fid=own_fid, allow_pickle=allow_pickle,
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/numpy/lib/_npyio_impl.py", line 188, in __init__
+    _zip = zipfile_factory(fid)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/numpy/lib/_npyio_impl.py", line 103, in zipfile_factory
+    return zipfile.ZipFile(file, *args, **kwargs)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/zipfile.py", line 1314, in __init__
+    self._RealGetContents()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/zipfile.py", line 1381, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+end 2026-12-24T11:25:26+08:00

@@ -1,0 +1,58 @@
+start 2026-12-20T19:41:21+08:00 commit e3cdb36 gpu 0: pilot.py rep 1 --env pointmaze-medium-navigate-v0 --split region --n_traj 400 --margin 2 --private_frame similarity --steps 100000 --eval_every 100000 --episodes 10 --save --rep_dim 2 --metric --out subgoal_teaching/results/lgate_point_metric_m2
+{'cmd': 'subgoal_teaching/st/pilot.py rep 1 --env pointmaze-medium-navigate-v0 --split region --n_traj 400 --margin 2 --private_frame similarity --steps 100000 --eval_every 100000 --episodes 10 --save --rep_dim 2 --metric --out subgoal_teaching/results/lgate_point_metric_m2', 'ogbench_commit': '6eda274', 'start': '2026-12-20T19:41:24', 'args': {'arm': 'rep', 'seed': 1, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 100000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'obj_local': '', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': True, 'domain': 'maze', 'regions': 'strips', 'chan': 'objects', 'event_eps': 0.0, 'event_max': 50, 'rep_dim': 2, 'grid': '', 'private_frame': 'similarity', 'out': 'subgoal_teaching/results/lgate_point_metric_m2'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [156530, 155416, 123561, 151976]
+step 5000 248s value_loss 0.713
+step 10000 411s value_loss 0.704
+step 15000 575s value_loss 0.707
+step 20000 738s value_loss 0.784
+step 25000 902s value_loss 0.764
+step 30000 1065s value_loss 0.863
+step 35000 1228s value_loss 0.806
+step 40000 1392s value_loss 0.833
+step 45000 1555s value_loss 0.822
+step 50000 1718s value_loss 0.853
+step 55000 1882s value_loss 0.800
+step 60000 2045s value_loss 0.882
+step 65000 2208s value_loss 0.883
+step 70000 2371s value_loss 0.888
+step 75000 2535s value_loss 0.871
+step 80000 2698s value_loss 0.951
+step 85000 2860s value_loss 0.936
+step 90000 3023s value_loss 0.930
+step 95000 3186s value_loss 0.953
+step 100000 3349s value_loss 0.985
+EVAL step 100000 per-agent success [0.0, 0.0, 0.0, 0.04] (eval 784s)
+DONE
+train end 2026-12-20T20:50:37+08:00
+eval start 2026-12-20T20:50:37+08:00: graph_eval.py subgoal_teaching/results/lgate_point_metric_m2 1 100000 --env pointmaze-medium-navigate-v0 --margin 2 --private_frame similarity --episodes 50 --rep_dim 2 --rep_dim 2 --metric --arm_prefix rep --arms own_high,lgraph_local,lgraph_union,lgraph_aligned --tag _lgate
+ERROR:2026-12-20 20:50:40,545:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+learned private spaces | fleet {'score': 119.0, 'explained': 145, 'probes': 168, 'conflicts': 13} | alignment error (maze units, via latent fits) [0.0, 8.21, 10.1, 9.01] | latent-to-x-y fit residual [1.5, 1.05, 0.85, 2.36] | merged 27 nodes 1 parts
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 265}
+abstract graph sizes [{'nodes': 20, 'edges': 33, 'radius': 4.308314800262451, 'scale': 2.9013664459334616}, {'nodes': 25, 'edges': 48, 'radius': 4.327076435089111, 'scale': 2.888786502275543}, {'nodes': 19, 'edges': 25, 'radius': 4.600749969482422, 'scale': 2.716948341664877}, {'nodes': 22, 'edges': 35, 'radius': 4.181314945220947, 'scale': 2.989490187599222}] merged [{'nodes': 43, 'edges': 69}, {'nodes': 43, 'edges': 69}, {'nodes': 43, 'edges': 69}, {'nodes': 43, 'edges': 69}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 13 of which folds (>4 units apart) 12
+agent 0 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (647s)
+agent 0 lgraph_local 0.02 [0.0, 0.0, 0.0, 0.0, 0.1] ep_len [1000, 1000, 1000, 1000, 933] nopath 0 (762s)
+agent 0 lgraph_union 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (616s)
+agent 0 lgraph_aligned 0.08 [0.0, 0.0, 0.0, 0.0, 0.4] ep_len [1000, 1000, 1000, 1000, 713] nopath 0 (616s)
+agent 1 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (547s)
+agent 1 lgraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (511s)
+agent 1 lgraph_union 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (488s)
+agent 1 lgraph_aligned 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (478s)
+agent 2 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (415s)
+agent 2 lgraph_local 0.01 [0.0, 0.0, 0.04, 0.0, 0.0] ep_len [1000, 1000, 964, 1000, 1000] nopath 0 (490s)
+agent 2 lgraph_union 0.01 [0.0, 0.0, 0.04, 0.0, 0.0] ep_len [1000, 1000, 964, 1000, 1000] nopath 0 (572s)
+agent 2 lgraph_aligned 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (438s)
+agent 3 own_high 0.06 [0.3, 0.0, 0.0, 0.0, 0.0] ep_len [789, 1000, 1000, 1000, 1000] nopath 0 (382s)
+agent 3 lgraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (464s)
+agent 3 lgraph_union 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (456s)
+agent 3 lgraph_aligned 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (440s)
+DONE
+END 2026-12-20T23:22:25+08:00

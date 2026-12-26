@@ -1,0 +1,17 @@
+start 2026-12-16T09:43:55+08:00 commit ec24af2
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 266}
+abstract graph sizes [{'nodes': 29, 'edges': 51, 'radius': 7.807227611541748, 'scale': 1.6010805143583533}, {'nodes': 22, 'edges': 37, 'radius': 7.941199779510498, 'scale': 1.574069453869162}, {'nodes': 27, 'edges': 45, 'radius': 7.624390602111816, 'scale': 1.6394752908563905}, {'nodes': 21, 'edges': 35, 'radius': 7.660676002502441, 'scale': 1.6317097859140293}] merged [{'nodes': 41, 'edges': 63}, {'nodes': 41, 'edges': 63}, {'nodes': 41, 'edges': 63}, {'nodes': 41, 'edges': 63}]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 18 of which folds (>4 units apart) 0
+agent 0 own_high 0.04 [0.0, 0.0, 0.0, 0.0, 0.2] ep_len [1000, 1000, 1000, 1000, 829] nopath 0 (197s)
+agent 0 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (214s)
+agent 0 agraph_merged 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (214s)
+agent 1 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (224s)
+agent 1 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (253s)
+agent 1 agraph_merged 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (259s)
+agent 2 own_high 0.20 [0.0, 0.0, 1.0, 0.0, 0.0] ep_len [1000, 1000, 118, 1000, 1000] nopath 0 (211s)
+agent 2 agraph_local 0.20 [0.0, 0.0, 1.0, 0.0, 0.0] ep_len [1000, 1000, 102, 1000, 1000] nopath 0 (217s)
+agent 2 agraph_merged 0.20 [0.0, 0.0, 1.0, 0.0, 0.0] ep_len [1000, 1000, 101, 1000, 1000] nopath 0 (216s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (255s)
+agent 3 agraph_local 0.20 [0.0, 0.0, 0.0, 1.0, 0.0] ep_len [1000, 1000, 1000, 194, 1000] nopath 0 (219s)
+agent 3 agraph_merged 0.20 [0.0, 0.0, 0.0, 1.0, 0.0] ep_len [1000, 1000, 1000, 219, 1000] nopath 0 (222s)
+DONE

@@ -1,0 +1,39 @@
+start 2026-12-18T19:35:59+08:00 commit bc46112: --obj_local rooms --arms own_high,agraph_local,agraph_merged,agraph_single
+ERROR:2026-12-18 19:36:02,017:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agent 0: grounder trained on 126987 event pairs (object-local), mse 0.0100
+agent 1: grounder trained on 125327 event pairs (object-local), mse 0.0058
+agent 2: grounder trained on 107307 event pairs (object-local), mse 0.0055
+agent 3: grounder trained on 104575 event pairs (object-local), mse 0.0032
+graph sizes [{'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 366, 'edges': 1057, 'radius': 1.0134986639022827, 'scale': 12.333514039250078}, {'nodes': 345, 'edges': 1033, 'radius': 1.0243490934371948, 'scale': 12.202871150162641}, {'nodes': 265, 'edges': 747, 'radius': 1.1377530097961426, 'scale': 10.986567288659332}, {'nodes': 263, 'edges': 738, 'radius': 1.1204540729522705, 'scale': 11.15619131720759}] merged [{'nodes': 340, 'edges': 1337}, {'nodes': 340, 'edges': 1337}, {'nodes': 340, 'edges': 1337}, {'nodes': 340, 'edges': 1337}] parts before/after bridge [17, 17, 17, 17] [17, 17, 17, 17] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 202 of which folds (>4 units apart) 0
+agent 0 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (125s)
+agent 0 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (139s)
+agent 0 agraph_merged 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (137s)
+agent 0 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 15000 (140s)
+agent 1 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (126s)
+agent 1 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 15000 (142s)
+agent 1 agraph_merged 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (138s)
+agent 1 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 15000 (146s)
+agent 2 own_high 0.02 [0.1, 0.0, 0.0, 0.0, 0.0] ep_len [700, 750, 750, 750, 750] nopath 0 (120s)
+agent 2 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (134s)
+agent 2 agraph_merged 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (140s)
+agent 2 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 15000 (132s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (123s)
+agent 3 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (137s)
+agent 3 agraph_merged 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 0 (136s)
+agent 3 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [750, 750, 750, 750, 750] nopath 15000 (137s)
+DONE
+end 2026-12-18T20:14:11+08:00

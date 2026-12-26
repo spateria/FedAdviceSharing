@@ -1,0 +1,13 @@
+{'cmd': 'ogfleet/st/bodyworld_record.py ball /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ball_1.npz 5000 1', 'start': '2026-12-25T20:17:47', 'body': 'ball', 'seed': 1, 'episodes': 5000, 'steps': 1005000, 'arrived': 1.0, 'door_crossings': {'gap': 1178, 'beam': 0}, 'seconds': 208}
+{'cmd': 'ogfleet/st/bodyworld_record.py ball /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ball_99.npz 500 99', 'start': '2026-12-25T20:21:17', 'body': 'ball', 'seed': 99, 'episodes': 500, 'steps': 100500, 'arrived': 1.0, 'door_crossings': {'gap': 120, 'beam': 0}, 'seconds': 21}
+{'cmd': 'ogfleet/st/bodyworld_record.py ant /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ant_4.npz 1000 4', 'start': '2026-12-25T20:17:57', 'body': 'ant', 'seed': 4, 'episodes': 1000, 'steps': 201000, 'arrived': 0.966, 'door_crossings': {'gap': 0, 'beam': 91}, 'seconds': 222}
+{'cmd': 'ogfleet/st/bodyworld_record.py ant /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ant_5.npz 1000 5', 'start': '2026-12-25T20:17:57', 'body': 'ant', 'seed': 5, 'episodes': 1000, 'steps': 201000, 'arrived': 0.977, 'door_crossings': {'gap': 0, 'beam': 98}, 'seconds': 223}
+{'cmd': 'ogfleet/st/bodyworld_record.py ant /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ant_1.npz 1000 1', 'start': '2026-12-25T20:17:57', 'body': 'ant', 'seed': 1, 'episodes': 1000, 'steps': 201000, 'arrived': 0.961, 'door_crossings': {'gap': 0, 'beam': 104}, 'seconds': 232}
+{'cmd': 'ogfleet/st/bodyworld_record.py ant /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ant_2.npz 1000 2', 'start': '2026-12-25T20:17:57', 'body': 'ant', 'seed': 2, 'episodes': 1000, 'steps': 201000, 'arrived': 0.973, 'door_crossings': {'gap': 0, 'beam': 98}, 'seconds': 233}
+{'cmd': 'ogfleet/st/bodyworld_record.py ant /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ant_3.npz 1000 3', 'start': '2026-12-25T20:17:57', 'body': 'ant', 'seed': 3, 'episodes': 1000, 'steps': 201000, 'arrived': 0.959, 'door_crossings': {'gap': 0, 'beam': 88}, 'seconds': 238}
+{'cmd': 'ogfleet/st/bodyworld_record.py ant /home/shubhamp/next_work/subgoal_teaching/data/bodyworld/shards/ant_99.npz 500 99', 'start': '2026-12-25T20:21:48', 'body': 'ant', 'seed': 99, 'episodes': 500, 'steps': 100500, 'arrived': 0.96, 'door_crossings': {'gap': 0, 'beam': 49}, 'seconds': 99}
+joined 5 1005000
+joined 1 100500
+joined 1 1005000
+joined 1 100500
+ALL DONE Fri Dec 25 08:23:46 PM +08 2026

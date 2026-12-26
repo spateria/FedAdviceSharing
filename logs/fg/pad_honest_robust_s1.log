@@ -1,0 +1,35 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth pad honest 1 --robust', 'commit': 'fde6274', 'seed': 1, 'start': '2026-12-14T02:59:08', 'lr': 0.05, 'device': 'cuda'}
+[random_half] nI 12 nG 12 | err central 0.003 M1 0.085 noA 0.081 | noise worse 0.00 [3481s]
+   plain           worse 0.50 mean -0.22pt worst +6.2pt | newcomer err 0.124 (before 0.331) gain kept 1.0
+   blend           worse 0.25 mean -0.23pt worst +5.7pt | newcomer err 0.239 (before 0.331) gain kept 0.44368747047647444
+   penalty_weak    worse 0.50 mean +0.31pt worst +9.4pt | newcomer err 0.180 (before 0.331) gain kept 0.7319492649804621
+   penalty_strong  worse 0.17 mean +0.09pt worst +13.1pt | newcomer err 0.256 (before 0.331) gain kept 0.36100123542085466
+   guard           worse 0.08 mean -0.64pt worst +4.0pt | newcomer err 0.158 (before 0.331) gain kept 0.8346365953202661
+   guard_clip      worse 0.17 mean -0.12pt worst +3.1pt | newcomer err 0.212 (before 0.331) gain kept 0.5774084938273137
+   median          worse 0.58 mean +8.90pt worst +26.6pt | newcomer err 0.266 (before 0.331) gain kept 0.31684677635184844
+   trimmed         worse 0.50 mean +2.64pt worst +10.6pt | newcomer err 0.178 (before 0.331) gain kept 0.7407237239984175
+   krum            worse 0.42 mean +10.32pt worst +63.3pt | newcomer err 0.314 (before 0.331) gain kept 0.08322565581897658
+   fltrust         worse 0.50 mean +0.61pt worst +10.6pt | newcomer err 0.185 (before 0.331) gain kept 0.7072332089516019
+[new_machines] nI 12 nG 12 | err central 0.000 M1 0.022 noA 0.013 | noise worse 0.08 [2919s]
+   plain           worse 0.75 mean +10.39pt worst +27.5pt | newcomer err 0.111 (before 0.507) gain kept 1.0
+   blend           worse 0.42 mean +4.43pt worst +22.6pt | newcomer err 0.377 (before 0.507) gain kept 0.3289739505585752
+   penalty_weak    worse 0.50 mean +8.62pt worst +23.2pt | newcomer err 0.148 (before 0.507) gain kept 0.9071357777433599
+   penalty_strong  worse 0.67 mean +6.52pt worst +20.5pt | newcomer err 0.282 (before 0.507) gain kept 0.5686765214607912
+   guard           worse 0.33 mean +2.24pt worst +27.0pt | newcomer err 0.244 (before 0.507) gain kept 0.664975522709015
+   guard_clip      worse 0.08 mean -0.34pt worst +2.5pt | newcomer err 0.331 (before 0.507) gain kept 0.44488791539896183
+   median          worse 0.67 mean +14.92pt worst +50.4pt | newcomer err 0.242 (before 0.507) gain kept 0.6696324948123714
+   trimmed         worse 0.75 mean +11.57pt worst +22.9pt | newcomer err 0.138 (before 0.507) gain kept 0.9314551638087221
+   krum            worse 0.75 mean +19.86pt worst +67.5pt | newcomer err 0.217 (before 0.507) gain kept 0.7318443423348661
+   fltrust         worse 0.17 mean +0.01pt worst +2.9pt | newcomer err 0.390 (before 0.507) gain kept 0.29477022230814076
+[slow_speed_joins] nI 18 nG 6 | err central 0.009 M1 0.098 noA 0.080 | noise worse 0.28 [1165s]
+   plain           worse 0.33 mean +1.08pt worst +12.0pt | newcomer err 0.146 (before 0.610) gain kept 1.0
+   blend           worse 0.44 mean +1.14pt worst +4.7pt | newcomer err 0.549 (before 0.610) gain kept 0.13146816055745436
+   penalty_weak    worse 0.33 mean +1.42pt worst +9.9pt | newcomer err 0.237 (before 0.610) gain kept 0.8031330370347332
+   penalty_strong  worse 0.39 mean +2.04pt worst +10.1pt | newcomer err 0.429 (before 0.610) gain kept 0.38938922528763265
+   guard           worse 0.11 mean -0.85pt worst +6.0pt | newcomer err 0.143 (before 0.610) gain kept 1.0066250130989938
+   guard_clip      worse 0.17 mean -0.24pt worst +11.9pt | newcomer err 0.248 (before 0.610) gain kept 0.7795443140697469
+   median          worse 0.67 mean +8.43pt worst +36.4pt | newcomer err 0.399 (before 0.610) gain kept 0.45514158165258933
+   trimmed         worse 0.56 mean +2.98pt worst +11.9pt | newcomer err 0.261 (before 0.610) gain kept 0.7510116714007972
+   krum            worse 0.50 mean +5.34pt worst +21.5pt | newcomer err 0.552 (before 0.610) gain kept 0.12481269960144409
+   fltrust         worse 0.28 mean -0.50pt worst +3.2pt | newcomer err 0.454 (before 0.610) gain kept 0.33643826029623125
+DONE

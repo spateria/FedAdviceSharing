@@ -1,0 +1,22 @@
+start 2026-12-25T14:47:22+08:00 commit bdff56c gpu 1: vstitch.py 1 --env humanoidmaze-medium-stitch-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_humstitch --step 500000 --n_traj 1996 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000 --episodes 50 --cutoff 50 --skip_diag --arms vmap
+2026-12-25 14:47:49.248811: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:47:49.248921: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:47:49.248968: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+bodies: ['humanoidmaze', 'humanoidmaze', 'humanoidmaze', 'humanoidmaze'], steps per channel unit [22.56, 22.2, 23.15, 21.75], cost scale none
+agents and coverage ready (53s), centralised reference found
+2026-12-25 14:48:21.495446: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:48:24.938517: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.06 of pairs
+tables ready (129s): Z 1500 B 300, finite D0 0.43 Dst 1.00
+one-hop network (server) fitted; fleet table has 198084 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 5.512488255398724}
+networks fitted (450s)
+one_hop_D0 {'finite_share': 0.2754908754908755, 'spearman': 0.7060182914322973, 'by_goal_quadrant': [0.6813304762449104, 0.6846640120142455, 0.7679198852036007, 0.5900658893001731]}
+chained_table {'finite_share': 1.0, 'spearman': 0.8509076987878763, 'by_goal_quadrant': [0.8476491716716983, 0.855769109888026, 0.8858083608513658, 0.7835098144233801]}
+chained_network {'finite_share': 1.0, 'spearman': 0.8537036757431539, 'by_goal_quadrant': [0.8487336816740857, 0.8585345594890347, 0.8878309929724671, 0.7860868902868815]}
+centralised_value {'finite_share': 1.0, 'spearman': 0.6467777324416734, 'by_goal_quadrant': [0.6762985756651564, 0.6778604215723826, 0.6825069200119104, 0.6251113957142882]}
+centralised_chained_table {'finite_share': 1.0, 'spearman': 0.7562770693977662, 'by_goal_quadrant': [0.7798472351871459, 0.778111192740864, 0.7866187546472589, 0.7067461962565539]}
+centralised_vcfit_network {'finite_share': 1.0, 'spearman': 0.7567920510336816, 'by_goal_quadrant': [0.780456144159146, 0.7822010016465555, 0.7840962533936575, 0.7080826586302268]}
+centralised_vcstitch_network {'finite_share': 1.0, 'spearman': 0.7570299703407147, 'by_goal_quadrant': [0.7759253436426377, 0.7846213120926672, 0.7875929597815856, 0.7096761315694191]}
+VMAP_DUMP written subgoal_teaching/results/vmap_dumps/humstitch_e50_vmap_s1.npz
+end 2026-12-25T14:55:22+08:00 rc 0

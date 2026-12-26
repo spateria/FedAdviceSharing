@@ -1,0 +1,62 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T02:21:54Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Federated abstract world model: lesson sharing between agents too different to merge",
+ "order": [
+  "cover",
+  "setting",
+  "gap",
+  "channel",
+  "protocol",
+  "operator",
+  "instances",
+  "vmap",
+  "mazes",
+  "puzzles",
+  "distance",
+  "bytes",
+  "faults",
+  "open",
+  "next"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "The problem: agents with different bodies and private data must act in each other's regions.",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "The method: the value map, one composition operator on a shared channel; the merged map as its ablation.",
+   "start": "operator"
+  },
+  "s3": {
+   "description": "Results on eight OGBench datasets, with the centralised number first.",
+   "start": "mazes"
+  },
+  "s4": {
+   "description": "What the problem opens and what lands by 26 December.",
+   "start": "open"
+  }
+ },
+ "faces": {
+  "eb-garamond": {
+   "family": "EB Garamond",
+   "href": "https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap"
+  },
+  "ibm-plex-sans": {
+   "family": "IBM Plex Sans",
+   "href": "https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

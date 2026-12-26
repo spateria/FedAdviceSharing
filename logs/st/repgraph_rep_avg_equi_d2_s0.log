@@ -1,0 +1,18 @@
+start 2026-12-16T10:44:59+08:00
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 265}
+abstract graph sizes [{'nodes': 30, 'edges': 51, 'radius': 6.790957927703857, 'scale': 1.840682880541195}, {'nodes': 22, 'edges': 40, 'radius': 6.729342460632324, 'scale': 1.857536612696842}, {'nodes': 19, 'edges': 26, 'radius': 7.618368625640869, 'scale': 1.6407712220604815}, {'nodes': 22, 'edges': 30, 'radius': 6.398716926574707, 'scale': 1.9535166414513303}] merged [{'nodes': 39, 'edges': 54}, {'nodes': 39, 'edges': 54}, {'nodes': 39, 'edges': 54}, {'nodes': 39, 'edges': 54}]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 16 of which folds (>4 units apart) 0
+agent 0 own_high 0.20 [0.0, 0.0, 0.0, 0.0, 1.0] ep_len [1000, 1000, 1000, 1000, 169] nopath 0 (196s)
+agent 0 agraph_local 0.36 [0.0, 1.0, 0.0, 0.0, 0.8] ep_len [1000, 158, 1000, 1000, 303] nopath 0 (164s)
+agent 0 agraph_merged 0.80 [0.0, 1.0, 1.0, 1.0, 1.0] ep_len [1000, 177, 100, 248, 136] nopath 0 (78s)
+agent 1 own_high 0.20 [0.0, 1.0, 0.0, 0.0, 0.0] ep_len [1000, 157, 1000, 1000, 1000] nopath 0 (194s)
+agent 1 agraph_local 0.24 [0.0, 1.0, 0.2, 0.0, 0.0] ep_len [1000, 142, 820, 1000, 1000] nopath 0 (198s)
+agent 1 agraph_merged 0.42 [0.0, 1.0, 1.0, 0.1, 0.0] ep_len [1000, 172, 110, 925, 1000] nopath 0 (164s)
+agent 2 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (238s)
+agent 2 agraph_local 0.38 [0.0, 0.0, 1.0, 0.0, 0.9] ep_len [1000, 1000, 95, 1000, 218] nopath 0 (160s)
+agent 2 agraph_merged 0.60 [0.0, 1.0, 1.0, 1.0, 0.0] ep_len [1000, 196, 105, 213, 1000] nopath 0 (123s)
+agent 3 own_high 0.14 [0.0, 0.0, 0.7, 0.0, 0.0] ep_len [1000, 1000, 394, 1000, 1000] nopath 0 (212s)
+agent 3 agraph_local 0.04 [0.0, 0.0, 0.0, 0.2, 0.0] ep_len [1000, 1000, 1000, 838, 1000] nopath 0 (265s)
+agent 3 agraph_merged 0.74 [0.0, 0.8, 1.0, 1.0, 0.9] ep_len [1000, 351, 109, 222, 239] nopath 0 (103s)
+DONE
+EVAL DONE 2026-12-16T11:22:47+08:00

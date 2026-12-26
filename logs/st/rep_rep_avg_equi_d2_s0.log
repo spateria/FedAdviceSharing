@@ -1,0 +1,29 @@
+start 2026-12-16T09:59:55+08:00 commit cd3c701 flags --equi 1.0
+{'cmd': 'subgoal_teaching/st/pilot.py rep_avg 0 --split region --n_traj 400 --rep_dim 2 --equi 1.0 --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d2', 'ogbench_commit': '6eda274', 'start': '2026-12-16T09:59:58', 'args': {'arm': 'rep_avg', 'seed': 0, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': False, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'equi': 1.0, 'iso': 0.0, 'metric': False, 'rep_dim': 2, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rep_equi_d2'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [161290, 160026, 122754, 151267]
+step 5000 181s value_loss 39.912
+step 10000 266s value_loss 40.379
+step 15000 353s value_loss 27.788
+step 20000 438s value_loss 27.396
+EVAL step 20000 per-agent success [0.2, 0.0, 0.06, 0.0] (eval 185s)
+step 25000 710s value_loss 24.610
+step 30000 797s value_loss 30.655
+step 35000 889s value_loss 22.792
+step 40000 980s value_loss 19.758
+EVAL step 40000 per-agent success [0.2, 0.2, 0.0, 0.04] (eval 182s)
+step 45000 1250s value_loss 15.982
+step 50000 1337s value_loss 17.150
+step 55000 1424s value_loss 15.526
+step 60000 1509s value_loss 17.827
+EVAL step 60000 per-agent success [0.2, 0.14, 0.0, 0.02] (eval 179s)
+step 65000 1779s value_loss 17.927
+step 70000 1870s value_loss 12.602
+step 75000 1958s value_loss 13.018
+step 80000 2040s value_loss 14.055
+EVAL step 80000 per-agent success [0.2, 0.2, 0.04, 0.08] (eval 159s)
+step 85000 2281s value_loss 10.845
+step 90000 2362s value_loss 11.319
+step 95000 2443s value_loss 12.056
+step 100000 2525s value_loss 10.179
+EVAL step 100000 per-agent success [0.2, 0.2, 0.02, 0.06] (eval 162s)
+DONE

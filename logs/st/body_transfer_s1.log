@@ -1,0 +1,31 @@
+region 0 points 700 hops 4096 {'point': 10.06, 'ant': 36.32, 'humanoid': 63.19}
+region 1 points 700 hops 4096 {'point': 10.47, 'ant': 38.32, 'humanoid': 59.9}
+region 2 points 700 hops 4096 {'point': 8.03, 'ant': 36.42, 'humanoid': 66.19}
+region 3 points 700 hops 4096 {'point': 9.89, 'ant': 36.73, 'humanoid': 60.45}
+/home/shubhamp/next_work/ogfleet/st/body_transfer.py:58: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  R.append(dict(target=T, A=A, B=B, **{m: dict(err=float(np.median(np.abs(p - z) / np.maximum(z, 1))), rank=float(spearmanr(p / Lb, z / Lb)[0]), beyond=resid(p), auc=auc(p)) for m, p in pr.items()}))
+point
+    min {'err': 2.566, 'beyond': 0.149}
+    rate {'err': 0.391, 'beyond': 0.008}
+    length {'err': 0.302, 'beyond': 0.0}
+    affine {'err': 0.354, 'beyond': 0.0}
+    complete {'err': 0.337, 'beyond': 0.213}
+    shuffled {'err': 0.354, 'beyond': -0.001}
+    ceiling {'err': 0.052, 'beyond': 0.967}
+ant
+    min {'err': 0.725, 'beyond': 0.174}
+    rate {'err': 0.288, 'beyond': 0.172}
+    length {'err': 0.41, 'beyond': 0.0}
+    affine {'err': 0.259, 'beyond': 0.001}
+    complete {'err': 0.257, 'beyond': 0.202}
+    shuffled {'err': 0.259, 'beyond': -0.002}
+    ceiling {'err': 0.226, 'beyond': 0.585}
+humanoid
+    min {'err': 0.843, 'beyond': -0.134}
+    rate {'err': 0.286, 'beyond': 0.085}
+    length {'err': 0.324, 'beyond': 0.0}
+    affine {'err': 0.177, 'beyond': -0.0}
+    complete {'err': 0.174, 'beyond': 0.206}
+    shuffled {'err': 0.177, 'beyond': -0.004}
+    ceiling {'err': 0.173, 'beyond': 0.454}
+DONE

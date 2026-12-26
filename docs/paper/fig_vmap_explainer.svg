@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" width="1240" height="720" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" role="img" aria-label="The value map: robots report one-hop step counts, the server adds them into a route, each robot follows it with its own controller">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213D"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F7A4D"/></marker>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFAF6"/><stop offset="1" stop-color="#F2EFE6"/></linearGradient>
+</defs>
+<rect width="1240" height="720" fill="url(#bg)"/>
+<text x="40" y="52" font-size="30" font-weight="600" fill="#14213D">The value map: one graph, three parties</text>
+<text x="40" y="82" font-size="17" fill="#4A5068">Robot A knows the left half, robot B the right. Neither has ever walked from A's start to B's goal.</text>
+
+<!-- ===== panel template drawn three times; offsets 40, 440, 840 ===== -->
+<g id="p1" transform="translate(40,110)">
+  <rect width="360" height="470" rx="14" fill="#FFFFFF" stroke="#D9D4C7"/>
+  <text x="18" y="34" font-size="20" font-weight="600" fill="#14213D">1  Robots report one-hop step counts</text>
+  <text x="18" y="58" font-size="14" fill="#4A5068">A pair one controller call apart, scored by the</text>
+  <text x="18" y="76" font-size="14" fill="#4A5068">robot's own value: "about 4 steps". Not the route.</text>
+  <!-- regions -->
+  <rect x="18" y="95" width="165" height="300" rx="8" fill="#FBEFE6"/>
+  <rect x="183" y="95" width="159" height="300" rx="8" fill="#E8EEF7"/>
+  <text x="30" y="118" font-size="13" font-weight="600" fill="#C8661F">robot A, region 1</text>
+  <text x="195" y="118" font-size="13" font-weight="600" fill="#2B5C9E">robot B, region 2</text>
+  <!-- wall -->
+  <rect x="178" y="95" width="10" height="150" fill="#14213D"/><rect x="178" y="300" width="10" height="95" fill="#14213D"/>
+  <text x="183" y="277" font-size="11" fill="#14213D" text-anchor="middle">gap</text>
+  <!-- edges A (own estimates) -->
+  <g stroke="#C8661F" stroke-width="3" fill="none">
+    <line x1="50" y1="360" x2="110" y2="290"/><line x1="110" y1="290" x2="160" y2="360"/><line x1="50" y1="360" x2="60" y2="230"/><line x1="60" y1="230" x2="130" y2="180"/><line x1="130" y1="180" x2="110" y2="290"/>
+  </g>
+  <!-- edges B -->
+  <g stroke="#2B5C9E" stroke-width="3" fill="none">
+    <line x1="230" y1="280" x2="290" y2="340"/><line x1="290" y1="340" x2="310" y2="200"/><line x1="230" y1="280" x2="250" y2="180"/><line x1="250" y1="180" x2="310" y2="200"/>
+  </g>
+  <!-- gap edges: nobody covers both ends -->
+  <g stroke="#7A7F8E" stroke-width="2.5" stroke-dasharray="7 6" fill="none">
+    <line x1="160" y1="360" x2="230" y2="280"/><line x1="130" y1="180" x2="250" y2="180"/>
+  </g>
+  <!-- costs -->
+  <g font-size="13" font-weight="600" fill="#14213D" text-anchor="middle">
+    <text x="72" y="320">3</text><text x="143" y="320">4</text><text x="44" y="298">4</text><text x="86" y="198">5</text><text x="130" y="240">6</text>
+    <text x="268" y="305">2</text><text x="310" y="275">3</text><text x="229" y="232">3</text><text x="285" y="183">4</text>
+    <text x="205" y="325" fill="#7A7F8E">5</text><text x="215" y="172" fill="#7A7F8E">7</text>
+  </g>
+  <!-- nodes -->
+  <g stroke="#FFFFFF" stroke-width="2.5">
+    <circle cx="50" cy="360" r="11" fill="#C8661F"/><circle cx="110" cy="290" r="11" fill="#C8661F"/><circle cx="160" cy="360" r="11" fill="#C8661F"/><circle cx="60" cy="230" r="11" fill="#C8661F"/><circle cx="130" cy="180" r="11" fill="#C8661F"/>
+    <circle cx="230" cy="280" r="11" fill="#2B5C9E"/><circle cx="290" cy="340" r="11" fill="#2B5C9E"/><circle cx="250" cy="180" r="11" fill="#2B5C9E"/>
+  </g>
+  <polygon points="310,186 314,196 325,197 317,204 319,215 310,209 301,215 303,204 295,197 306,196" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="50" y="385" font-size="12" text-anchor="middle" fill="#14213D">start</text>
+  <text x="328" y="226" font-size="12" text-anchor="middle" fill="#1F7A4D" font-weight="600">goal</text>
+  <!-- legend -->
+  <g font-size="12" fill="#4A5068">
+    <line x1="22" y1="420" x2="52" y2="420" stroke="#C8661F" stroke-width="3"/><text x="58" y="424">A's own one-hop estimate</text>
+    <line x1="22" y1="442" x2="52" y2="442" stroke="#2B5C9E" stroke-width="3"/><text x="58" y="446">B's own one-hop estimate</text>
+    <line x1="200" y1="420" x2="230" y2="420" stroke="#7A7F8E" stroke-width="2.5" stroke-dasharray="7 6"/><text x="236" y="424">nobody covers both ends:</text>
+    <text x="236" y="446">a one-hop network fills it</text>
+  </g>
+</g>
+
+<g transform="translate(440,110)">
+  <rect width="360" height="470" rx="14" fill="#FFFFFF" stroke="#D9D4C7"/>
+  <text x="18" y="34" font-size="20" font-weight="600" fill="#14213D">2  Server adds them up</text>
+  <text x="18" y="58" font-size="14" fill="#4A5068">Holds no data, no policy. Runs Dijkstra from</text>
+  <text x="18" y="76" font-size="14" fill="#4A5068">the goal: every node gets "steps to goal".</text>
+  <rect x="18" y="95" width="165" height="300" rx="8" fill="#FBEFE6" opacity="0.5"/>
+  <rect x="183" y="95" width="159" height="300" rx="8" fill="#E8EEF7" opacity="0.5"/>
+  <rect x="178" y="95" width="10" height="150" fill="#14213D" opacity="0.35"/><rect x="178" y="300" width="10" height="95" fill="#14213D" opacity="0.35"/>
+  <!-- all edges faint -->
+  <g stroke="#B8B3A6" stroke-width="2.5" fill="none">
+    <line x1="50" y1="360" x2="110" y2="290"/><line x1="110" y1="290" x2="160" y2="360"/><line x1="50" y1="360" x2="60" y2="230"/><line x1="60" y1="230" x2="130" y2="180"/><line x1="130" y1="180" x2="110" y2="290"/>
+    <line x1="230" y1="280" x2="290" y2="340"/><line x1="290" y1="340" x2="310" y2="200"/><line x1="230" y1="280" x2="250" y2="180"/><line x1="250" y1="180" x2="310" y2="200"/>
+    <line x1="160" y1="360" x2="230" y2="280" stroke-dasharray="7 6"/><line x1="130" y1="180" x2="250" y2="180" stroke-dasharray="7 6"/>
+  </g>
+  <!-- shortest path -->
+  <g stroke="#1F7A4D" stroke-width="5" fill="none" stroke-linecap="round">
+    <line x1="50" y1="360" x2="110" y2="290"/><line x1="110" y1="290" x2="160" y2="360"/><line x1="160" y1="360" x2="230" y2="280"/><line x1="230" y1="280" x2="290" y2="340"/><line x1="290" y1="340" x2="310" y2="200"/>
+  </g>
+  <!-- distance badges -->
+  <g font-size="12" font-weight="600" text-anchor="middle">
+    <g transform="translate(50,360)"><rect x="-16" y="-30" width="32" height="18" rx="9" fill="#1F7A4D"/><text y="-17" fill="#FFF">17</text></g>
+    <g transform="translate(110,290)"><rect x="-16" y="-30" width="32" height="18" rx="9" fill="#1F7A4D"/><text y="-17" fill="#FFF">14</text></g>
+    <g transform="translate(160,360)"><rect x="-16" y="14" width="32" height="18" rx="9" fill="#1F7A4D"/><text y="27" fill="#FFF">10</text></g>
+    <g transform="translate(60,230)"><rect x="-16" y="-30" width="32" height="18" rx="9" fill="#7A7F8E"/><text y="-17" fill="#FFF">16</text></g>
+    <g transform="translate(130,180)"><rect x="-16" y="-30" width="32" height="18" rx="9" fill="#7A7F8E"/><text y="-17" fill="#FFF">11</text></g>
+    <g transform="translate(230,280)"><rect x="-16" y="-30" width="32" height="18" rx="9" fill="#1F7A4D"/><text y="-17" fill="#FFF">5</text></g>
+    <g transform="translate(290,340)"><rect x="-16" y="14" width="32" height="18" rx="9" fill="#1F7A4D"/><text y="27" fill="#FFF">3</text></g>
+    <g transform="translate(250,180)"><rect x="-16" y="-30" width="32" height="18" rx="9" fill="#7A7F8E"/><text y="-17" fill="#FFF">4</text></g>
+    <g transform="translate(310,200)"><rect x="-16" y="16" width="32" height="18" rx="9" fill="#1F7A4D"/><text y="29" fill="#FFF">0</text></g>
+  </g>
+  <g stroke="#FFFFFF" stroke-width="2.5">
+    <circle cx="50" cy="360" r="11" fill="#C8661F"/><circle cx="110" cy="290" r="11" fill="#C8661F"/><circle cx="160" cy="360" r="11" fill="#C8661F"/><circle cx="60" cy="230" r="11" fill="#C8661F"/><circle cx="130" cy="180" r="11" fill="#C8661F"/>
+    <circle cx="230" cy="280" r="11" fill="#2B5C9E"/><circle cx="290" cy="340" r="11" fill="#2B5C9E"/><circle cx="250" cy="180" r="11" fill="#2B5C9E"/>
+  </g>
+  <polygon points="310,186 314,196 325,197 317,204 319,215 310,209 301,215 303,204 295,197 306,196" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="1.5"/>
+  <g font-size="12" fill="#4A5068">
+    <text x="22" y="424">3 + 4 + 5 + 2 + 3 = <tspan font-weight="600" fill="#1F7A4D">17 steps</tspan> on the cheapest route;</text>
+    <text x="22" y="446">the top route costs 20. No robot ever saw either.</text>
+  </g>
+</g>
+
+<g transform="translate(840,110)">
+  <rect width="360" height="470" rx="14" fill="#FFFFFF" stroke="#D9D4C7"/>
+  <text x="18" y="34" font-size="20" font-weight="600" fill="#14213D">3  Each robot follows it, its own way</text>
+  <text x="18" y="58" font-size="14" fill="#4A5068">Among places one call away, pick the one with</text>
+  <text x="18" y="76" font-size="14" fill="#4A5068">the smallest own hop + server steps-to-goal.</text>
+  <rect x="18" y="95" width="165" height="300" rx="8" fill="#FBEFE6" opacity="0.5"/>
+  <rect x="183" y="95" width="159" height="300" rx="8" fill="#E8EEF7" opacity="0.5"/>
+  <rect x="178" y="95" width="10" height="150" fill="#14213D" opacity="0.35"/><rect x="178" y="300" width="10" height="95" fill="#14213D" opacity="0.35"/>
+  <g stroke="#B8B3A6" stroke-width="2.5" fill="none">
+    <line x1="110" y1="290" x2="160" y2="360"/><line x1="60" y1="230" x2="130" y2="180"/><line x1="130" y1="180" x2="110" y2="290"/>
+    <line x1="230" y1="280" x2="290" y2="340"/><line x1="290" y1="340" x2="310" y2="200"/><line x1="230" y1="280" x2="250" y2="180"/><line x1="250" y1="180" x2="310" y2="200"/>
+    <line x1="160" y1="360" x2="230" y2="280" stroke-dasharray="7 6"/><line x1="130" y1="180" x2="250" y2="180" stroke-dasharray="7 6"/>
+  </g>
+  <!-- the two candidates from start -->
+  <line x1="50" y1="360" x2="110" y2="290" stroke="#1F7A4D" stroke-width="5" stroke-linecap="round" marker-end="url(#arrg)"/>
+  <line x1="50" y1="360" x2="60" y2="230" stroke="#C8661F" stroke-width="3" stroke-dasharray="4 5" marker-end="url(#arr)"/>
+  <!-- candidate labels -->
+  <g font-size="12" font-weight="600">
+    <rect x="96" y="238" width="86" height="20" rx="10" fill="#1F7A4D"/><text x="139" y="252" fill="#FFF" text-anchor="middle">3 + 14 = 17</text>
+    <rect x="12" y="150" width="86" height="20" rx="10" fill="#7A7F8E"/><text x="55" y="164" fill="#FFF" text-anchor="middle">4 + 16 = 20</text>
+  </g>
+  <g stroke="#FFFFFF" stroke-width="2.5">
+    <circle cx="110" cy="290" r="11" fill="#C8661F"/><circle cx="160" cy="360" r="11" fill="#C8661F"/><circle cx="60" cy="230" r="11" fill="#C8661F"/><circle cx="130" cy="180" r="11" fill="#C8661F"/>
+    <circle cx="230" cy="280" r="11" fill="#2B5C9E"/><circle cx="290" cy="340" r="11" fill="#2B5C9E"/><circle cx="250" cy="180" r="11" fill="#2B5C9E"/>
+  </g>
+  <!-- robot A icon at start -->
+  <g transform="translate(50,360)">
+    <circle r="17" fill="#C8661F" stroke="#FFFFFF" stroke-width="3"/>
+    <rect x="-7" y="-8" width="14" height="11" rx="2" fill="#FFF"/><circle cx="-3" cy="-3" r="1.6" fill="#C8661F"/><circle cx="3" cy="-3" r="1.6" fill="#C8661F"/>
+    <line x1="-6" y1="8" x2="-8" y2="13" stroke="#FFF" stroke-width="2"/><line x1="6" y1="8" x2="8" y2="13" stroke="#FFF" stroke-width="2"/>
+  </g>
+  <polygon points="310,186 314,196 325,197 317,204 319,215 310,209 301,215 303,204 295,197 306,196" fill="#1F7A4D" stroke="#FFFFFF" stroke-width="1.5"/>
+  <g font-size="12" fill="#4A5068">
+    <text x="22" y="420">A hands the chosen place to its own controller,</text>
+    <text x="22" y="442">moves, and asks again. B's body, data and</text>
+    <text x="22" y="464">policy never leave B.</text>
+  </g>
+</g>
+
+<!-- arrows between panels -->
+<g stroke="#14213D" stroke-width="2.5" fill="none">
+  <line x1="404" y1="330" x2="434" y2="330" marker-end="url(#arr)"/>
+  <line x1="804" y1="330" x2="834" y2="330" marker-end="url(#arr)"/>
+</g>
+<g font-size="11" fill="#14213D" text-anchor="middle"><text x="419" y="318">a few KB</text><text x="819" y="318">distances</text></g>
+
+<!-- footer -->
+<g font-size="15" fill="#14213D">
+  <text x="40" y="620" font-weight="600">What crosses the server: step counts between named places. What never does: bodies, sensors, trajectories, parameters.</text>
+  <text x="40" y="648" fill="#4A5068">Same graph with recorded trips as the costs = the merged map (needs someone to have walked every edge). With values as the costs = the value map (does not).</text>
+  <text x="40" y="676" fill="#4A5068">Point maze 0.97, ant maze 0.88, puzzle 3x3 0.98, puzzle 4x4 0.96, where every recorded-trip map scores 0.00. Mean success over four robots and 3 seeds.</text>
+</g>
+</svg>

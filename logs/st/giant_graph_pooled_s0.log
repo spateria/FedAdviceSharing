@@ -1,0 +1,8 @@
+start 2026-12-21T21:46:02+08:00 commit 88b976d seed 0: --agents subgoal_teaching/results/giant_rel_ant:antmaze-giant-navigate-v0:0:300000 --arm_prefix pooled --n_agents 1 --margin 100 --arms own_high,agraph_local
+graph sizes [{'nodes': 344, 'edges': 827}] merged {'nodes': 344, 'edges': 827}
+abstract graph sizes [{'nodes': 379, 'edges': 847, 'radius': 1.432831048965454, 'scale': 8.723987387784042}] merged [{'nodes': 186, 'edges': 275}] parts before/after bridge [1] [1] bridge edges [0]
+local fold nodes per agent [0] | merged nodes shared by >=2 agents 0 of which folds (>4 units apart) 0
+agent 0 own_high 0.12 [0.0, 0.6, 0.0, 0.0, 0.0] ep_len [1000, 946, 1000, 1000, 1000] nopath 0 (643s)
+agent 0 agraph_local 0.92 [0.9, 0.9, 1.0, 0.8, 1.0] ep_len [822, 734, 759, 757, 444] nopath 0 (404s)
+DONE
+end 2026-12-21T22:05:10+08:00

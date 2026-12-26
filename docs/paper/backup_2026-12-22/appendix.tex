@@ -1,0 +1,80 @@
+\section{Per-seed values and statistics}
+\label{app:perseed}
+\cref{tab:perseed} lists every seed behind \cref{tab:main}, the standard deviation over seeds, the worst agent over agents and seeds, and a two-sided paired Wilcoxon signed-rank test of each arm against the merged map over the per-seed fleet means (the ALPS protocol \citep{shehmar2026alps}). With 8 seeds the smallest attainable $p$ is 0.0078.
+
+\begin{table*}[h]
+\caption{Per-seed fleet means (seeds 0 to 7), mean $\pm$ sd over seeds, worst agent, and Wilcoxon $p$ against the merged map. 50 episodes per task.}
+\label{tab:perseed}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcccccccc c c c}
+\toprule
+Setting & Arm & s0 & s1 & s2 & s3 & s4 & s5 & s6 & s7 & mean $\pm$ sd & worst & $p$ \\
+\midrule
+\input{gen/table_perseed}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Stock OGBench references}
+\label{app:stock}
+Stock OGBench implementations (public code, default hyperparameters, 1M steps, 50 episodes per task) on the pooled puzzle data: HIQL 0.16 (OGBench reports 0.17) and GCIQL 0.88 (OGBench reports about 0.86). GCIQL on the full data is therefore the strongest centralised flat number on the puzzle, above our centralised HIQL-based agent's own policy (0.62 unmasked), and below the merged-map fleet (1.00). Stock GCIQL trained on each band agent's own region data (the same split as the fleet, seed 0, 1M steps) reaches \PuzzleStockBand: the fair flat baseline for the fleet row. On the scene task our stock HIQL reference gave 0.55 at 100k steps decaying to 0.29 at 1M (OGBench reports about 0.5); on the cube task the stock references are in the technical report.
+
+\section{Merge rules and unequal data}
+\label{app:merge}
+Mixed fleet (point agents in quadrants 0 and 1 at 100k, ant agents in quadrants 2 and 3 at 300k), merged learned map, 3 seeds, 10 episodes; worst agent per seed in brackets. Reference: alone 0.12; own map 0.40 (0.22 to 0.34); merge at the mean radius 0.86 (0.58, 0.76, 0.80). Radius rule: min 0.87 (0.64, 0.78, 0.60); max 0.86 (0.62, 0.78, 0.80); per receiver 0.87 (0.70, 0.72, 0.80). Cost rule: hops 0.90 (0.60, 0.78, 0.78); per-body calibrated 0.88 (0.56, 0.80, 0.78); point-only control: min 0.89, hops 0.82, calibrated 0.89. Both bodies take 5.4 to 5.9 steps per unit of channel along edges, which is why the cost rule does not matter. Unequal data: agent 3 with 100 instead of 400 trajectories, own 0.41, merged 0.88. Localisation fault: agent 2 reports its nodes shifted by 3 units in $x$, merged 0.72 (0.40, 0.54, 0.40). Grid-cell maps (a hand-made abstraction with 2-unit cells in place of the learned cover) give 0.93 on the medium point maze, 0.72 on the medium ant maze and 0.52 on the large ant maze against 0.89, 0.94 and 0.87 for the learned cover: the per-body radius matters for the ant.
+
+\section{Reliability rule: details}
+\label{app:reliability}
+\paragraph{Setup.} Each maze has 4 receivers (the quadrant agents of \cref{tab:main}) and 6 map-only senders (3, 3, 2, 2 per quadrant, disjoint slices of the region data). Faults are applied to senders' messages: \emph{false edges} (as many invented edges between the sender's own nodes as real ones, with plausible costs), \emph{node jitter} (Gaussian noise of 1.5 units on node centres), \emph{costs scaled} by 0.2. Violation rates over all seeds: with false-edge senders, clean senders 0.20 to 0.26 at most on the mazes and 0.01 on the puzzle, false-edge senders 0.49 or more; with a shifted sender, clean senders up to 0.34 against $\tauthr = 0.35$; with node jitter, clean senders up to 0.40 (point) and 0.50 (ant) and jittered senders from 0.26 (point) and 0.38 (ant), so the two overlap.
+\paragraph{First version and its defect.} The first rule dropped only the untrusted senders' unconfirmed edges and trusted an edge once two senders reported it. With three faulty senders (one in each of quadrants 0, 1 and 2) it gave 0.58 (point) and 0.31 (ant) against 0.94 and 0.96 for the strict rule. We did not log which false edges it kept, so we do not claim a mechanism; the strict rule, which counts an untrusted sender's edge only if a trusted sender confirms it, removed the failure.
+\paragraph{Baselines (reimplemented).} \emph{Majority vote}: keep an edge only if more than half of its holders report it. \emph{Multi-Krum}: score each sender by the sum of its distances (symmetric difference of edge sets over merged nodes) to its $n - f - 2$ nearest senders, drop the $f$ highest and the edges only they report; $f$ is given. \emph{Credibility weight}: multiply each edge's cost by holders over reporters, drop nothing. Audit on the point maze with three faulty senders: vote drops 66 to 82 false and 7 to 12 real edges per seed and keeps 10 to 11 false edges; Krum flags senders (6, 7, 8), (5, 7, 8), (4, 8, 9) in seeds 0 to 2 against the faulty (4, 6, 8); the strict rule drops 580 to 2417 false edges on the puzzle and keeps one.
+\paragraph{Other faults.} Node jitter: plain 0.70 / strict 0.83 (point), 0.73 / 0.93 (ant); jittered senders flagged 3, 2, 2 of 3 on point (seeds 0 to 2) and 3, 3, 3 on ant; one clean sender also flagged in one seed of each maze. Costs scaled: plain 0.88 / strict 0.83 (point), 0.94 / 0.93 (ant), nobody flagged. Duplicate senders (the same data twice): no effect.
+
+\section{Informal remarks on the audit rule}
+\label{app:theory}
+These remarks state what the rule needs and what no rule can do. They are informal: the arguments are short and have not been checked by an independent reader, and the paper's claims do not rest on them. \emph{Setting.} $n$ senders, $f$ faulty, one channel, merge radius $r$; a sender holds an edge when it has nodes at both ends after the merge; an edge is confirmed when two senders report it; a sender's violation rate is the share of its reported edges that are unconfirmed while another sender holds them, plus those touching nodes no other sender has; senders above $\tauthr$ are untrusted; the strict rule keeps an edge if a trusted sender reports it and takes the median cost over reporters.
+
+\begin{remark}[Sufficient condition]
+\label{prop:suff}
+Assume (A1) every true edge is held by at least two honest senders and reported by at least one; (A2) each honest sender's violation rate is at most $\tauthr$; (A3) each faulty sender's false edges exceed a $\tauthr$ share of its reports and each is held by an honest sender; (A4) no false edge is reported by two senders. Then the strict rule flags exactly the faulty senders, drops every false edge, keeps every true edge, and every multi-reporter cost lies within the honest range when honest reporters are the majority.
+\end{remark}
+\begin{remark}[Limit]
+\label{prop:imp}
+(a) If the faulty senders are at least half of the holders of an edge, no deterministic function of the messages can tell a false edge they report from a true edge the honest holders report. (b) A true edge with a single holder is indistinguishable from a false edge of that holder. Hence (A1) is necessary for exact recovery of the true edge set, and no rule is correct when $f$ is at or above the honest count among an edge's holders.
+\end{remark}
+\begin{remark}[Clean-case cost]
+\label{prop:clean}
+With no faulty sender and (A2), the strict rule flags no sender and drops no edge; the only change from the plain union is the median cost. Measured: 0.89 against 0.93 (point), 0.93 against 0.94 (ant), 0.98 against 0.98 (puzzle).
+\end{remark}
+What the remarks do not say: (A1) to (A4) cannot be checked by the server; a sender whose false edges are few stays below $\tauthr$ (\cref{tab:rev}); Remark~\ref{prop:imp}(b) concerns exact recovery, and a planner can survive a dropped edge when another path exists. Remark~\ref{prop:imp}(a) is about one edge in the worst case. In our runs a faulty sender in a quadrant with two senders was still flagged, because its rate is computed over all its reported edges, and other senders in neighbouring regions hold most of them.
+\paragraph{Argument for Remark 1.} (i) An honest sender's violations are its unconfirmed held edges, at most $\tauthr$ by (A2), so it is trusted. A faulty sender's false edges are each unconfirmed by (A4) and held by an honest sender by (A3), so they count as violations and its rate exceeds $\tauthr$. (ii) A false edge is reported only by its faulty sender, which is untrusted, so the strict rule drops it. (iii) A true edge is reported by an honest, hence trusted, sender by (A1), and the strict rule keeps every edge with a trusted reporter. (iv) The median over reporters lies in the honest range when honest reporters are the majority.
+\paragraph{Argument for Remark 2.} (a) Let $S$ hold $e$, split into honest $H$ and faulty $F$ with $|F| \geq |H|$. World 1: $e$ is true, the senders in $H$ report it, those in $F$ do not. World 2: $e$ is false; a subset $F' \subseteq F$ with $|F'| = |H|$ reports it and nobody else does. Give the senders in $F'$ the names of those in $H$ and conversely: since honesty is not part of a message and the two groups now send identical maps, the two worlds produce identical message multisets with identical sender names. A deterministic function of the messages outputs the same set in both; keeping $e$ is right in World 1 and wrong in World 2. (b) World 1: $e$ is true and its single holder reports it. World 2: the holder is faulty and $e$ is false; it reports it. Identical messages.
+\paragraph{Argument for Remark 3.} Every sender is honest, so by (A2) every rate is at most $\tauthr$ and every sender is trusted; the strict rule keeps every edge with a trusted reporter, which is every reported edge.
+
+\section{Learned latent spaces do not replace the channel}
+\label{app:latent}
+Medium point maze, four quadrant agents, 100k steps, 3 seeds, merged-map success (mean; worst agent per seed). Private encoders $\phi_j$ of dimension $d$ trained so that one shared abstract transition model predicts each agent's data; the encoders are averaged every 1000 steps where stated. Plain latent, private $\phi$, $d = 2$: 0.03 (0.00, 0.00, 0.00). Plain, averaged, $d = 2$: 0.42 (0.40, 0.12, 0.00); $d = 4$: 0.13 (0.00 in every seed). Metric latent ($V = -$scale $\times$ latent distance), averaged, $d = 2, 4, 8$: 0.10, 0.02, 0.09 (worst 0.00). Isometry regulariser, $d = 2, 4$: 0.02, 0.11 (worst 0.00). Action-equivariance regulariser, $d = 2$: 0.49 (0.42, 0.00, 0.60); $d = 4$: 0.28 (0.00, 0.04, 0.16). Reference, given channel: 0.89 (0.72, 0.56, 0.80). The noise controls of the same runs (alone and own map) are 0.01 to 0.21. No learned design has a worst agent above 0.60 in any seed.
+
+\section{Large point maze}
+\label{app:largepoint}
+Four point quadrant agents on \texttt{pointmaze-large-navigate}. With 400 trajectories and 200k steps: fleet merged 0.30 to 0.38, centralised own policy 0.23 to 0.35, centralised with the planner 0.75 to 1.00. With the stock budget (1000 trajectories, 1M steps, 3 seeds): centralised own 0.35 (0.46, 0.28, 0.30), centralised with the grid planner 0.87 and with the learned-map planner 0.75; fleet alone 0.01, own map 0.05, merged 0.37 (0.38, 0.23, 0.49; worst 0.08, 0.00, 0.00), merged with the bridge 0.38, single-source 0.04. The ant fleet on the same maze reaches 0.87. The point quadrant low-level actors are the weak part: the same planner on the centralised point agent's low actor reaches 0.75 to 0.87, and one quadrant agent scores 0.00 in two seeds of three. The point body's body-local input is its velocity only, so its controller cannot see walls; the large maze's corridors and corners punish that and the ant's proprioception does not have the problem.
+
+\section{Scene manipulation: the limitation with its numbers}
+\label{app:scene}
+\texttt{scene-play}, rooms defined by the drawer and window state, four room agents. Stock HIQL on the pooled data gives 0.55 at 100k and 0.29 at 1M in our hands (OGBench about 0.5). Our room agents with the hand channel score 0.00 on everything at 200k. Stock HIQL trained per room (1M) and evaluated with the planner handing node exemplar states: fleet 0.00 to 0.02 with every map, while the centralised stock agent with the same planner reaches 0.70 (seed 0) and 0.44 (seed 1) at 100k against 0.50 and 0.44 with its own policy, so the planner interface is sound. A planner reach of two radii fails and four radii works on the centralised agent. Object-local controllers (the low-level actor sees only the objects the current step names; two variants) do not change the fleet result: room agents 0.00 to 0.04, every fleet arm 0.00. Path analysis: every task's shortest path on the merged map crosses rooms the executing agent never saw, and a controller whose goals all came from one object configuration does not act on goals from another.
+
+\section{Puzzle details}
+\label{app:puzzle}
+\texttt{puzzle-3x3-play}: channel = the nine light indicators; bands by the number of lights on (0--3, 4, 5, 6--9), margin one light, 1000 source trajectories, transitions per band agent 492k, 652k, 652k, 500k. Map radius 0.8 (so two configurations one light apart are distinct nodes): the merged map has 512 nodes, 1898 edges and one part; the five tasks need 4, 5, 8, 9 and 7 presses. Planner reach one press per step. Controllers are trained with event goals (goals at which the channel moves within 50 steps) and an object-local mask. Centralised agent at 200k, own policy / direct / planner: 0.00 / 0.00 / 1.00 with the mask, 0.62 / 0.00 / 0.94 to 1.00 without it. Fleet, 3 seeds, 10 episodes: alone 0.00; direct 0.00; single-source 0.00; own map 0.39 (per band about 0.00 / 0.20 / 0.50 / 0.95); merged 0.99 (worst 0.98); merged without the mask 0.86 (0.50, 0.96, 0.98, 1.00 per agent). Reliability on the puzzle (4 receivers, 6 senders, 3 seeds): no fault 0.98 / 0.98; 1, 2, 3 false-edge senders plain 0.30 / 0.01 / 0.01, strict 0.99 / 0.99 / 0.98 (worst 0.82 or above); flagged sets exact in every seed; wrong-cost sender 1.00 / 1.00.
+
+\section{TTGS reimplementation}
+\label{app:ttgs}
+From the paper's description \citep{opryshko2026ttgs}: $M = 1000$ random dataset states as nodes (the paper uses 4000); edge weight from the frozen agent's value turned into predicted steps, $d = \log_\gamma(1 + (1 - \gamma) V(s, g))$ with $\gamma = 0.99$; a superlinear penalty $d \cdot 1000^{(d - \tau_T)/\tau_T}$ beyond the trust region $\tau_T = 25$ steps; Dijkstra; at each step the farthest waypoint on the path within the budget $T = 2\tau_T$, the goal itself when within $T$; the waypoint is recomputed every 5 steps. The published method uses 4000 nodes, runs Dijkstra once per episode by default (a replanning variant exists) and selects $\tau_T$ and $T$ per dataset; ours uses fewer nodes, replans, and uses one setting everywhere, so it is a cheaper variant and not the tuned published numbers. The graph takes 2 to 35 seconds to build. On the centralised medium point agent it gives 0.89 to 0.95, consistent with the paper's gains on mazes.
+
+\section{Planner distillation (omitted)}
+Distilling the planner's subgoals into each agent's private high-level actor (20k steps, 100k targets) gave 0.00 to 0.10 against 0.00 to 0.18 for the undistilled actor on the point quadrant agents; the gain is absent and the section is omitted.
+
+\section{Protocol and reproducibility}
+\label{app:protocol}
+Code: an OGBench-based implementation with one script for training (\texttt{pilot.py}), one for map construction, merging and evaluation (\texttt{graph\_eval.py}), and one for the per-agent TTGS wrapper. Every run logs its command, git commit, seed, start time and results to JSON. Compute: 4 RTX A5000 GPUs; training 50 minutes (medium point, 100k) to 5 hours (ant, 300k) per agent; map construction under a second per agent; evaluation on CPU. Table 1 at 8 seeds and 50 episodes: about 40 GPU-hours of training and 30 CPU-hours of evaluation. Hyperparameters: HIQL defaults (high and low $\alpha = 3$, subgoal steps 10 on the puzzle and 25 on mazes); radius fraction 0.5 (0.4 on the puzzle); bridge $\beta = 3$; $\tauthr = 0.35$.

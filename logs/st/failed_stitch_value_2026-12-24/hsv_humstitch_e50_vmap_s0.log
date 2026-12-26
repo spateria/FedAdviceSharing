@@ -1,0 +1,18 @@
+start 2026-12-24T21:47:30+08:00 commit 1ae2523 gpu 0: vstitch.py 0 --env humanoidmaze-medium-stitch-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_humstitch --step 500000 --n_traj 1996 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000 --episodes 50 --cutoff 50 --skip_diag --arms vmap --tag _humstitch_e50_vmap
+2026-12-24 21:47:49.175217: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 21:47:49.175284: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 21:47:49.175318: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+bodies: ['humanoidmaze', 'humanoidmaze', 'humanoidmaze', 'humanoidmaze'], steps per channel unit [22.61, 22.15, 23.17, 22.09], cost scale none
+agents and coverage ready (34s), centralised reference found
+2026-12-24 21:48:08.084296: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 21:48:09.783087: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.10 of pairs
+tables ready (88s): Z 1500 B 300, finite D0 0.45 Dst 1.00
+one-hop network (server) fitted; fleet table has 205529 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 5.513677031419905}
+networks fitted (282s)
+Traceback (most recent call last):
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 176, in <module>
+    cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV if ENV in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json'))) else ENV.replace('antmaze', 'pointmaze')]; u = cells['unit']  # medium point and medium ant share one layout; large ant has its own entry
+KeyError: 'humanoidmaze-medium-stitch-v0'
+end 2026-12-24T21:52:16+08:00

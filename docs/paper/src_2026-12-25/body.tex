@@ -1,0 +1,243 @@
+\begin{abstract}
+Offline goal-conditioned reinforcement learning must \emph{stitch}: reach goals that no single trajectory in the data reaches. We study stitching when the pieces lie with different agents. Each agent has its own body, its own action space and an offline dataset from one region, and the data cannot be pooled. Policies for different bodies cannot be averaged, and every agent must still reach goals anywhere. We propose that such agents share \emph{advice}: answers to questions about the goal space they have in common, and neither data nor parameters. We make two contributions. The first is a benchmark, \textsc{OGFleet}. It has ten fleets built from OGBench, and new tasks of our own in which a passage is open to one body and closed to another, so that advice which is right for its sender is wrong for its receiver. The second is a method, the \emph{value map}. Its advice is small: how many steps it takes to get from one named point to the next. Each agent reads these one-hop costs from its own value function. A server that holds no data adds them up into shortest-path distances, and each agent follows the result with its own controller. In five of six OGBench settings the value map beats a value function trained on everyone's data: \AntVMap\ against \AntCenValue\ on an ant maze, and \PfourVMap\ against \PfourCenValue\ on a puzzle whose data never reaches four of its five goals. We then ask why, and find two different ways to fail. A learned value fails at \emph{dead ends}, places where every neighbour looks farther from the goal, so the agent stops. A sum of one-hop costs cannot have dead ends, however wrong the costs are. It fails instead at \emph{false edges}, hops that no controller can make, and when bad costs make the route too long. On the ant maze a single dead end accounts for the whole gap.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Offline goal-conditioned reinforcement learning (RL) learns, from a fixed dataset, a policy that reaches any goal. Its best-known difficulty is \emph{stitching}: reaching goals that no single trajectory reaches, by combining pieces of several \citep{park2025ogbench}. Benchmarks and methods assume that all the pieces lie in one dataset, recorded by one body.
+
+In practice they often lie apart. A care home buys robots over several years. Each works on one floor, so each dataset covers one region of the state space. The bodies differ, so the action spaces differ. The recordings are private, so the datasets cannot be pooled. Yet a robot may be sent to any floor: every agent is tested on goals anywhere. Stitching must now happen \emph{across agents}.
+
+The usual tools do not apply. Federated RL averages parameters \citep{zhang2025federatedq,xu2026offlinefdrl,woo2024fedlcbq}, which needs one action space, or a network that sees only what the bodies have in common. Even then, the average of four agents that each know a different region helps little (\cref{tab:bytes}). Cross-embodiment methods learn a common space \citep{huang2026lacwm,yin2025trajworld}, which needs everyone's data in one place. We propose that such agents share \emph{advice}: answers to questions, and neither data nor parameters. Advice is an old idea. In RL a teacher suggests actions to a student \citep{torrey2013teaching,omidshafiei2019learning}, which needs one action space. In federated learning clients exchange predictions on public inputs \citep{li2019fedmd,shao2024selective}. Here the adviser has never seen the receiver's body, and the receiver must cross regions the adviser has never seen. So the advice must be about what the agents have in common, and it must compose.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_explainer.png}
+\caption{The value map. Each agent sends the step counts of short hops, read from its own value. The server adds them up. Each agent follows the result with its own controller. Nothing else leaves an agent.}
+\label{fig:explainer}
+\end{figure*}
+
+\paragraph{What the agents can share.} Goal-conditioned agents that receive the same goals already agree on one thing: the space in which goals are given. In a maze it is the position; in a puzzle, which lights are on. We call this space the \emph{channel}, and we take its meaning as given. Everything else in an observation may be private to a body.
+
+\paragraph{The method.} A hierarchical learner such as HIQL \citep{park2023hiql} already splits the problem in two. A low-level policy reaches nearby subgoals; it depends on the body, and stays private. A high-level decision picks the next subgoal; it depends only on values over the channel, and this is the part we share (\cref{fig:explainer}). Each agent sends its own value for short hops between named points of the channel, read as a number of steps. A hop is one call to the low-level policy: about 2.5 units in a maze with 4-unit corridors, or one button press. The server treats the named points as the states of a small deterministic problem with these step counts as costs, and solves its Bellman equation by shortest paths. This backup needs costs and no transitions, so no data leaves an agent. An agent then acts greedily: among the points one hop away, it picks the one with the lowest hop cost plus cost-to-go, and calls its own low-level policy. The design rests on one restriction, that agents send \emph{near} values only. A learned value is accurate for nearby goals and noisy for far ones \citep{park2023hiql}.
+
+\paragraph{Why it works.} One would expect the value map to trail a value trained on all the data. It does not, and on the mazes better distances are not the reason: both estimates rank distances equally well. What differs is the shape. A value fitted by temporal-difference learning satisfies the Bellman equation only approximately, and its greedy policy can have dead ends: local minima where every neighbour looks worse, so the agent stops. Shortest-path costs satisfy their Bellman equation exactly on the graph, so they have none, even when every hop cost is wrong (\cref{prop:nodead}). In exchange the value map believes its edges: one hop that no controller can make stops every agent whose route uses it (\cref{sec:twofail}).
+
+\paragraph{Contributions.}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item \textbf{A benchmark for advice sharing.} \textsc{OGFleet} has ten fleets built from OGBench, with private bodies and every agent scored on the whole world, and new \emph{two-door} tasks in which the bodies decide which routes exist (\cref{sec:problem}).
+\item \textbf{A method that outperforms pooling.} The value map shares one-hop costs, and no data, parameters or policies. It beats a value trained on everyone's data in five of six settings, and we explain when and why: dead ends on one side, false edges on the other (\cref{sec:method,sec:twofail}).
+\end{itemize}
+
+\section{Advice sharing and the benchmark}
+\label{sec:problem}
+
+\paragraph{A fleet.} There are $N$ agents. Each is an offline goal-conditioned RL problem of its own: its own observations and actions, one shared goal space. With $N = 1$ this is the setting of OGBench; with one body and messages that carry parameters, it is federated offline RL. Agent $j$ has a fixed offline dataset $D_j$ from its own region, and neighbouring regions overlap by a small margin. Bodies differ: every agent has its own permuted action space, and one fleet mixes point masses with four-legged ants. Every observation $o$ contains a channel value $z(o)$ in shared units. In a maze it is the $x$-$y$ position. In a puzzle it is the set of lights that are on.
+
+\paragraph{The rule.} Agents may send advice: messages about the channel. Observations, actions, parameters and trajectories never leave an agent.
+
+\paragraph{Ten settings.} \textsc{OGFleet} uses the datasets and goals of OGBench \citep{park2025ogbench}. Seven are mazes with point, ant and humanoid bodies, split into four quadrants. Two of these are \emph{stitch} datasets, in which no recording crosses more than a few cells. Three are lights-out puzzles with $3{\times}3$, $4{\times}4$ and $4{\times}5$ buttons, split by how many lights are on. On the $4{\times}4$ puzzle the data visits \PfourBoardsVisited\ of 65\,536 boards and never sees four of the five goals, nor the start of the fifth task. \cref{app:protocol} gives sizes, budgets and code.
+
+\paragraph{New tasks: two doors.} In the ten settings above every body can use every corridor, so advice that is true for one body is true for all. Our own tasks remove this. We add two doors to the medium maze: a gap 1.2 units wide, which a ball of radius 0.55 passes and the ant does not, and a beam 0.8 units above the floor, which the ant passes and the ball does not. Neither body can go everywhere the other can, and every goal stays reachable for both. On four of the five tasks the short way leads through a door; the fifth is a control. Driven along given routes by their own low-level policies, both bodies reach the goal on their own body's route (ball 1.00; ant 0.85 to 1.00) and fail on the other's (0.00 to 0.05), 20 tries per task. Each body has about one million recorded steps, and no recording passes a door that is closed to its body. In the \emph{paired} fleet every quadrant has one ball and one ant. In the \emph{single} fleet each quadrant has one body only: one ant is advised that the gap is open, one ball that the beam is open, and no recording in the fleet says otherwise. @@DOORS@@ \cref{app:protocol} gives details.
+
+\paragraph{Fair numbers.} Every agent is tested on the whole world: five tasks, 50 episodes each unless a table says otherwise. We always report three things: a \emph{centralised} reference trained on all the data; the fleet's mean; and, in brackets, its \emph{worst agent} in any seed. We also report the same agents without sharing. Tables use 8 seeds unless they say 3.
+
+\section{The method}
+\label{sec:method}
+We keep the low level of a hierarchical learner private and replace its high level by planning over shared short-horizon values.
+
+\subsection{What an agent sends}
+\label{sec:value}
+\paragraph{A private controller.} Each agent trains a hierarchical goal-conditioned learner, HIQL \citep{park2023hiql}, on its own data. We change one thing. The low-level controller sees its subgoal as a displacement in the channel, $z(g) - z(o)$. ``Two metres north'' means the same on every floor, so the controller can act where it has never been \citep{myers2025horizon}.
+
+\paragraph{Its value, read as steps.} The learner also trains a value $V_j(s, g)$ with a reward of $-1$ per step. We invert the discount to read it as a step count,
+\begin{equation}
+\hat{n}_j(s, g) = \log\bigl(1 + (1 - \gamma) V_j(s, g)\bigr) / \log \gamma .
+\end{equation}
+The server names the points: in a maze a sample of 1800 positions, on a puzzle the boards. To evaluate its value at a named point, an agent uses a state from its own data that has this channel value. Agent $j$ reports $\hat{n}_j(a, b)$ for points $a, b$ that it covers and that lie a short hop apart. It sends nothing else.
+
+\subsection{What the server does}
+\label{sec:operator}
+\label{sec:vmap}
+The server puts all points in one graph. Each edge takes the lowest cost any agent reported. The server then computes shortest-path costs to the goal,
+\begin{equation}
+C \;=\; \operatorname{shortest\ paths}\bigl(\min_j \hat{n}_j\bigr).
+\label{eq:operator}
+\end{equation}
+Some useful hops lie between points that no single agent covers. The server fits a small network to the reported one-hop costs, from pairs of points to steps, and uses it to fill these gaps. The network may add hops as long as the longest one reported. \cref{sec:twofail} shows that this is too generous. On the puzzles the network is told one fact: a button flips the same lights on every board. The baseline that chains centralised costs is told the same. On the puzzles the network can also be trained by federated averaging, with the same scores (\cref{app:vmap_more}).
+
+\subsection{How an agent acts}
+From $z$ with goal $g$, the agent considers the points $w$ within one controller call and goes to the one that minimises
+\begin{equation}
+\hat{n}(z, w) + C(w, g), \qquad \hat{n} = \min_j \hat{n}_j .
+\label{eq:readout}
+\end{equation}
+The first term is the lowest cost given by any agent that covers both points. In our implementation it is asked for at run time, so agents must stay reachable. Then the agent looks again. We call the whole construction a \emph{federated abstract world model}, and this instance of it the \emph{value map}.
+
+\subsection{A cheaper version: the merged map}
+\label{sec:map}
+Where an agent's data contains a hop, the agent can send the observed step count instead of an estimate. The same server then builds a \emph{merged map}. It costs one to three kilobytes per agent and seconds to compute. It is exact where the data holds a path and empty where it does not, so it shows what the value adds. \cref{tab:names} lists the names we use. A gap between two parts of the map can be closed by a \emph{bridge} between their nearest points (\cref{app:method}).
+
+\begin{table}[t]
+\caption{Names used in this paper.}
+\label{tab:names}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Name & What agents send & What guides the agent \\
+\midrule
+\textbf{Value map} & estimated hop costs & everyone's shortest paths \\
+\textbf{Merged map} & observed hop costs & everyone's shortest paths \\
+Own map & nothing & its own shortest paths \\
+Own value & nothing & its own value, greedily \\
+Alone & nothing & its own high-level policy \\
+Centralised value & all data & the pooled value, greedily \\
+Centralised planner & all data & shortest paths on all data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A composed cost has no dead ends}
+\label{sec:nodead}
+Suppose the agent stands on the server's graph and follows \cref{eq:readout}. Call a point a \emph{dead end} if the agent stops there, or circles, although every hop works. \cref{fig:twofail}a shows a real one.
+
+\begin{proposition}
+\label{prop:nodead}
+A shortest-path cost has no dead ends, whatever the errors in the one-hop costs, as long as they are positive.
+\end{proposition}
+
+The reason fits in one line. Shortest-path costs satisfy
+\begin{equation}
+C(z, g) = \min_w \bigl[\hat{n}(z, w) + C(w, g)\bigr],
+\end{equation}
+so every move lowers $C$ by the cost of the hop. The agent never revisits a point, and it arrives. Wrong costs make the route longer, not impossible.
+
+A value learned by regression has no such guarantee. An error of just over half a hop, anywhere, can create a dead end. The composed cost has a different weakness: it believes its edges. If the controller cannot make a hop that the graph contains, the agent walks up to it and stays there. We call such an edge \emph{false}. \cref{app:condition} gives the full statements and arguments, which no one outside the project has checked yet.
+
+\section{Experiments}
+\label{sec:experiments}
+
+\begin{table*}[t]
+\caption{Main result: success on the full task set, mean over agents and seeds, with the worst agent in brackets. 8 seeds; 3 for the value map, the stitch row and the $4{\times}5$ row. \emph{Centralised value}: one value trained on all the data; each agent moves to the nearby point where it is best, with its own controller. \emph{Chaining}: the one-hop costs of that value, summed and fitted by one network. \emph{Alone}: each agent's own policy. \emph{Own value}: each agent acting greedily on its own value. A dash was not run. Bold: best method that uses values. Readout settings and ablations are in \cref{app:stitch}. $^{d}$The data holds no path for any task.}
+\label{tab:vmain}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l cc cc c c}
+\toprule
+& \multicolumn{2}{c}{Centralised (all data)} & \multicolumn{4}{c}{Fleet of four region agents} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+Setting & value & chaining & Alone & Own value & Merged map & Value map \\
+\midrule
+\inputrows{gen/table_vmain}%
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Adding up beats pooling}
+\label{sec:stitch}
+\cref{tab:vmain} compares the fleet with an agent that was given all the data.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_headline.pdf}
+\caption{The $4{\times}4$ puzzle. The data holds no path to any goal, so the merged map scores 0.00. The value map beats a value trained on all the data. 3 seeds for the value map; ticks mark the worst agent.}
+\label{fig:headline}
+\end{figure}
+
+\paragraph{Without sharing, the fleet fails.} Agents alone score 0.00 to 0.16. Most tasks start or end in a region they have never seen.
+
+\paragraph{With the value map, it beats the centralised value} on both mazes with long recordings, on the ant maze with short recordings (\emph{stitch data}), and on the $3{\times}3$ and $4{\times}4$ puzzles. The $4{\times}4$ puzzle is the clearest case (\cref{fig:headline}). No path to any goal exists in the data, so the merged map scores 0.00. The centralised value reaches \PfourCenValue. The value map reaches \PfourVMap. It can add up button presses that no agent ever saw in one sequence.
+
+\paragraph{Pooled data can be used in other ways.} The centralised agent's own hierarchical policy scores \PointCenOwn\ on the point maze, \AntCenOwn\ on the ant maze and \AntStitchCenOwn\ on the ant stitch data (\cref{tab:main}). So on the ant maze the value map is level with the best use of pooled learning, and ahead elsewhere. A planner over a map of all the data does better still on the mazes. On the $3{\times}3$ puzzle a different pooled learner, GCIQL, reaches 0.88 (\cref{app:stock}).
+
+\paragraph{Where the data holds a path, observed counts are enough.} On the ant mazes the merged map is as good or better, most clearly on the stitch data (\AntStitchMerged\ against \AntStitchVMap), and it costs kilobytes.
+
+\paragraph{It can also lose.} On the $4{\times}5$ puzzle no agent learns a usable value. All methods solve only the easiest task, and the value map does worst (\PfiveVMap). Summing uninformative costs yields routes of \HopsPfiveFarHops\ presses where 3 to 12 suffice. Capping the route length restores the level of the others (\PfiveVMapCapOne) and no more.
+
+\subsection{Two ways to fail}
+\label{sec:twofail}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_twofail.pdf}
+\caption{Two ways to fail. (a) Medium ant maze, task 4. Red dots: where failed episodes of the centralised value end, 8 seeds. The agent almost never leaves the start. Blue: the value map's route for the same task, seed 0. (b) Mixed fleet, seed 2, task 5: the server's route, with a hop of 15 units in red. No controller can make it, and all four agents fail. (c) Success per task, 3 seeds. Each method has its own bad tasks.}
+\label{fig:twofail}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_hops.pdf}
+\caption{Estimated against true distance, each estimate in units of its own first hop. Dotted: perfect. On the mazes all estimates grow with distance. On the $3{\times}3$ and $4{\times}4$ puzzles the centralised value flattens and the composed cost does not. On $4{\times}5$ no estimate is usable. \emph{Stitched network}: an ablation that fits one network to all pairs (\cref{app:stitch}). 3 seeds, 25 goals each; band: interquartile range.}
+\label{fig:hops}
+\end{figure*}
+
+Why should a sum of local guesses beat a value trained on everything? On the $4{\times}4$ puzzle the reason is distance (\cref{fig:hops}). At \HopsPfourFar\ presses the composed cost reads \HopsPfourComposedFar\ and the centralised value \HopsPfourPooledFar: beyond a few presses it goes flat and cannot tell near from far. On the mazes both estimates grow with the true distance and rank it equally well, and yet the value map wins. The average hides why, so we looked at single tasks.
+
+\paragraph{The centralised value fails at dead ends.} On the ant maze the value map leads by \TFAntGap\ on the three seeds that both methods share. Task 4 supplies all of it: \TFAntTaskFourMap\ against \TFAntTaskFourCen. Over the other four tasks the mean difference is \TFAntGapRest. On task 4 the centralised value says that the start is nearer to the goal than any neighbouring cell, so the agent stays where it is (\cref{fig:twofail}a). This is not special to one task. We listed the dead ends of the centralised value in eight ant runs, five with long and three with short recordings. There, \TFInDead\ percent of its \TFFailedEpisodes\ failed episodes end in one, against \TFChance\ percent expected by chance. Tasks that start in a dead end succeed at \TFStartDead, the others at \TFStartClear.
+
+@@FALSEEDGE@@
+
+@@HOPCONTROL@@
+
+\paragraph{The rule this suggests.} Adding up beats pooling on a task when the pooled value has a dead end on the way and the server's route is clean. Pooling wins when it is the other way round. The first half is measured above. The second half rests on the traces and on the argument. The accuracy of the hop costs sets the length of the route, which matters when time is short, as on the $4{\times}5$ puzzle. Whether the hops are \emph{possible} decides if the agent arrives at all. A controlled simulation shows the same (\cref{tab:sim}): with errors of up to 90 percent in every hop cost the composed readout still always arrives, while in the maze one false edge per hundred true ones cuts it to 0.31.
+
+\subsection{Bigger worlds and other bodies}
+\label{sec:scale}
+\begin{table*}[t]
+\caption{The merged map at scale. Success, mean over agents and seeds, worst agent in brackets. \emph{Planner}: the centralised agent following a map of all its data. \emph{Direct}: the goal itself given to the private controller. \emph{Own map}: each agent's own map. \emph{Single}: one agent's map given to all. TTGS: a value-weighted graph per agent \citep{opryshko2026ttgs}, reimplemented. $^\dagger$3 seeds, 10 episodes; large: without / with the bridge. $^\ddagger$3 seeds. $^{d}$The data holds no path.}
+\label{tab:main}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l cc cccccc}
+\toprule
+& \multicolumn{2}{c}{Centralised} & \multicolumn{6}{c}{Fleet of four region agents} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-9}
+Setting & own policy & planner & Alone & Direct & Own map & Single map & TTGS own & Merged map \\
+\midrule
+\inputrows{gen/table1}%
+\inputrows{gen/table_giant}%
+\midrule
+Mixed fleet, medium$^\dagger$ & -- & -- & 0.12 (0.00) & -- & 0.40 (0.22) & 0.31 & -- & \textbf{0.86 (0.58)} \\
+Mixed fleet, large$^\dagger$ & -- & -- & 0.00 (0.00) & -- & 0.09 (0.00) & 0.07 (0.00) & -- & \textbf{0.67 (0.30) / 0.72 (0.30)} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+The merged map is cheap, so we use it to test the idea widely (\cref{tab:main}).
+
+\paragraph{Every maze fleet improves.} Alone, the fleets are near zero. With the merged map they reach \PointMerged\ (point), \AntMerged\ (ant), \HumanoidMerged\ (humanoid), \LargeBridge\ (large ant, with the bridge) and \GiantMerged\ (giant ant). One agent's map given to everyone does not do this, and neither does each agent's own.
+
+\paragraph{The strictest comparison} gives the centralised agent our planner and a map of all its data. The merged map stays below it on the mazes, by 0.02 to 0.13. That difference is the price of not pooling.
+
+\paragraph{A new body, no new code.} The humanoid was run once, after every choice was fixed. Its controller is weak: the centralised policy scores \HumanoidCenOwn. The merged map still lifts the fleet from \HumanoidAlone\ to \HumanoidMerged, because it only ever asks for short hops.
+
+\paragraph{Short trajectories.} On the stitch data no recording spans the maze, and the merged map barely notices: \AntStitchMerged\ for the ant and \HumStitchMerged\ for the humanoid, against \AntMerged\ and \HumanoidMerged\ on long recordings.
+
+\paragraph{What crosses regions.} Maps help only on routes that enter the sender's region. On the $4{\times}4$ puzzle, costs also help an agent at home, because a button does the same thing on every board (\cref{app:split}).
+
+\subsection{Faults, bytes and private coordinates}
+\label{sec:further}
+\paragraph{Faulty senders.} False edges can also be sent. We add six agents that only send maps, ten senders in all. One faulty sender, inventing as many edges as it has real ones, cuts success on the ant maze from 0.93 to 0.21. We drop senders whose edges are not confirmed by others who cover the same place. That holds success at 0.93 to 0.96 and flags every such sender. A sender with only 5 to 10 percent false edges goes unnoticed (\cref{sec:reliability}).
+
+\paragraph{Bytes.} On the point maze, averaging policies moves megabytes and scores 0.25. Sharing channel trajectories takes 800 kilobytes and scores 0.41. In the same smaller study, with 3 seeds and 10 episodes, the merged map takes under one kilobyte and scores 0.89 (\cref{tab:bytes}). The value map is not that small. As we run it on the mazes, an agent reports the costs of 150 to 300 thousand hops, about one megabyte at four bytes each (computed, not measured). That is less than the averaged networks but no less than the trajectories. We have not tried to shrink it.
+
+\paragraph{Private coordinates.} Agents need not agree on where the origin is. If neighbouring regions overlap by 6 units, the server can align maps sent in private frames, and the ant fleet scores \PrivAntAligned\ against \PrivAntShared\ with common coordinates. At 2 units, alignment fails (\cref{sec:private}).
+
+\section{Related work}
+\label{sec:related}
+\paragraph{Advice.} Action advising passes a teacher's actions to a student under a budget \citep{torrey2013teaching,omidshafiei2019learning}; both share one action space. Federated distillation exchanges predictions on public inputs instead of weights \citep{li2019fedmd}, and clients may hold back answers they judge unreliable \citep{shao2024selective}. FedQHD averages Q-values that clients report on shared anchor states \citep{hou2026fedqhd}. Our advice is also a value at shared points, but it is composed along routes and not averaged, between agents with different bodies and regions.
+
+\paragraph{Federated RL} shares tables, policies or weights between agents with one body \citep{zhang2025federatedq,xu2026offlinefdrl,chu2026agc,xue2026dmawm,yi2026sohip}. \citet{woo2024fedlcbq} show that offline agents need only cover the optimal policy together, the premise closest to ours.
+
+\paragraph{Graph planning} hands waypoints from a graph to a goal-conditioned policy \citep{eysenbach2019sorb,savinov2018sptm,baek2025gas,opryshko2026ttgs,shehmar2026alps,kobanda2026aqm,liang2026bgss}. Each method builds one graph from one dataset for one body. SoRB uses the same operator as our server. We run it across agents that cannot share data, and we explain when it beats the value it was built from. That shortest-path costs have no local minima is what makes a navigation function \citep{rimon1992navigation}.
+
+\paragraph{Composing values} by a minimum over midpoints goes back to \citet{dean1995decomposition} and \citet{hauskrecht1998hierarchical}, and is now learned from pooled data \citep{park2026trl,zheng2026vast,wang2023qrl}. \textbf{Cross-embodiment learning} also pools data \citep{huang2026lacwm,feng2026divmorph,yin2025trajworld,mandi2026dexmachina}. \textbf{Robust aggregation} usually needs the number of faulty clients \citep{blanchard2017krum,gaucher2025breakdown}; our audit uses the overlap instead. \cref{app:related} covers more.
+
+\section{Limits}
+\label{sec:limitations}
+\textbf{The channel is given.} The best of four learned substitutes scores 0.49 against 0.89 (\cref{app:latent}). \textbf{The controller must work elsewhere.} In OGBench's scene task, skills learned in one room configuration do not carry to another, and no map helps (\cref{app:scene}). \textbf{One unit.} Costs are added, so agents must count in the same steps. @@MIXED@@ \textbf{Scale.} On the giant maze every value method we tried stalled; only the merged map is reported there. \textbf{Readouts differ slightly.} The learned values are read with their own rule, described in \cref{app:stitch}; giving them our rule does not help (\cref{sec:twofail}). \textbf{Privacy.} One-hop costs reveal where an agent has been, and we give no formal guarantee. \textbf{Seeds.} The value map has 3 seeds.
+
+\section{Conclusion}
+Agents too different to merge can still help each other. They need only say how far it is from one place to the next. Adding up these short statements gives a guide with no dead ends, which a value trained on everyone's data does not have. The price is trust in every single hop. So the question for advice sharing is less how to estimate the world well than how to know which hops are real. \cref{sec:open} lists what follows from it.

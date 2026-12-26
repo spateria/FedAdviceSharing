@@ -1,0 +1,35 @@
+start 2026-12-18T20:29:42+08:00 commit 964c109: --arms own_high,agraph_local,agraph_merged,agraph_single --reach_mult 4 --grasp_gate 0.2
+ERROR:2026-12-18 20:29:44,395:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+graph sizes [{'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}, {'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 80, 'edges': 387, 'radius': 0.7342556118965149, 'scale': 17.024044212224197}, {'nodes': 61, 'edges': 286, 'radius': 0.6915323734283447, 'scale': 18.075798733803207}, {'nodes': 58, 'edges': 272, 'radius': 0.6979708671569824, 'scale': 17.909056936596457}, {'nodes': 76, 'edges': 360, 'radius': 0.7393555641174316, 'scale': 16.906615174961512}] merged [{'nodes': 79, 'edges': 364}, {'nodes': 79, 'edges': 364}, {'nodes': 79, 'edges': 364}, {'nodes': 79, 'edges': 364}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 35 of which folds (>4 units apart) 0
+agent 0 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [200, 200, 200, 200, 200] nopath 0 (22s)
+agent 0 agraph_local 0.28 [0.3, 0.6, 0.3, 0.1, 0.1] ep_len [166, 138, 163, 191, 196] nopath 0 (23s)
+agent 0 agraph_merged 0.36 [0.3, 0.5, 0.5, 0.4, 0.1] ep_len [152, 143, 154, 167, 197] nopath 0 (27s)
+agent 0 agraph_single 0.24 [0.3, 0.4, 0.5, 0.0, 0.0] ep_len [156, 152, 158, 200, 200] nopath 0 (26s)
+agent 1 own_high 0.12 [0.2, 0.1, 0.2, 0.1, 0.0] ep_len [189, 198, 181, 196, 200] nopath 0 (33s)
+agent 1 agraph_local 0.24 [0.2, 0.6, 0.2, 0.2, 0.0] ep_len [179, 112, 186, 184, 200] nopath 0 (25s)
+agent 1 agraph_merged 0.20 [0.1, 0.5, 0.2, 0.2, 0.0] ep_len [183, 147, 196, 170, 200] nopath 0 (24s)
+agent 1 agraph_single 0.20 [0.3, 0.5, 0.0, 0.2, 0.0] ep_len [149, 146, 200, 187, 200] nopath 0 (24s)
+agent 2 own_high 0.14 [0.1, 0.3, 0.3, 0.0, 0.0] ep_len [194, 177, 177, 200, 200] nopath 0 (29s)
+agent 2 agraph_local 0.20 [0.1, 0.5, 0.4, 0.0, 0.0] ep_len [184, 145, 154, 200, 200] nopath 0 (22s)
+agent 2 agraph_merged 0.24 [0.5, 0.4, 0.3, 0.0, 0.0] ep_len [136, 163, 168, 200, 200] nopath 0 (22s)
+agent 2 agraph_single 0.24 [0.4, 0.2, 0.6, 0.0, 0.0] ep_len [160, 171, 124, 200, 200] nopath 0 (21s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [200, 200, 200, 200, 200] nopath 0 (26s)
+agent 3 agraph_local 0.36 [0.7, 0.6, 0.3, 0.2, 0.0] ep_len [121, 149, 176, 174, 200] nopath 0 (20s)
+agent 3 agraph_merged 0.44 [0.6, 0.7, 0.4, 0.3, 0.2] ep_len [104, 95, 166, 180, 173] nopath 0 (17s)
+agent 3 agraph_single 0.34 [0.4, 0.4, 0.2, 0.3, 0.4] ep_len [152, 156, 176, 174, 163] nopath 0 (19s)
+DONE
+end 2026-12-18T20:36:43+08:00

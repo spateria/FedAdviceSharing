@@ -1,0 +1,32 @@
+start 2026-12-19T16:07:35+08:00 commit e053f67: region_rel_ant 1 300000 --env antmaze-medium-navigate-v0 --arms agraph_pooledmap,oracle,agraph_merged
+ERROR:2026-12-19 16:07:38,641:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 33, 'edges': 72}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 79}, {'nodes': 35, 'edges': 77}] merged {'nodes': 104, 'edges': 258}
+abstract graph sizes [{'nodes': 44, 'edges': 102, 'radius': 1.3700027465820312, 'scale': 9.124069299266576}, {'nodes': 44, 'edges': 100, 'radius': 1.3323835134506226, 'scale': 9.381683181914607}, {'nodes': 61, 'edges': 133, 'radius': 1.2662993669509888, 'scale': 9.871283462849432}, {'nodes': 43, 'edges': 92, 'radius': 1.3955447673797607, 'scale': 8.957075611031584}] merged [{'nodes': 70, 'edges': 127}, {'nodes': 70, 'edges': 127}, {'nodes': 70, 'edges': 127}, {'nodes': 70, 'edges': 127}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 30 of which folds (>4 units apart) 0
+pooled-channel map for antmaze-medium-navigate-v0: 142 nodes, 387 edges from 400 trajectories
+agent 0 agraph_pooledmap 0.96 [0.8, 1.0, 1.0, 1.0, 1.0] ep_len [448, 300, 193, 284, 274] nopath 0 (26s)
+oracle map for antmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 0 oracle 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [299, 274, 179, 281, 245] nopath 0 (23s)
+agent 0 agraph_merged 0.94 [1.0, 0.8, 1.0, 0.9, 1.0] ep_len [368, 426, 198, 362, 227] nopath 0 (30s)
+agent 1 agraph_pooledmap 0.94 [0.9, 1.0, 1.0, 0.9, 0.9] ep_len [399, 292, 178, 362, 360] nopath 0 (31s)
+oracle map for antmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 1 oracle 0.96 [1.0, 0.9, 1.0, 0.9, 1.0] ep_len [302, 356, 183, 366, 233] nopath 0 (25s)
+agent 1 agraph_merged 0.98 [1.0, 0.9, 1.0, 1.0, 1.0] ep_len [320, 383, 173, 280, 241] nopath 0 (23s)
+agent 2 agraph_pooledmap 0.92 [0.9, 0.9, 1.0, 0.9, 0.9] ep_len [394, 348, 199, 370, 364] nopath 0 (28s)
+oracle map for antmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 2 oracle 0.96 [0.8, 1.0, 1.0, 1.0, 1.0] ep_len [462, 260, 194, 287, 253] nopath 0 (24s)
+agent 2 agraph_merged 0.94 [0.9, 0.9, 1.0, 1.0, 0.9] ep_len [446, 345, 184, 337, 341] nopath 0 (28s)
+agent 3 agraph_pooledmap 0.94 [0.9, 1.0, 1.0, 0.9, 0.9] ep_len [422, 292, 167, 350, 325] nopath 0 (28s)
+oracle map for antmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 3 oracle 0.92 [1.0, 0.9, 0.9, 1.0, 0.8] ep_len [317, 333, 283, 280, 384] nopath 0 (28s)
+agent 3 agraph_merged 0.96 [1.0, 0.8, 1.0, 1.0, 1.0] ep_len [364, 431, 201, 280, 249] nopath 0 (26s)
+DONE
+end 2026-12-19T16:13:45+08:00

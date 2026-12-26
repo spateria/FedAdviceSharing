@@ -1,0 +1,47 @@
+start 2026-12-24T15:16:12+08:00 commit 1b5dc17 gpu 1: vstitch.py 0 --nz 1500 --nb 300 --episodes 1 --hop_max 30 --reach_mult 0.7 --cutoff 30 --skip_diag --arms vmap --curve 20 --tag _curve_point
+2026-12-24 15:16:26.843986: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 15:16:26.844072: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 15:16:26.844471: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+agents and coverage ready (44s), centralised reference found
+2026-12-24 15:17:07.030855: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 15:17:15.603784: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.87 of pairs
+tables ready (198s): Z 1500 B 300, finite D0 0.44 Dst 1.00
+one-hop network (server) fitted; fleet table has 629791 pairs <= 90 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 3.408267597743167}
+networks fitted (348s)
+one_hop_D0 {'finite_share': 0.27687385740402193, 'spearman': 0.7971889083455567, 'by_goal_quadrant': [0.776865254419178, 0.7454762850928259, 0.8701698389585484, 0.8083668376269845]}
+chained_table {'finite_share': 1.0, 'spearman': 0.876934816059751, 'by_goal_quadrant': [0.8551871785055194, 0.9077407476274699, 0.9125351562290399, 0.8676791044315281]}
+chained_network {'finite_share': 1.0, 'spearman': 0.8798580552001305, 'by_goal_quadrant': [0.8593670311105894, 0.9099642334627707, 0.9152993317368192, 0.8712940702999553]}
+centralised_value {'finite_share': 1.0, 'spearman': 0.8913181282344347, 'by_goal_quadrant': [0.9012865473593005, 0.8703852889712886, 0.9130612781355201, 0.8915321895680973]}
+centralised_chained_table {'finite_share': 1.0, 'spearman': 0.9087730381953727, 'by_goal_quadrant': [0.9124618687263105, 0.9185827243129945, 0.9287991622765036, 0.8982966536621679]}
+centralised_vcfit_network {'finite_share': 1.0, 'spearman': 0.8926183051582599, 'by_goal_quadrant': [0.9043584732387114, 0.8664908804386163, 0.9145846440502398, 0.8926689473490591]}
+centralised_vcstitch_network {'finite_share': 1.0, 'spearman': 0.9088523558057547, 'by_goal_quadrant': [0.9128100208356531, 0.9205476964461669, 0.9288604418661471, 0.9006196349974822]}
+value map: 1800 nodes, 268573 table edges, 279693 edges with the one-hop network, cutoff 30.0, network edges within 5.80 channel units
+  curve goal [19.299999237060547, 19.299999237060547] (task 1): 1800 reachable nodes, hops 1..83
+  curve goal [20.799999237060547, -0.10000000149011612] (task 2): 1800 reachable nodes, hops 1..75
+  curve goal [3.4000000953674316, 11.899999618530273] (task 3): 1800 reachable nodes, hops 1..70
+  curve goal [1.0, 19.600000381469727] (task 4): 1800 reachable nodes, hops 1..83
+  curve goal [0.30000001192092896, -0.30000001192092896] (task 5): 1800 reachable nodes, hops 1..62
+  curve goal [14.800000190734863, 5.0] (task 0): 1800 reachable nodes, hops 1..63
+  curve goal [6.599999904632568, 20.200000762939453] (task 0): 1800 reachable nodes, hops 1..60
+  curve goal [9.5, 7.400000095367432] (task 0): 1800 reachable nodes, hops 1..57
+  curve goal [2.4000000953674316, 12.699999809265137] (task 0): 1800 reachable nodes, hops 1..75
+  curve goal [12.0, 15.699999809265137] (task 0): 1800 reachable nodes, hops 1..59
+  curve goal [-0.20000000298023224, 20.299999237060547] (task 0): 1800 reachable nodes, hops 1..83
+  curve goal [6.699999809265137, 9.300000190734863] (task 0): 1800 reachable nodes, hops 1..55
+  curve goal [2.299999952316284, 4.800000190734863] (task 0): 1800 reachable nodes, hops 1..62
+  curve goal [11.100000381469727, 7.300000190734863] (task 0): 1800 reachable nodes, hops 1..59
+  curve goal [11.399999618530273, 13.300000190734863] (task 0): 1800 reachable nodes, hops 1..55
+  curve goal [3.5, 20.0] (task 0): 1800 reachable nodes, hops 1..64
+  curve goal [18.600000381469727, 12.100000381469727] (task 0): 1800 reachable nodes, hops 1..68
+  curve goal [3.700000047683716, -1.100000023841858] (task 0): 1800 reachable nodes, hops 1..71
+  curve goal [11.100000381469727, 5.599999904632568] (task 0): 1800 reachable nodes, hops 1..62
+  curve goal [10.600000381469727, 15.199999809265137] (task 0): 1800 reachable nodes, hops 1..61
+  curve goal [11.399999618530273, 6.0] (task 0): 1800 reachable nodes, hops 1..60
+  curve goal [2.299999952316284, 5.0] (task 0): 1800 reachable nodes, hops 1..62
+  curve goal [12.100000381469727, 6.800000190734863] (task 0): 1800 reachable nodes, hops 1..58
+  curve goal [16.899999618530273, 19.100000381469727] (task 0): 1800 reachable nodes, hops 1..82
+  curve goal [15.899999618530273, 1.2999999523162842] (task 0): 1800 reachable nodes, hops 1..73
+CURVE DONE
+end 2026-12-24T15:22:34+08:00

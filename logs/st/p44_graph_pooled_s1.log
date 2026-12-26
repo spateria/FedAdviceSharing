@@ -1,0 +1,8 @@
+start 2026-12-21T21:59:37+08:00 commit 88b976d seed 1 (rerun)
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+graph sizes [{'nodes': 0, 'edges': 0}] merged {'nodes': 0, 'edges': 0}
+abstract graph sizes [{'nodes': 23400, 'edges': 2415, 'radius': 0.8, 'scale': 12.5}] merged [{'nodes': 23400, 'edges': 2415}] parts before/after bridge [20985] [20985] bridge edges [0]
+killed 2026-12-22T12:34:00+08:00 after 15 h without an agent line; policy on CPU, 23400-node graph; relaunched on GPU (see STATUS 2026-12-22 12:38)

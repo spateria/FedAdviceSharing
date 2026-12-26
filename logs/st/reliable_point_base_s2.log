@@ -1,0 +1,19 @@
+start 2026-12-17T14:00:09+08:00 commit 4cc55f4: point base extra= reliable=0
+ERROR:2026-12-17 14:00:11,947:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 266}
+abstract graph sizes [{'nodes': 25, 'edges': 43, 'radius': 1.8691548109054565, 'scale': 6.687514553138992}, {'nodes': 25, 'edges': 42, 'radius': 1.8349841833114624, 'scale': 6.812047816914781}, {'nodes': 25, 'edges': 45, 'radius': 1.8570828437805176, 'scale': 6.7309867418479765}, {'nodes': 23, 'edges': 34, 'radius': 1.8642146587371826, 'scale': 6.705236406877891}] merged [{'nodes': 35, 'edges': 51}, {'nodes': 35, 'edges': 51}, {'nodes': 35, 'edges': 51}, {'nodes': 35, 'edges': 51}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 14 of which folds (>4 units apart) 0
+agent 0 agraph_merged 0.80 [0.0, 1.0, 1.0, 1.0, 1.0] ep_len [1000, 174, 132, 159, 124] nopath 0 (9s)
+agent 1 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [171, 175, 118, 205, 157] nopath 0 (4s)
+agent 2 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [176, 172, 110, 166, 147] nopath 0 (4s)
+agent 3 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [195, 220, 110, 170, 130] nopath 0 (5s)
+DONE
+end 2026-12-17T14:00:54+08:00

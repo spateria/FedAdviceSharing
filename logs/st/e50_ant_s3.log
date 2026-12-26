@@ -1,0 +1,45 @@
+start 2026-12-19T09:53:03+08:00 commit 4d5756b: region_rel_ant 3 300000 --env antmaze-medium-navigate-v0 --arms own_high,direct,agraph_local,agraph_merged,agraph_single,ttgs_own
+ERROR:2026-12-19 09:53:06,101:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 33, 'edges': 73}, {'nodes': 32, 'edges': 70}, {'nodes': 37, 'edges': 77}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 257}
+abstract graph sizes [{'nodes': 48, 'edges': 115, 'radius': 1.3661030530929565, 'scale': 9.15011497243864}, {'nodes': 44, 'edges': 103, 'radius': 1.331559181213379, 'scale': 9.387491127964298}, {'nodes': 52, 'edges': 119, 'radius': 1.3302550315856934, 'scale': 9.396694395584976}, {'nodes': 46, 'edges': 109, 'radius': 1.3976200819015503, 'scale': 8.943775323400448}] merged [{'nodes': 69, 'edges': 133}, {'nodes': 69, 'edges': 133}, {'nodes': 69, 'edges': 133}, {'nodes': 69, 'edges': 133}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 25 of which folds (>4 units apart) 0
+agent 0 own_high 0.54 [0.76, 0.38, 0.38, 0.52, 0.64] ep_len [685, 841, 865, 844, 742] nopath 0 (303s)
+agent 0 direct 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (294s)
+agent 0 agraph_local 0.50 [0.14, 0.88, 0.56, 0.0, 0.92] ep_len [955, 413, 665, 1000, 318] nopath 0 (214s)
+agent 0 agraph_merged 0.94 [0.98, 0.92, 0.9, 0.92, 0.98] ep_len [341, 332, 268, 340, 254] nopath 0 (95s)
+agent 0 agraph_single 0.45 [0.06, 0.82, 0.46, 0.0, 0.9] ep_len [991, 453, 777, 1000, 319] nopath 0 (237s)
+/home/shubhamp/next_work/subgoal_teaching/st/ttgs.py:19: RuntimeWarning: overflow encountered in cast
+  self.W[i:i + 256] = self.penal(self.steps(S_rep, G_rep)).reshape(len(blk), M)
+agent 0 ttgs graph: 1000 nodes from 155121 own states (10s)
+agent 0 ttgs_own 0.16 [0.0, 0.0, 0.2, 0.0, 0.6] ep_len [1000, 1000, 952, 1000, 686] nopath 0 (1458s)
+agent 1 own_high 0.03 [0.0, 0.14, 0.0, 0.0, 0.0] ep_len [1000, 953, 1000, 1000, 1000] nopath 0 (528s)
+agent 1 direct 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (338s)
+agent 1 agraph_local 0.17 [0.04, 0.04, 0.74, 0.02, 0.0] ep_len [980, 988, 560, 997, 1000] nopath 0 (339s)
+agent 1 agraph_merged 0.96 [0.92, 0.96, 1.0, 0.94, 0.96] ep_len [392, 312, 178, 327, 256] nopath 0 (98s)
+agent 1 agraph_single 0.51 [0.04, 0.76, 0.8, 0.0, 0.96] ep_len [991, 539, 603, 1000, 267] nopath 0 (177s)
+agent 1 ttgs graph: 1000 nodes from 151781 own states (7s)
+agent 1 ttgs_own 0.02 [0.12, 0.0, 0.0, 0.0, 0.0] ep_len [957, 1000, 1000, 1000, 1000] nopath 0 (1532s)
+agent 2 own_high 0.18 [0.0, 0.0, 0.92, 0.0, 0.0] ep_len [1000, 1000, 397, 1000, 1000] nopath 0 (557s)
+agent 2 direct 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (310s)
+agent 2 agraph_local 0.19 [0.0, 0.0, 0.96, 0.0, 0.0] ep_len [1000, 1000, 215, 1000, 1000] nopath 0 (273s)
+agent 2 agraph_merged 0.93 [0.9, 0.9, 0.94, 0.96, 0.94] ep_len [402, 353, 233, 328, 289] nopath 0 (113s)
+agent 2 agraph_single 0.30 [0.0, 0.5, 0.22, 0.0, 0.78] ep_len [1000, 727, 932, 1000, 415] nopath 0 (258s)
+agent 2 ttgs graph: 1000 nodes from 117301 own states (8s)
+agent 2 ttgs_own 0.10 [0.0, 0.0, 0.5, 0.0, 0.0] ep_len [1000, 1000, 788, 1000, 1000] nopath 0 (1289s)
+agent 3 own_high 0.04 [0.18, 0.0, 0.0, 0.0, 0.0] ep_len [912, 1000, 1000, 1000, 1000] nopath 0 (690s)
+agent 3 direct 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (302s)
+agent 3 agraph_local 0.38 [0.38, 0.24, 0.44, 0.86, 0.0] ep_len [815, 891, 665, 504, 1000] nopath 0 (270s)
+agent 3 agraph_merged 0.94 [0.9, 0.92, 1.0, 0.92, 0.96] ep_len [428, 348, 193, 334, 256] nopath 0 (101s)
+agent 3 agraph_single 0.43 [0.0, 0.7, 0.44, 0.0, 1.0] ep_len [1000, 579, 748, 1000, 259] nopath 0 (223s)
+agent 3 ttgs graph: 1000 nodes from 138515 own states (7s)
+agent 3 ttgs_own 0.05 [0.12, 0.08, 0.06, 0.0, 0.0] ep_len [959, 962, 976, 1000, 1000] nopath 0 (1334s)
+DONE
+end 2026-12-19T13:02:57+08:00

@@ -1,0 +1,28 @@
+{'cmd': 'st/pilot.py alone 2 --split region --n_traj 400 --rel_low --high_xy --steps 100000 --eval_every 20000 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rel', 'ogbench_commit': '6eda274', 'start': '2026-12-15T18:08:14', 'args': {'arm': 'alone', 'seed': 2, 'env': 'pointmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 100000, 'eval_every': 20000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': True, 'high_xy': True, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rel'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [150215, 162732, 121420, 153547]
+step 5000 218s value_loss 0.275
+step 10000 319s value_loss 0.593
+step 15000 409s value_loss 0.895
+step 20000 499s value_loss 1.098
+EVAL step 20000 per-agent success [0.2, 0.16, 0.12, 0.0] (eval 510s)
+step 25000 1164s value_loss 1.159
+step 30000 1286s value_loss 1.267
+step 35000 1373s value_loss 1.244
+step 40000 1445s value_loss 1.381
+EVAL step 40000 per-agent success [0.32, 0.0, 0.02, 0.0] (eval 668s)
+step 45000 2202s value_loss 1.196
+step 50000 2275s value_loss 1.346
+step 55000 2347s value_loss 1.157
+step 60000 2422s value_loss 1.350
+EVAL step 60000 per-agent success [0.38, 0.0, 0.06, 0.0] (eval 352s)
+step 65000 2842s value_loss 1.413
+step 70000 2908s value_loss 1.372
+step 75000 2976s value_loss 1.314
+step 80000 3046s value_loss 1.270
+EVAL step 80000 per-agent success [0.34, 0.0, 0.08, 0.0] (eval 320s)
+step 85000 3434s value_loss 1.492
+step 90000 3501s value_loss 1.325
+step 95000 3568s value_loss 1.364
+step 100000 3632s value_loss 1.274
+EVAL step 100000 per-agent success [0.4, 0.0, 0.0, 0.0] (eval 152s)
+DONE

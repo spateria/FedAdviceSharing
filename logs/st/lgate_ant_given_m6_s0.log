@@ -1,0 +1,102 @@
+start 2026-12-20T19:41:21+08:00 commit e3cdb36 gpu 2: pilot.py alone 0 --env antmaze-medium-navigate-v0 --split region --n_traj 400 --margin 6 --private_frame similarity --steps 300000 --eval_every 300000 --episodes 10 --save --rel_low --out subgoal_teaching/results/lgate_ant_given_m6
+{'cmd': 'subgoal_teaching/st/pilot.py alone 0 --env antmaze-medium-navigate-v0 --split region --n_traj 400 --margin 6 --private_frame similarity --steps 300000 --eval_every 300000 --episodes 10 --save --rel_low --out subgoal_teaching/results/lgate_ant_given_m6', 'ogbench_commit': '6eda274', 'start': '2026-12-20T19:41:26', 'args': {'arm': 'alone', 'seed': 0, 'env': 'antmaze-medium-navigate-v0', 'n_agents': 4, 'n_traj': 400, 'steps': 300000, 'eval_every': 300000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'obj_local': '', 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 6.0, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'maze', 'regions': 'strips', 'chan': 'objects', 'event_eps': 0.0, 'event_max': 50, 'rep_dim': 0, 'grid': '', 'private_frame': 'similarity', 'out': 'subgoal_teaching/results/lgate_ant_given_m6'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]], [[-0.0, -1.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0], [-0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -1.0, -0.0], [-0.0, -0.0, -0.0, -0.0, -1.0, -0.0, -0.0, -0.0], [-0.0, -0.0, -1.0, -0.0, -0.0, -0.0, -0.0, -0.0], [-0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -1.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -0.0, -1.0, -0.0, -0.0], [-1.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0]], [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -1.0, -0.0, -0.0, -0.0], [-0.0, -0.0, -0.0, -0.0, -0.0, -1.0, -0.0, -0.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -1.0, -0.0, -0.0, -0.0, -0.0], [-0.0, -0.0, -1.0, -0.0, -0.0, -0.0, -0.0, -0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [-0.0, -1.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0]], [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -1.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -0.0, -1.0, -0.0, -0.0], [-0.0, -0.0, -0.0, -0.0, -1.0, -0.0, -0.0, -0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]]}
+transitions per agent [268181, 250445, 256547, 246634]
+step 5000 476s value_loss 0.504
+step 10000 851s value_loss 1.144
+step 15000 1227s value_loss 1.701
+step 20000 1602s value_loss 2.183
+step 25000 1978s value_loss 2.400
+step 30000 2353s value_loss 2.373
+step 35000 2728s value_loss 2.275
+step 40000 3103s value_loss 1.994
+step 45000 3478s value_loss 2.992
+step 50000 3853s value_loss 2.359
+step 55000 4022s value_loss 2.429
+step 60000 4180s value_loss 2.474
+step 65000 4349s value_loss 2.601
+step 70000 4517s value_loss 2.487
+step 75000 4680s value_loss 2.642
+step 80000 4872s value_loss 2.513
+step 85000 5066s value_loss 2.168
+step 90000 5254s value_loss 2.567
+step 95000 5455s value_loss 2.393
+step 100000 5670s value_loss 2.476
+step 105000 5865s value_loss 2.557
+step 110000 6067s value_loss 2.185
+step 115000 6269s value_loss 2.405
+step 120000 6462s value_loss 2.342
+step 125000 6624s value_loss 2.609
+step 130000 6809s value_loss 2.677
+step 135000 6991s value_loss 2.247
+step 140000 7170s value_loss 2.616
+step 145000 7340s value_loss 2.642
+step 150000 7519s value_loss 2.224
+step 155000 7707s value_loss 2.402
+step 160000 7855s value_loss 2.547
+step 165000 8005s value_loss 2.332
+step 170000 8153s value_loss 2.581
+step 175000 8300s value_loss 2.703
+step 180000 8445s value_loss 2.434
+step 185000 8591s value_loss 2.720
+step 190000 8737s value_loss 2.508
+step 195000 8883s value_loss 2.556
+step 200000 9029s value_loss 3.312
+step 205000 9175s value_loss 2.473
+step 210000 9321s value_loss 2.656
+step 215000 9467s value_loss 2.615
+step 220000 9613s value_loss 2.156
+step 225000 9759s value_loss 2.136
+step 230000 9905s value_loss 2.719
+step 235000 10051s value_loss 2.578
+step 240000 10197s value_loss 2.346
+step 245000 10343s value_loss 2.284
+step 250000 10491s value_loss 2.489
+step 255000 10645s value_loss 2.457
+step 260000 10799s value_loss 2.916
+step 265000 10950s value_loss 2.886
+step 270000 11096s value_loss 3.001
+step 275000 11242s value_loss 3.201
+step 280000 11388s value_loss 2.440
+step 285000 11534s value_loss 2.298
+step 290000 11680s value_loss 2.385
+step 295000 11825s value_loss 2.508
+step 300000 11971s value_loss 2.468
+EVAL step 300000 per-agent success [0.3, 0.3, 0.26, 0.56] (eval 411s)
+DONE
+train end 2026-12-20T23:08:05+08:00
+eval start 2026-12-20T23:08:05+08:00: graph_eval.py subgoal_teaching/results/lgate_ant_given_m6 0 300000 --env antmaze-medium-navigate-v0 --margin 6 --private_frame similarity --episodes 50 --rel_low --arm_prefix alone --private similarity --arms own_high,agraph_privlocal,agraph_private,agraph_aligned,agraph_truealign --tag _lgate
+ERROR:2026-12-20 23:08:08,587:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+private frames: similarity | fleet {'score': 211.0, 'explained': 211, 'probes': 227, 'conflicts': 0} | alignment error per agent (maze units) [0.0, 0.15, 0.41, 0.78] | merged 72 nodes 141 edges 1 parts (574.2s)
+graph sizes [{'nodes': 56, 'edges': 132}, {'nodes': 54, 'edges': 121}, {'nodes': 59, 'edges': 134}, {'nodes': 57, 'edges': 124}] merged {'nodes': 104, 'edges': 257}
+abstract graph sizes [{'nodes': 75, 'edges': 176, 'radius': 1.4146873950958252, 'scale': 8.83587430221876}, {'nodes': 68, 'edges': 149, 'radius': 1.4453692436218262, 'scale': 8.648309112125098}, {'nodes': 76, 'edges': 173, 'radius': 1.4260973930358887, 'scale': 8.765179756334797}, {'nodes': 71, 'edges': 155, 'radius': 1.4343457221984863, 'scale': 8.714774831859007}] merged [{'nodes': 62, 'edges': 117}, {'nodes': 62, 'edges': 117}, {'nodes': 62, 'edges': 117}, {'nodes': 62, 'edges': 117}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 46 of which folds (>4 units apart) 0
+agent 0 own_high 0.35 [0.0, 0.0, 0.8, 0.0, 0.96] ep_len [1000, 1000, 411, 1000, 269] nopath 0 (366s)
+agent 0 agraph_privlocal 0.60 [0.16, 0.96, 0.96, 0.0, 0.92] ep_len [956, 286, 206, 1000, 297] nopath 0 (242s)
+agent 0 agraph_private 0.59 [0.0, 1.0, 0.98, 0.0, 0.98] ep_len [1000, 239, 184, 1000, 232] nopath 0 (196s)
+agent 0 agraph_aligned 0.95 [0.98, 0.98, 0.98, 0.92, 0.9] ep_len [336, 268, 183, 353, 304] nopath 0 (136s)
+agent 0 agraph_truealign 0.95 [0.92, 0.92, 1.0, 0.96, 0.96] ep_len [365, 321, 172, 286, 245] nopath 0 (155s)
+agent 1 own_high 0.26 [0.66, 0.0, 0.14, 0.0, 0.52] ep_len [654, 1000, 934, 1000, 762] nopath 0 (657s)
+agent 1 agraph_privlocal 0.76 [0.98, 0.62, 0.9, 0.36, 0.96] ep_len [307, 598, 258, 895, 266] nopath 0 (231s)
+agent 1 agraph_private 0.66 [0.94, 0.34, 0.98, 0.02, 1.0] ep_len [375, 790, 184, 989, 220] nopath 0 (259s)
+agent 1 agraph_aligned 0.87 [0.76, 0.92, 0.98, 0.78, 0.92] ep_len [471, 330, 189, 487, 280] nopath 0 (174s)
+agent 1 agraph_truealign 0.94 [0.9, 0.96, 0.96, 0.94, 0.92] ep_len [388, 298, 199, 322, 280] nopath 0 (158s)
+agent 2 own_high 0.26 [0.0, 0.0, 1.0, 0.0, 0.32] ep_len [1000, 1000, 200, 1000, 819] nopath 0 (570s)
+agent 2 agraph_privlocal 0.56 [0.0, 0.94, 0.96, 0.0, 0.9] ep_len [1000, 311, 216, 1000, 305] nopath 100000 (284s)
+agent 2 agraph_private 0.43 [0.0, 0.26, 0.98, 0.0, 0.9] ep_len [1000, 813, 207, 1000, 348] nopath 135022 (325s)
+agent 2 agraph_aligned 0.90 [0.86, 0.92, 0.98, 0.78, 0.96] ep_len [428, 320, 197, 501, 254] nopath 0 (174s)
+agent 2 agraph_truealign 0.96 [0.9, 0.96, 1.0, 0.92, 1.0] ep_len [386, 289, 176, 320, 228] nopath 0 (143s)
+agent 3 own_high 0.54 [0.84, 0.7, 0.5, 0.24, 0.44] ep_len [521, 645, 781, 918, 807] nopath 0 (553s)
+agent 3 agraph_privlocal 0.93 [0.92, 0.96, 0.98, 0.96, 0.82] ep_len [380, 290, 195, 306, 369] nopath 0 (168s)
+agent 3 agraph_private 0.29 [0.42, 0.66, 0.0, 0.0, 0.36] ep_len [818, 590, 1000, 1000, 749] nopath 0 (399s)
+agent 3 agraph_aligned 0.94 [0.94, 0.88, 0.96, 0.94, 0.98] ep_len [363, 362, 215, 319, 244] nopath 0 (148s)
+agent 3 agraph_truealign 0.94 [0.94, 0.94, 0.94, 0.9, 1.0] ep_len [369, 307, 231, 333, 216] nopath 0 (139s)
+DONE
+END 2026-12-21T00:49:47+08:00

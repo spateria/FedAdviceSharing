@@ -1,0 +1,14 @@
+start 2026-12-25T18:32:46+08:00 commit c8d421c (ogfleet) gpu 1: fed_channel_value.py 0 --env pointmaze-medium-navigate-v0 --steps 100000 --variant pool --out /home/shubhamp/next_work/subgoal_teaching/results/fed_channel_value/point
+transitions [400400] averaged every 1000 named cells 1078
+step 1000 loss [0.03200000151991844] (26s)
+step 11000 loss [0.46000000834465027] (38s)
+step 21000 loss [0.6010000109672546] (50s)
+step 31000 loss [0.8809999823570251] (63s)
+step 41000 loss [0.8320000171661377] (75s)
+step 51000 loss [0.8679999709129333] (87s)
+step 61000 loss [1.2209999561309814] (99s)
+step 71000 loss [0.9810000061988831] (111s)
+step 81000 loss [1.0019999742507935] (124s)
+step 91000 loss [0.8519999980926514] (136s)
+step 100000 loss [0.8550000190734863] (147s)
+DONE

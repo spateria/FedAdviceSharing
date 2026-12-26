@@ -1,0 +1,22 @@
+start 2026-12-21T21:46:02+08:00 commit 88b976d seed 2: --arms own_high,agraph_local,agraph_merged,agraph_single
+graph sizes [{'nodes': 101, 'edges': 233}, {'nodes': 99, 'edges': 221}, {'nodes': 102, 'edges': 224}, {'nodes': 101, 'edges': 214}] merged {'nodes': 344, 'edges': 818}
+abstract graph sizes [{'nodes': 117, 'edges': 254, 'radius': 1.429018497467041, 'scale': 8.747262559691464}, {'nodes': 120, 'edges': 260, 'radius': 1.3883819580078125, 'scale': 9.003286111507984}, {'nodes': 139, 'edges': 309, 'radius': 1.3410637378692627, 'scale': 9.320958912706502}, {'nodes': 132, 'edges': 295, 'radius': 1.3045692443847656, 'scale': 9.581706800005849}] merged [{'nodes': 211, 'edges': 342}, {'nodes': 211, 'edges': 342}, {'nodes': 211, 'edges': 342}, {'nodes': 211, 'edges': 342}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 48 of which folds (>4 units apart) 0
+agent 0 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (647s)
+agent 0 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (539s)
+agent 0 agraph_merged 0.62 [0.5, 0.8, 0.5, 0.6, 0.7] ep_len [958, 821, 916, 824, 720] nopath 0 (484s)
+agent 0 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (514s)
+agent 1 own_high 0.10 [0.0, 0.0, 0.0, 0.0, 0.5] ep_len [1000, 1000, 1000, 1000, 763] nopath 0 (524s)
+agent 1 agraph_local 0.14 [0.0, 0.0, 0.0, 0.0, 0.7] ep_len [1000, 1000, 1000, 1000, 642] nopath 20000 (402s)
+agent 1 agraph_merged 0.80 [0.7, 0.7, 1.0, 0.7, 0.9] ep_len [907, 859, 875, 888, 620] nopath 0 (325s)
+agent 1 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (354s)
+agent 2 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (358s)
+agent 2 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (336s)
+agent 2 agraph_merged 0.76 [0.8, 0.8, 0.7, 0.8, 0.7] ep_len [872, 847, 914, 827, 686] nopath 0 (278s)
+agent 2 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (336s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (359s)
+agent 3 agraph_local 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 10000 (338s)
+agent 3 agraph_merged 0.78 [0.7, 0.7, 0.7, 0.9, 0.9] ep_len [931, 851, 899, 844, 613] nopath 0 (281s)
+agent 3 agraph_single 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (325s)
+DONE
+end 2026-12-21T23:34:21+08:00

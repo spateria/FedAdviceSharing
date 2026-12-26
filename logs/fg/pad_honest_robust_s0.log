@@ -1,0 +1,36 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth pad honest 0 --robust', 'commit': 'fde6274', 'seed': 0, 'start': '2026-12-14T02:59:09', 'lr': 0.05, 'device': 'cuda'}
+[random_half] nI 12 nG 12 | err central 0.004 M1 0.125 noA 0.109 | noise worse 0.25 [3481s]
+   plain           worse 0.25 mean +0.69pt worst +27.3pt | newcomer err 0.087 (before 0.372) gain kept 1.0
+   blend           worse 0.25 mean -0.20pt worst +18.5pt | newcomer err 0.195 (before 0.372) gain kept 0.6188479368353536
+   penalty_weak    worse 0.42 mean +2.45pt worst +33.4pt | newcomer err 0.117 (before 0.372) gain kept 0.8924681244380733
+   penalty_strong  worse 0.42 mean +3.45pt worst +34.5pt | newcomer err 0.164 (before 0.372) gain kept 0.7296281246226447
+   guard           worse 0.08 mean -2.47pt worst +6.2pt | newcomer err 0.121 (before 0.372) gain kept 0.8794298686984477
+   guard_clip      worse 0.08 mean -2.23pt worst +3.7pt | newcomer err 0.156 (before 0.372) gain kept 0.7568719045780103
+   median          worse 0.50 mean +10.95pt worst +52.0pt | newcomer err 0.174 (before 0.372) gain kept 0.6920792847032962
+   trimmed         worse 0.42 mean +3.73pt worst +36.0pt | newcomer err 0.115 (before 0.372) gain kept 0.9015726546615568
+   krum            worse 0.75 mean +13.23pt worst +68.9pt | newcomer err 0.208 (before 0.372) gain kept 0.5731215822113541
+   fltrust         worse 0.25 mean -2.05pt worst +11.0pt | newcomer err 0.175 (before 0.372) gain kept 0.6890072104108794
+[W1214 07:03:18.901316560 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 58720256 bytes (free: 39714816, total: 23694016512).
+[new_machines] nI 12 nG 12 | err central 0.000 M1 0.029 noA 0.019 | noise worse 0.08 [2919s]
+   plain           worse 0.67 mean +5.61pt worst +18.9pt | newcomer err 0.141 (before 0.496) gain kept 1.0
+   blend           worse 0.33 mean +1.95pt worst +18.6pt | newcomer err 0.390 (before 0.496) gain kept 0.2985976245156847
+   penalty_weak    worse 0.50 mean +6.97pt worst +22.2pt | newcomer err 0.173 (before 0.496) gain kept 0.908441057522277
+   penalty_strong  worse 0.58 mean +5.57pt worst +18.2pt | newcomer err 0.312 (before 0.496) gain kept 0.5182416923996493
+   guard           worse 0.08 mean +2.33pt worst +33.5pt | newcomer err 0.259 (before 0.496) gain kept 0.6670753420915204
+   guard_clip      worse 0.08 mean +0.38pt worst +9.0pt | newcomer err 0.350 (before 0.496) gain kept 0.4114589328484473
+   median          worse 0.92 mean +14.97pt worst +48.0pt | newcomer err 0.243 (before 0.496) gain kept 0.712719194130919
+   trimmed         worse 0.67 mean +8.34pt worst +22.8pt | newcomer err 0.166 (before 0.496) gain kept 0.9298795267832046
+   krum            worse 0.58 mean +17.79pt worst +52.6pt | newcomer err 0.246 (before 0.496) gain kept 0.705287388557268
+   fltrust         worse 0.33 mean +0.57pt worst +8.5pt | newcomer err 0.416 (before 0.496) gain kept 0.22463392506870108
+[slow_speed_joins] nI 18 nG 6 | err central 0.008 M1 0.096 noA 0.079 | noise worse 0.22 [1165s]
+   plain           worse 0.44 mean +1.46pt worst +12.7pt | newcomer err 0.155 (before 0.556) gain kept 1.0
+   blend           worse 0.44 mean +0.75pt worst +6.7pt | newcomer err 0.422 (before 0.556) gain kept 0.33288274549365615
+   penalty_weak    worse 0.50 mean +2.03pt worst +15.1pt | newcomer err 0.248 (before 0.556) gain kept 0.7684681552216126
+   penalty_strong  worse 0.61 mean +3.04pt worst +13.9pt | newcomer err 0.434 (before 0.556) gain kept 0.3042591784074085
+   guard           worse 0.22 mean -0.72pt worst +3.8pt | newcomer err 0.149 (before 0.556) gain kept 1.0145215564606067
+   guard_clip      worse 0.28 mean -0.10pt worst +4.8pt | newcomer err 0.286 (before 0.556) gain kept 0.6738300693546064
+   median          worse 0.72 mean +7.22pt worst +18.6pt | newcomer err 0.346 (before 0.556) gain kept 0.5237646289513236
+   trimmed         worse 0.50 mean +3.85pt worst +17.9pt | newcomer err 0.231 (before 0.556) gain kept 0.809269823232271
+   krum            worse 0.50 mean +6.66pt worst +37.0pt | newcomer err 0.577 (before 0.556) gain kept -0.052423553167046076
+   fltrust         worse 0.44 mean +1.29pt worst +9.6pt | newcomer err 0.349 (before 0.556) gain kept 0.5150690089005733
+DONE

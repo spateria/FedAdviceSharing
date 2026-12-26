@@ -1,0 +1,19 @@
+<section id="next" style="padding-bottom:160px" data-transition="fade">
+<p class="eyebrow">Status</p>
+<h2>Status on 25 December</h2>
+<table class="compact">
+<tr><th>Item</th><th>State</th><th>Expected</th></tr>
+<tr><td>Value map on 3x3 and 4x4, 3 seeds, with and without data edges</td><td>Done: 0.98 (3x3), 0.96 (4x4); data edges worse</td><td style="white-space:nowrap">done</td></tr>
+<tr><td>Value map on point and ant mazes, 3 seeds each</td><td>Done: 0.97 (0.74) point, 0.88 (0.84) ant</td><td style="white-space:nowrap">done</td></tr>
+<tr><td>Sharing baselines on ant and 3x3 (parameter averaging, subgoal pool, trajectories)</td><td>Done: best baseline 0.66 on ant (state sharing), 0.01 on 3x3</td><td style="white-space:nowrap">done</td></tr>
+<tr><td>Puzzle 4x5: six agents training, then value map, stitched and centralised methods</td><td>Done, negative: every method 0.07 to 0.20, agents learn no usable value</td><td style="white-space:nowrap">done</td></tr>
+<tr><td>Value table to 8 seeds on all four settings</td><td>Done, 8 seeds in both tables</td><td style="white-space:nowrap">done</td></tr>
+<tr><td>Paper: body rewritten on 25 Dec around the two failures, dead ends and impossible hops</td><td>Draft builds, body under 8 pages; benchmark named OGFleet, code has one entry point</td><td style="white-space:nowrap">done</td></tr>
+<tr><td>Ant and humanoid medium stitch datasets: short segments, no observed path to far goals; the plan expected the map to fail</td><td>Map evals done: merged map 0.92 (0.87) ant, 0.75 (0.66) humanoid, equal to navigate; the map did not fail. Ant value map 0.70 (0.56) against the centralised value 0.60 (0.48), 3 seeds; humanoid value runs and ablations still running</td><td style="white-space:nowrap">25&ndash;26 Dec</td></tr>
+<tr><td>Error-against-distance curve and hop-capped 4x5 (owner: yes, 24 Dec)</td><td>Done: Figure 3 in the paper; cap 1 and 3 give 0.20 in every seed</td><td>done</td></tr>
+<tr><td>Mixed fleet (2 point, 2 ant) with the value map, raw steps and body-scaled costs, 3 seeds (owner: yes, 24 Dec)</td><td>Done: raw 0.58 (0.28), body-scaled 0.61 (0.41) against the merged map 0.86 (0.58); seed 0 matches the map (0.86), seeds 1 and 2 fail on three of five tasks. Traced: nine of ten failed routes hold an 8 to 15 unit hop added by the gap-filling network, against a controller reach of about 2.5. A rerun with network hops held to one reach is running</td><td style="white-space:nowrap">done</td></tr>
+</table>
+<p class="small">Internal slide. Open: the humanoid stitch value map, the hop-length rerun, and the centralised value read with the hop cost.</p>
+<p class="pagenum">15 / 15</p>
+<aside>Drop for an external talk.</aside>
+</section>

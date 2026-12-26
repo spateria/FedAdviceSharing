@@ -1,0 +1,37 @@
+2026-12-25 18:33:19.207965: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 18:33:19.208078: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 18:33:19.208122: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+bodies: ['pointmaze', 'pointmaze', 'pointmaze', 'pointmaze'], steps per channel unit [6.7, 6.78, 6.73, 6.72], cost scale none
+agents and coverage ready (56s), centralised reference found
+2026-12-25 18:34:03.901635: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 18:34:06.126551: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.87 of pairs
+tables ready (122s): Z 1500 B 300, finite D0 0.44 Dst 1.00
+one-hop network (server) fitted; fleet table has 875945 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 13.04770789119993}
+networks fitted (138s)
+one_hop_D0 {'finite_share': 0.27687385740402193, 'spearman': 0.7971889083455567, 'by_goal_quadrant': [0.776865254419178, 0.7454762850928259, 0.8701698389585484, 0.8083668376269845]}
+chained_table {'finite_share': 1.0, 'spearman': 0.876934816059751, 'by_goal_quadrant': [0.8551871785055194, 0.9077407476274699, 0.9125351562290399, 0.8676791044315281]}
+chained_network {'finite_share': 1.0, 'spearman': 0.893180012134245, 'by_goal_quadrant': [0.8887481892005852, 0.9259405620918953, 0.918464675214153, 0.8681090788917882]}
+centralised_value {'finite_share': 1.0, 'spearman': 0.8913181282344347, 'by_goal_quadrant': [0.9012865473593005, 0.8703852889712886, 0.9130612781355201, 0.8915321895680973]}
+centralised_chained_table {'finite_share': 1.0, 'spearman': 0.9087730381953727, 'by_goal_quadrant': [0.9124618687263105, 0.9185827243129945, 0.9287991622765036, 0.8982966536621679]}
+centralised_vcfit_network {'finite_share': 1.0, 'spearman': 0.9036415011528304, 'by_goal_quadrant': [0.9147399305049241, 0.9044943954114304, 0.9138720690658404, 0.8926460401158821]}
+centralised_vcstitch_network {'finite_share': 1.0, 'spearman': 0.9171467184038075, 'by_goal_quadrant': [0.9297946658026255, 0.9315675837012886, 0.9280968178478006, 0.8971369014941158]}
+value map: 1800 nodes, 526536 table edges, 589758 edges with the one-hop network, cutoff 50.0, network edges within 8.90 channel units
+request map: 1800 points, rate 6.08, 1656266 askable hops, 8000 sent up front
+2026-12-25 18:35:31.390120: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+  vmap_ask agent 0 task 1 0.00 (189s)
+  vmap_ask agent 0 task 2 0.00 (243s)
+  vmap_ask agent 0 task 4 0.00 (373s)
+    vmap_ask {'asked_hops': 34084, 'asked_goal': 146, 'asked_first': 897, 'picks': 600, 'rounds': 19221, 'capped': 59, 'noroute': 0}
+  vmap_ask agent 0 done 0.00 (373s)
+  vmap_ask agent 1 task 1 0.00 (405s)
+  vmap_ask agent 1 task 2 0.00 (437s)
+  vmap_ask agent 1 task 4 0.00 (471s)
+    vmap_ask {'asked_hops': 38806, 'asked_goal': 172, 'asked_first': 6680, 'picks': 1200, 'rounds': 27452, 'capped': 64, 'noroute': 0}
+  vmap_ask agent 1 done 0.00 (471s)
+  vmap_ask agent 2 task 1 0.00 (495s)
+  vmap_ask agent 2 task 2 0.00 (519s)
+  vmap_ask agent 2 task 4 0.00 (543s)
+    vmap_ask {'asked_hops': 38958, 'asked_goal': 208, 'asked_first': 8574, 'picks': 1800, 'rounds': 30192, 'capped': 64, 'noroute': 0}
+  vmap_ask agent 2 done 0.00 (543s)

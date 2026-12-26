@@ -1,0 +1,8 @@
+start 2026-12-16T02:35:34+08:00 commit 114a72c seed 0: subgoal_teaching/results/region_rel_mixed 0 300000 --rel_low --agents subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:0:100000,subgoal_teaching/results/region_rel:pointmaze-medium-navigate-v0:1:100000,subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:2:300000,subgoal_teaching/results/region_rel_ant:antmaze-medium-navigate-v0:3:300000 --arms agraph_merged --cost calib
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 77}, {'nodes': 35, 'edges': 77}] merged {'nodes': 104, 'edges': 258}
+abstract graph sizes [{'nodes': 22, 'edges': 33, 'radius': 1.8662526607513428, 'scale': 6.697914094315381}, {'nodes': 23, 'edges': 42, 'radius': 1.8447502851486206, 'scale': 6.775984858564718}, {'nodes': 53, 'edges': 109, 'radius': 1.325117826461792, 'scale': 9.43312341769362}, {'nodes': 44, 'edges': 97, 'radius': 1.3479382991790771, 'scale': 9.273421496824271}] merged [{'nodes': 52, 'edges': 88}, {'nodes': 52, 'edges': 88}, {'nodes': 52, 'edges': 88}, {'nodes': 52, 'edges': 88}]
+agent 0 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [216, 176, 100, 165, 140] nopath 0 (27s)
+agent 1 agraph_merged 0.56 [1.0, 1.0, 0.8, 0.0, 0.0] ep_len [169, 171, 290, 1000, 1000] nopath 0 (92s)
+agent 2 agraph_merged 0.96 [1.0, 0.8, 1.0, 1.0, 1.0] ep_len [310, 411, 201, 281, 248] nopath 0 (55s)
+agent 3 agraph_merged 0.94 [0.9, 0.8, 1.0, 1.0, 1.0] ep_len [418, 440, 195, 280, 228] nopath 0 (59s)
+DONE

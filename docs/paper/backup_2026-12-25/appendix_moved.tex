@@ -1,0 +1,260 @@
+%% appendix_moved.tex: material moved from the main text on 2026-12-24 to fit the ICML 8-page limit. Verbatim from backup_2026-12-24_long/main.tex except the headings noted.
+
+\section{Method details}
+\label{app:method}
+\subsection{Instances of the operator and merged maps at scale}
+\label{app:instances}
+\cref{tab:instances} lists the methods of the paper as instances of \cref{eq:operator}. \cref{fig:operator} draws the operator, \cref{fig:method} the merged map on the medium point maze, and \cref{fig:maps} the abstraction, the merge and the bridge on the large ant maze.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/fig_operator.pdf}
+\caption{The composition operator. Each agent, with a private body and private data, publishes one-hop costs between named channel points; the server, holding no data, takes the min-plus closure of their union with bridges; each agent reads the result out through its own controller. The estimator that produces the one-hop costs selects the instance.}
+\label{fig:operator}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_method.pdf}
+\caption{The merged map on the medium point maze (logged maps, seed 0). (a) Four agents own four overlapping regions, with private bodies and controllers; the only shared quantity is the channel, here position. (b) Each agent abstracts its own data into a map: a greedy cover with a radius set from its own horizon, edges for observed transitions, step costs. (c) The server merges maps by the same cover rule, keeps the cheapest edge, bridges gaps, and returns about a kilobyte per agent. (d) At test time the agent runs Dijkstra on the merged map from its situation to the goal and hands the farthest node within reach to its private low-level controller as a relative channel subgoal; it executes edges in regions it never visited.}
+\label{fig:method}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_maps.pdf}
+\caption{Abstract maps on the large ant maze (seed 0, logged maps). (a) Each agent covers the situations it visited with nodes of its own radius (half its median 25-step displacement) and records observed transitions with step costs; colours are agents. (b) The server merges nodes within the mean radius and keeps the cheapest cost per edge; the union has two connected parts. (c) The bridge joins parts whose closest nodes are within $3r$ (orange), giving one map on which every agent plans. Stars: task goals.}
+\label{fig:maps}
+\end{figure*}
+
+\begin{table}[t]
+\caption{The methods of the paper as instances of \cref{eq:operator}. Planner readout: the candidate minimising hop plus closure cost. Greedy readout: the candidate minimising a global fit $\hat{n}_\theta(\cdot, g)$ alone.}
+\label{tab:instances}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Method & Estimator & Named points & Readout \\
+\midrule
+Merged map & data & greedy cover of visited situations & planner \\
+Stitched value & value & sampled points and bridge points & greedy on a fit to $C$ \\
+Value map (proposed) & value, one-hop fit off the named points & covered situations & planner \\
+Dijkstra (SoRB-style) & value & sampled points & planner, no fit \\
+Hybrid (ablation) & data where the map holds a short path, else value & both & planner / greedy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What is fixed and what an environment supplies}
+\label{sec:inputs}
+Nothing above is specific to mazes or to lights. Fixed across environments: the controller (HIQL with the relative channel input), the cover rule and its radius (half the median horizon displacement), the merge by the same cover at the mean radius, the bridge rule ($\beta = 3$), the Dijkstra readout, the step-estimate transform, the sampling of channel and bridge points, the min-plus chain, the single global network, the greedy value readout and the value map's search. An environment supplies four things, listed per setting in \cref{tab:inputs}: the channel $z(o)$ and its units; the region split and its overlap; what one controller call can reach in the channel (a hop radius; one press), which also sets the readout's candidates; and any invariance of the channel that the value may use, declared. In the code a new environment is one adapter file (channel, regions, candidates) against unchanged training, merging and evaluation scripts; the mazes, the two puzzles, the cube and the scene task each have one, and the humanoid maze ran on the maze adapter with no change. Two of these failed (scene; the 4x4 map), and we report them as such (\cref{sec:limitations}): the method is not tuned to the settings where it works.
+
+\subsection{Why the channel is given, not learnt}
+A natural alternative is to learn the channel: private encoders $\phi_j$ trained so that one shared abstract transition model predicts every agent's data. We tested four designs (plain latent with averaged encoders, a metric latent, an isometry regulariser, an action-equivariance regulariser; $d \in \{2,4,8\}$) on the medium point maze. The best reaches 0.49 against 0.89 for the given channel and fails in one seed of three (\cref{app:latent}). The reason is an identifiability argument: with disjoint experience and no shared anchor, each $\phi_j$ is determined only up to the symmetry group of the shared model, so the server unions four unaligned latents. ASGR \citep{hyeon2026asgr} and ALPS \citep{shehmar2026alps} report related failures of value-learned goal spaces within one agent. We therefore treat the meaning of the channel as part of the problem statement. Its units are not: \cref{sec:private} resolves the symmetry for rotations, mirrors and scales of a given channel, the case the argument above leaves open.
+
+\subsection{Reliability-weighted merge}
+\label{sec:reliability}
+With several senders per region, overlap also gives the server an audit. Call a sender a \emph{holder} of an edge $(a,b)$ if it has nodes at both $a$ and $b$ after the merge, and a \emph{reporter} if it reports the edge. An edge reported by one sender while another sender holds it and does not report it is \emph{unconfirmed}. A sender's \emph{violation rate} is the share of its reported edges that are unconfirmed, plus edges touching nodes no other sender has. Senders with rate above $\tauthr$ are \emph{untrusted}. The \emph{strict} rule drops every edge that only untrusted senders report and takes the median cost over reporters. $\tauthr = 0.35$ was fixed from one smoke run before any experiment and never changed. Against senders that invent edges, honest rates are 0.20 to 0.26 on the mazes and at most 0.01 on the puzzle, and faulty rates are 0.49 or more, so any $\tauthr$ in that gap gives the same result. Under other faults the margin is thin: next to a shifted sender one honest sender reached 0.34, and under node jitter honest and jittered rates overlap (0.26 to 0.50). We state what the rule needs as informal remarks in \cref{app:theory}, not as theorems: every true edge held by two honest senders, and faulty senders whose false edges are a large share of their reports. A sender that adds two or three false edges among forty stays below $\tauthr$ and is trusted (\cref{sec:rev}). For the faults the server cannot see, the receiver can: an edge the planner asks the controller to execute either gets executed or does not. We add \emph{receiver verification}: the planner tracks its planned distance to the goal, and when that distance has not improved for three times the cost of the current first edge (at least 40 steps), it drops that edge from the agent's copy of the map and replans. No message goes to the server; the repair is local and lasts for the agent's evaluation. \cref{sec:rev} shows it repairs the point fleet and over-prunes on the ant.
+
+\section{Additional experiments}
+\label{app:more}
+These sections are the full versions of the paragraphs of \cref{sec:further} and of the direct-goal control of \cref{sec:experiments}.
+
+\subsection{Is the map needed? The direct-goal control}
+\label{sec:direct}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_direct.pdf}
+\caption{Where the map is needed (3 seeds, 10 episodes per task; puzzle 3 seeds). Direct: the goal's channel value handed to the private low-level controller without a map. The merged map is what lifts the fleet where the channel has topology the controller cannot see; on an open table (cube) a direct relative goal does the same as any map and the map does no harm.}
+\label{fig:direct}
+\end{figure}
+A reviewer should ask whether the planner is doing anything the controller could not do with the goal alone. \cref{fig:direct} hands each agent's low-level controller the goal's channel value directly. On mazes this gives 0.00 to 0.25 (the three cross-region tasks are 0.0 for every agent and seed; on the humanoid maze every task is 0.00 for every agent and for the centralised agent) against 0.77 to 0.94 with the merged map. On the cube table, with a grasp gate that hands the cube's goal only while the cube is held, direct 0.31, own map 0.30 and merged map 0.31 coincide, and the centralised agent gives 0.61 direct against 0.59 with the planner. We read this as a working rule, not a law: the map helps where the channel has topology the controller cannot see. Cube is a scope result, not a federation result, and the scene task (\cref{sec:limitations}) bounds the rule from the other side: there the channel has such topology and the map still does not help, because the private skill does not carry.
+
+\subsection{The merge is a server problem}
+\begin{table}[t]
+\caption{Overlap and the bridge, medium point maze, merged map (3 seeds, 10 episodes). Regions that only touch leave four parts; the bridge recovers most of the loss. Large ant: 2 to 3 parts without the bridge.}
+\label{tab:overlap}
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Condition & Merged map & Parts \\
+\midrule
+Margin 2 (main) & 0.89 & 1 \\
+Margin 1 & 0.84 & 1 \\
+Margin 0.5 & 0.75 & 1 \\
+Regions touch (margin 0) & 0.40 & 4 \\
+Regions touch + bridge ($\beta = 3$) & 0.71 & 1 \\
+Gap of 1 unit & 0.37 & 4 \\
+Large ant, no bridge & 0.79 & 2--3 \\
+Large ant + bridge & 0.87 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Overlap is what makes the merge work (\cref{tab:overlap}): success falls with the margin, collapses to 0.40 when regions only touch (four parts, no path on about 110k steps per run), and the bridge recovers 0.71 there and 0.87 on the large ant maze (one to two bridges per seed, no-path steps zero; 3 seeds and 10 episodes, against 0.85 at the protocol of \cref{tab:main}). Radius rule (min, max, per receiver), cost rule (min, hops, per-body calibrated) and unequal data (one agent with a quarter of the trajectories) change the merged result by at most 0.04 (\cref{app:merge}). One sender that reports its nodes shifted by three units (a localisation fault) takes the 3-seed mixed fleet from 0.86 to 0.72: the only case in which the plain union breaks on its own, and the motivation for the next section.
+
+\subsection{Faulty senders and the reliability rule}
+\label{sec:faults}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_reliability.pdf}
+\caption{Success of the merged map against the number of senders that invent edges (as many false edges as real ones), 4 receivers plus 6 map-only senders on the mazes (3 of 10 faulty at most) and 4 plus 6 on the puzzle; 3 seeds, 10 episodes per task. The plain union collapses with one faulty sender. Majority vote, multi-Krum (given $f$) and a credibility weight (reimplemented, \cref{app:reliability}) lose real edges or keep false ones. The reliability rule holds the clean level and flags exactly the senders that invent edges in every seed.}
+\label{fig:rel}
+\end{figure*}
+\cref{fig:rel} and \cref{tab:rel} put ten senders in each maze: four receivers and six map-only senders, two or three per quadrant, on disjoint data slices. One, two or three of them report as many invented edges as real ones. One faulty sender takes the plain union from 0.89 to 0.28 (point) and from 0.93 to 0.21 (ant); three take it to 0.02. The strict rule holds 0.93 to 0.96 at every count and flags exactly the senders that invent edges in every seed. On the puzzle: plain 0.30 / 0.01 / 0.01, strict 0.99 / 0.99 / 0.98, flags exact. Node jitter of 1.5 units is caught only in part. 7 of 9 jittered senders are flagged on point and 9 of 9 on ant, one clean sender is flagged in one seed of each, and success still rises (0.70 to 0.83 point, 0.73 to 0.93 ant). Costs scaled by 0.2 are not flagged, as intended, because they change no topology. The baselines a robust-aggregation reader expects do worse. Majority vote per edge drops 66 to 82 false edges per seed but also 7 to 12 real ones, and keeps 10 to 11 false ones. Multi-Krum needs $f$ and flags the wrong senders in every point seed. A continuous credibility weight drops nothing and inherits the union's failure. The rule needs neither $f$ nor a per-edge majority, only overlap.
+
+\paragraph{What the rule does not catch.} \cref{tab:rev} reports a sender that adds 5 or 10 percent false edges (two to four) instead of 100 percent, and a sender whose nodes are shifted by three units. The low-volume sender's violation rate stays below $\tauthr$, so it is trusted and its edges enter the map. The claim we make is therefore narrow. The server detects senders that produce many unsupported edges when each region has at least two other senders. A targeted low-volume fault passes, and the planner's loss from it is what the table measures.
+
+\begin{table}[t]
+\caption{Reliability rule, medium mazes, merged-map success (worst agent over seeds in brackets), 3 seeds, 10 episodes. Baselines are reimplementations.}
+\label{tab:rel}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+{%
+\begin{tabular}{llcccc}
+\toprule
+& Faulty & Plain & Vote & Krum ($f$) & Weight \quad Ours \\
+\midrule
+\multirow{4}{*}{Point} & 0 & 0.89 & -- & -- & -- \quad 0.93 \\
+& 1 & 0.28 (0.20) & 0.76 (0.56) & 0.72 (0.24) & 0.48 (0.18) \quad \textbf{0.93 (0.74)} \\
+& 2 & 0.26 (0.00) & 0.78 (0.56) & 0.47 (0.18) & 0.44 (0.18) \quad \textbf{0.93 (0.76)} \\
+& 3 & 0.02 (0.00) & 0.72 (0.32) & 0.35 (0.20) & 0.05 (0.00) \quad \textbf{0.94 (0.74)} \\
+\midrule
+\multirow{4}{*}{Ant} & 0 & 0.93 & -- & -- & -- \quad 0.94 \\
+& 1 & 0.21 (0.02) & 0.73 (0.52) & 0.93 (0.86) & 0.43 (0.16) \quad \textbf{0.94 (0.84)} \\
+& 2 & 0.18 (0.02) & 0.60 (0.56) & 0.35 (0.12) & 0.37 (0.16) \quad \textbf{0.94 (0.90)} \\
+& 3 & 0.02 (0.00) & 0.11 (0.04) & 0.23 (0.02) & 0.01 (0.00) \quad \textbf{0.96 (0.90)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{What crosses the server}
+\begin{table}[t]
+\caption{Medium point maze, same split and seeds (3 seeds, 10 episodes). Bytes per agent per round, measured (map, parameters) or computed (trajectories). All federated baselines are reimplementations.}
+\label{tab:bytes}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}rcc@{}}
+\toprule
+Method & Bytes & Fleet & Worst \\
+\midrule
+Alone & 0 & 0.10 & 0.00 \\
+Average the value head \citep{jin2022qavg} & 4.2 MB & 0.07 & 0.00 \\
+Average the high-level policy \citep{jin2022qavg} & 2.1 MB & 0.25 & 0.08 \\
+Shared subgoal pool (situation, goal, subgoal) & $\sim$100 KB & 0.30 & 0.00 \\
+Share channel trajectories, state only & 800 KB & 0.41 & 0.20 \\
+One agent's map for all & 1 KB & 0.41 & -- \\
+TTGS on own data \citep{opryshko2026ttgs} & 0 & 0.39 & 0.26 \\
+\textbf{Merged map (ours)} & \textbf{0.8--1.0 KB} & \textbf{0.89} & \textbf{0.56} \\
+\midrule
+Centralised, own policy & all data & 0.63 & -- \\
+Centralised + planner & all data & 1.00 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\cref{tab:bytes} compares what could cross the server instead. The federated baselines are given every advantage the setting denies: four identical bodies, so that averaging is defined at all, and the same splits and seeds. Averaging the high-level policy (PAvg-style) or the value head (QAvg-style) \citep{jin2022qavg} still moves megabytes and gives 0.25 and 0.07: parameters are tied to a body and a region, and the average of four region experts is an expert on nothing. A shared pool of (situation, goal, subgoal) triples gives 0.30. Sharing the channel trajectories themselves, with each agent's value and high-level actor trained on everyone's $x$-$y$ runs, gives 0.41 at 800 kilobytes per agent. The merged map gives 0.89 at under a kilobyte. The map message is 763 to 1002 bytes on the medium maze and 2.2 to 3.1 kilobytes on the large maze (msgpack); the agent's parameters are 12.7 to 13.4 megabytes.
+
+\begin{table}[t]
+\caption{The same comparison on the medium ant maze and the 3x3 puzzle (3 seeds, 50 episodes per task, worst agent over agents and seeds in brackets). Alone, single map, TTGS, merged map and centralised cells are those of \cref{tab:main}; the four sharing baselines are reimplementations trained with the recipe of \cref{tab:main} and evaluated once at the end. Bytes are as in \cref{tab:bytes}: the networks are the same and the trajectories scale with the channel. TTGS was not run on the puzzle.}
+\label{tab:bl}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.9cm}cc@{}}
+\toprule
+Method & Medium ant & Puzzle 3x3 \\
+\midrule
+\inputrows{gen/table_bl}%
+\bottomrule
+\end{tabular}
+\end{table}
+\cref{tab:bl} repeats the comparison on the ant maze and the 3x3 puzzle with the main-table recipe. The order is the same. Parameter averaging gains little over the alone agent on the ant (0.33 and 0.18 against \AntAlone) and stays at zero on the puzzle. The subgoal pool adds little (0.35 and 0.01). Sharing the channel trajectories themselves, which gives up the privacy of the channel data, reaches 0.66 on the ant and 0.00 on the puzzle, where no band agent's data reaches the goals of another band. The merged map is the only method within reach of the centralised agent on both (\AntMerged\ against \AntCenPlanner; \PuzzleMerged\ against \PuzzleCenPlanner).
+
+\subsection{Reference points, low-volume faults and channel noise}
+\label{sec:rev}
+\begin{table}[t]
+\caption{Medium mazes, 3 seeds, 10 episodes per task (worst agent over seeds in brackets). Pooled map: one map from everyone's channel trajectories (about 800 KB per agent, not private) with each agent's own controller. Oracle: the true maze graph with the same controller. Low-volume fault: one of ten senders adds 5 or 10 percent invented edges. Shift: one sender reports its nodes three units off. Receiver verification: the agent drops a planned edge whose execution stalls (\cref{sec:method}). Noise: Gaussian noise of $\sigma$ units on every channel reading the map pipeline makes (map building and the planner's position), controller untouched; agent radii are 1.3 to 1.9 units.}
+\label{tab:rev}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.9cm}cc@{}}
+\toprule
+Condition & Point & Ant \\
+\midrule
+\inputrows{gen/table_rev}%
+\bottomrule
+\end{tabular}
+\end{table}
+\cref{tab:rev} answers three questions a reader should ask.
+
+\paragraph{Is the merged map as good as a map from pooled data, or as the true graph?} Yes. Merged 0.89, pooled 0.89, oracle 0.88 on point; 0.96, 0.94, 0.96 on ant, all within seed noise. The merge loses nothing against pooling at a thousandth of the bytes. The gap to 1.00 is the controller's, not the map's: the worst agents are the same agents in all three rows.
+
+\paragraph{What does the fault the rule does not catch cost?} A sender that invents 5 percent extra edges (two among forty) stays under $\tauthr$, is trusted in every seed, and costs 0.2 to 0.3. At 10 percent it costs 0.5, with or without the rule. One false edge across a wall sits on the shortest path of several tasks. Receiver verification repairs the point fleet (0.95 under both faults, against 0.89 clean) but hurts the ant fleet (0.76 to 0.80, against 0.96 merged). The stall trigger was fixed from one point smoke run at three times the edge cost and never tuned. It fires on real edges the slower ant executes with noisy progress, and prunes 10 to 46 edges per agent. It also costs on a clean point map (0.85, worst 0.14) for the same reason. We report it as a first repair that works for one body and not the other, not as a solution. The shifted sender is caught: the rule flags receiver 2 in every seed on both mazes and recovers 0.84 (point) and 0.94 (ant) from 0.79 and 0.78.
+
+\paragraph{How much localisation noise does the pipeline tolerate?} Noise of a third of the radius is free (0.95, 0.86). Noise equal to the radius halves success (0.50, 0.45). Twice the radius destroys the map (0.39, 0.19). The shared-frame assumption is quantitative: agents must agree on the channel to well within the cover radius.
+
+\subsection{Agents that do not share coordinates}
+\label{sec:private}
+\begin{table*}[t]
+\caption{Private coordinates, medium mazes, 8 seeds, 50 episodes per task, fleet mean (worst agent over agents and seeds). Each agent reports position in its own frame: a random rotation, a mirror with probability one half, a scale from 0.5 to 2 and a shift, unknown to the server and to other agents. Margin: overlap between neighbouring regions in maze units for the data the maps are built from (one maze cell is 4 units); controllers are the same in every row (trained at margin 2). Aligned seeds: every agent placed within one planning radius of its true position. Own map: the agent's own map in its own frame. Plain union: maps merged as if the frames were shared. Aligned: our server alignment. True alignment: the same merge with the true transforms (control). Shared x-y: the merged map of \cref{tab:main} in common coordinates, margin 2.}
+\label{tab:private}
+\centering\footnotesize
+\begin{tabular}{lcccccccc}
+\toprule
+Body & Margin & Aligned seeds & Own map & Plain union & Aligned (ours) & True alignment & Shared x-y \\
+\midrule
+\inputrows{gen/table_private}%
+\bottomrule
+\end{tabular}
+\end{table*}
+So far every agent reported the channel in the same units. Real agents need not: two robots can agree that position is the quantity to share and still measure it from different origins, with different axes and scales. We give each agent a private frame (rotation, mirror, scale and shift of $x$-$y$, unknown to everyone else) and let it send its map in that frame. A plain union of such maps overlays places that are not the same place.
+
+\paragraph{Alignment from where knowledge ends.} The server must find, for every agent, the transform from its frame into a common one, from the maps alone. Map shape is not enough. The quadrants of the medium maze look alike under rotation and mirroring, and the true overlap between neighbours is a thin strip, so laying two maps on top of each other matches more nodes than the true placement does (we measured this before adding anything). The evidence we add is where each agent's knowledge stops. An \emph{exit} is a point at which one of the agent's runs leaves its region while the source trajectory goes on. Its \emph{probe} is the point one planning radius further along the direction of travel. Some other agent's map must cover every probe. Each agent sends a finer map of its own data (radius a quarter of the median horizon displacement) and its probes, both in its own frame and divided by its own radius, which removes the scale for agents of one body. The server scores a placement of all agents by the number of probes that land on another agent's map, minus twice the number of nodes that land where another agent worked all around and never stood (a wall in its map). It finds candidate transforms between pairs by voting over rotations, mirrors, scales and shifts that put one agent's probes on the other's nodes. It places agents one at a time against the union of those already placed, keeps the four best partial placements at each step, and refines each agent against all others while the score rises. It merges the planning maps in the common frame and returns each agent the merged map in its own frame. The finer map and the probes add 3 to 12 kilobytes per agent at double precision.
+
+\paragraph{Result.} \cref{tab:private} reports the fleet with controllers. When neighbours' maps overlap by 6 units, every agent in every seed is placed within one unit of its true position, and the aligned fleet reaches \PrivPointAligned\ (point) and \PrivAntAligned\ (ant), against \PrivPointShared\ and \PrivAntShared\ with common coordinates, \PrivPointOwn\ and \PrivAntOwn\ for each agent's own map, and \PrivPointUnion\ and \PrivAntUnion\ for the plain union ($p = 0.0039$ against both, paired Wilcoxon over 8 seeds). At 4 units the alignment is right in some seeds and partly right in others. At 2 units, the overlap the controllers were trained with, it fails in every seed, while the same merge with the true transforms still gives 0.93: the loss is the alignment's alone. In a map-only test at that margin (3 seeds), a wrong placement scored at least as high as the true one in two seeds, so no search over this score can find it there; in the third the search missed a better-scoring true placement. On the large ant maze, in a map-only test (3 seeds, margins 2, 4 and 6), alignment fails at every margin; in some seeds the true placement scores higher than the one found, in others it does not, so both the search and the score fall short. Maps at margins 4 and 6 use more overlap than the controllers were trained with; this tests the merge, not the controllers. This is one case of a private frame (a transform of a given channel in two dimensions), not a learned one; \cref{app:latent} explains why learned private codes fail without such a step.
+
+\subsection{Fleet size}
+\begin{table}[t]
+\caption{Fleet size on the medium point maze: the same 400 source trajectories split into 2, 4 or 6 regions (3 seeds, 50 episodes). Worst agent in brackets. The centralised agent with the planner is 1.00 throughout.}
+\label{tab:fleetsize}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+{%
+\begin{tabular}{ccccccc}
+\toprule
+Agents & Alone & Direct & Own map & Single & Merged & Seeds \\
+\midrule
+\inputrows{gen/table_fleetsize}%
+\bottomrule
+\end{tabular}}
+\end{table}
+Splitting the same point-maze data into 2, 4 or 6 regions, the own map falls from 0.56 to 0.43 and the single-source map from 0.58 to 0.32, while the merged map holds at \FleetTwoMerged, \FleetFourMerged\ and \FleetSixMerged\ (\cref{tab:fleetsize}).
+\cref{tab:fleetsize} splits the same data into 2, 4 and 6 regions (3 seeds, 50 episodes). More agents means less data and a smaller region per agent: the own map falls from 0.56 to 0.43 and the single-source map from 0.58 to 0.32, while the merged map holds at \FleetTwoMerged, \FleetFourMerged\ and \FleetSixMerged, with one connected component in every seed. The worst agent at six (0.20, one small region in one seed) is a weak controller trained on 72k steps, not a merge failure: the alone and direct results of that agent fall with it. We have no run beyond six agents.
+
+\subsection{Value map: federated fit, second estimator and the edge rule}
+\label{app:vmap_more}
+The following measurements complement \cref{sec:vmap} and \cref{tab:stitch}.
+
+On the puzzles the value map reaches \PthreeVMap\ (\PthreeVMapWorst) and \PfourVMap\ (\PfourVMapWorst) over \PthreeVMapSeeds\ seeds, level with the hybrid on 3x3 and above it on 4x4, with no coverage test (\cref{tab:stitch}). The gap-filling network need not be fitted on the server. When each agent fits it to its own one-hop table and the server only averages the weights (federated averaging, \PthreeVMapFedSeeds\ seeds), the value map reaches \PthreeVMapFed\ (\PthreeVMapFedWorst) on 3x3 and \PfourVMapFed\ (\PfourVMapFedWorst) on 4x4, the same as the server fit. The averaged network fits the fleet's table about twice as closely as it fits the pooled agent's (root mean square error \PfourVMapFedRmse\ against \PfourVMapFedRmseCen\ presses on 4x4), the XOR invariance again. Its failures are partial where the stitched value's are dead ends: the lowest task in any seed is 0.52 on 4x4 and 0.76 on 3x3, against 0.07 and 0.00 for the stitched value (\cref{app:stitch}).
+On the medium point maze the value map reaches \PointVMap\ (\PointVMapWorst) over \PointVMapSeeds\ seeds, 0.99, 0.93 and 0.99 per seed, against \PointMerged\ (\PointMergedWorst) for the merged map and \PointCenChain\ (\PointCenChainWorst) for centralised chaining. The worst cell is agent 3 of seed 1 at 0.74, with tasks 1 to 3 at 0.50, 0.52 and 0.70; every other agent in every seed is at 0.96 or above. The graph has 1800 nodes, the 1500 sampled points and 300 bridge points. The fleet's table supplies 268k to 277k edges and the gap-filling network 11k to 17k more under the edge rule, whose displacement bound is 5.4, 5.4 and 8.3 units in seeds 0, 1 and 2. The planner picked the subgoal 36k to 51k times per seed; when no candidate had a finite plan the readout fell back to the stitched network's greedy pick, 0, 6 and 681 times in seeds 0, 1 and 2. On the medium ant maze the value map reaches \AntVMap\ (\AntVMapWorst) over \AntVMapSeeds\ seeds, 0.87, 0.91 and 0.86 per seed, against \AntMerged\ (\AntMergedWorst) for the merged map, \AntCenValue\ for the centralised value and \AntFed\ for the stitched value; no agent in any seed is below 0.84 and no task below 0.74. The graph has the same 1800 nodes; the table supplies 110k to 113k edges and the network 11k to 16k, with the displacement bound at 8.8 to 9.1 units. The planner was called 88k to 100k times per seed and fell back 904 to 3484 times, more often than on the point maze because the ant readout has no hop filter. About 10 hours per seed on one GPU.
+Adding the observed transitions as a second estimator (\texttt{--est both}) does not help: \PthreeVMapBoth\ and \PfourVMapBoth, with one task per seed at 0.00. Our reading is that a data edge cheaper than the value estimate routes the planner through a transition the controller then fails to execute, and the plan does not change. Three details matter and all follow from the definition. An edge must be one controller call: admitting two-press candidates let the planner tie a long hop with two short ones and left agents at the start board. In a maze the edge model must be the agents' own estimates where they exist: a network fitted to coordinates is smooth across walls. And the gap-filling network is trusted only inside the support of the one-hop tables it was fitted on: a network edge needs a cost of at least one step and a channel displacement no larger than any pair the fleet's own table joins within the cutoff. We added this rule after one seed of the point maze, where the network extrapolated to negative costs for pairs twenty units apart and the search routed every agent through three walls (task 1 at 0.00 for every agent); the maze numbers in \cref{tab:stitch} are from runs with the rule in place from the start.
+
+\section{Extended related work}
+\label{app:related}
+This is the full version of \cref{sec:related}.
+\paragraph{Federated RL and knowledge sharing.} Federated RL shares a Q-table, a policy or network weights instead of data. \citet{woo2024fedlcbq} show that offline agents need only collective coverage of the optimal policy, the nearest earlier premise to our disjoint regions, with Q-tables in one MDP. \citet{zhang2025federatedq} bound regret and rounds for federated Q-learning in identical MDPs. \citet{xu2026offlinefdrl} weight uploaded networks by value and policy inconsistency; \citet{chu2026agc} weight Q-value consensus by uncertainty. The multi-agent world model of \citet{xue2026dmawm} is trained centrally; SoHip \citep{yi2026sohip} shares memories instead of models between heterogeneous federated predictors. In all of these the agents have one body and the message is a parameter vector or a learned representation. \fawm\ shares an explicit graph over a physical channel between agents whose bodies differ, and the server never sees a parameter or a transition.
+
+\paragraph{Graph and landmark planning in offline GCRL.} Graph planners build nodes from the dataset and hand waypoints to a goal-conditioned policy, following SoRB and SPTM \citep{eysenbach2019sorb,savinov2018sptm}: GAS \citep{baek2025gas} clusters a learned temporal-distance latent, TTGS \citep{opryshko2026ttgs} wraps a frozen policy with a value-weighted graph over dataset states, ALPS \citep{shehmar2026alps} plans over centroids in a Laplacian latent, AQM \citep{kobanda2026aqm} builds a sparse cover and prunes edges whose traversal time exceeds a budget, BGSS \citep{liang2026bgss} routes through spectral bottlenecks with a pluggable controller. CGCIVL \citep{ke2025cgcivl} and LAVL \citep{kang2026lavl} repair the value function instead; OTA \citep{ahn2025ota} is the strongest HIQL-family maze baseline. Each builds one graph from one dataset for one body. \fawm\ builds one small map per agent over a given channel so that maps from different bodies and disjoint regions can be merged; its edge check is the cross-sender version of AQM's single-agent pruning.
+
+\paragraph{Hierarchy and subgoal abstraction.} Position-subset subgoals are a convention inherited from HIRO \citep{nachum2018hiro}; HIDI \citep{wang2025hidi} uses $x$-$y$ subgoals with relative inputs in mazes. Recent work learns the subgoal space \citep{choi2026coghp,wurzberger2026subset,he2025goskill}; ASGR \citep{hyeon2026asgr} and ALPS show that value-learned goal representations collapse distinctions the actor needs, which our \cref{app:latent} confirms across agents. \citet{zhou2025saw} argue hierarchy is unnecessary within one agent; in \fawm\ the hierarchy earns its place across agents. Horizon generalisation \citep{myers2025horizon} names the property we rely on. \citet{hejna2020hierarchically} decouple a transferable high level from a body-specific low level and transfer the high level between morphologies; we keep that split, but the high level is a graph merged from many agents that each saw part of the world, and nothing is trained across bodies.
+
+\paragraph{Cross-embodiment.} LAC-WM \citep{huang2026lacwm} conditions a world model on a shared latent action space and finds that explicit per-body actions give disjoint representations; DivMorph \citep{feng2026divmorph} trains one controller for many morphologies; TrajWorld \citep{yin2025trajworld} pools trajectories from many environments; DexMachina \citep{mandi2026dexmachina} transfers an object trajectory to several hands, each with its own policy. ASOR \citep{xue2025asor} restricts cross-dynamics imitation to globally accessible states, the condition a merged node must satisfy. \fawm\ uses the channel as a planning and communication substrate rather than a data format: nothing is pooled.
+
+\paragraph{Value composition and region decomposition.} Solving regions separately and combining them through boundary states is the decomposition of \citet{dean1995decomposition} and the macro-action abstract MDP of \citet{hauskrecht1998hierarchical}, with a known model and one planner. Composing a value by a minimum over midpoints is the graph search of SoRB \citep{eysenbach2019sorb} and, as a learned update, Transitive RL \citep{park2026trl}; VAST \citep{zheng2026vast} stitches value backups through chosen sub-goal states at adaptive horizons; quasimetric value models \citep{wang2023qrl} build the triangle inequality in. All of these run on one pooled dataset. Divide-and-conquer RL \citep{ghosh2018dnc} distils local policies into one global policy, from one learner. FedLCB-Q \citep{woo2024fedlcbq} is the nearest federated premise, where only the union of client data must cover the task, but it averages Q-estimates in one tabular MDP. Our stitched value is the min-plus chain of these works run at a server over clients' value estimates alone, with clients that are competent only in their region and controllers of different bodies; the operator is old, the place it runs and what it is measured against (the pooled agent's own value under the same readout) are what we add. The glued pseudometric of metric geometry, an infimum over chains of local distances, is the object the chain approximates; we make no claim about it beyond the measurements.
+
+\paragraph{Multi-robot map merging.} Merging occupancy or topological maps from several robots is a settled problem when the robots share a frame; without one, the relative pose must be estimated, by matching places across maps \citep{huang2005topological,saeedi2016multirobot}. Repetitive layouts defeat that matching, because several poses fit equally well, and our medium maze is such a layout. Frontiers, where explored space meets unexplored space, are standard in multi-robot exploration \citep{fox2006distributed}; we use them as the evidence that picks the alignment, which we have not found elsewhere. What also differs is what the map is for: our edges carry execution cost measured by bodies that differ, and the merged map is read out by learned controllers that never saw most of it. The result we add is a measurement of when a merged channel map is enough for private controllers to act across regions (\cref{sec:direct}) and when it is not (\cref{sec:limitations}).
+
+\paragraph{Robust aggregation.} Byzantine-robust aggregation tolerates $f$ of $n$ arbitrary clients with an error floor of order $f/(n-f)$ times heterogeneity \citep{blanchard2017krum}. \citet{gaucher2025breakdown} pair a sufficient condition with an impossibility theorem; \citet{yang2025tension} prove that tolerance costs accuracy when no client is faulty, which is why we report the clean-case row. Consistency-based detection scores clients by agreement with peers: SPMC \citep{he2025spmc}, FedCDnv \citep{wang2025fedcdnv} and Fed-CAW \citep{xu2026fedcaw}, on parameters or causal graphs with no faulty client. Our rule thresholds a per-sender violation rate on spatial edges, requires a second sender's confirmation, is tested against senders that invent edges (poisoning rather than arbitrary messaging), and is judged by planning success on the merged map.
+
+\section{What the problem opens}
+\label{sec:open}
+Lesson sharing between agents too different to merge is larger than the two compositions we tested, and composition in a shared channel is one approach to it. Each item below is a gate we have either failed or not yet run, with the number that defines it.
+\textbf{Learned channels.} Four learned private latents reached at most 0.49 against 0.89 for the given channel, for an identifiability reason (\cref{app:latent}). A composition that first agrees on a channel, from overlap alone, would remove the one assumption this paper makes. \textbf{Negative lessons.} Walls, reachability classes and high step costs are already shared as structure the compositions carry, so the fleet learns what not to do as well as what to do; an agent that reports what it could not do explicitly (an edge it failed to execute, a region it could not enter) and a server that composes vetoes is untested, and the audit of \cref{sec:faults} shows what it must not become. \textbf{Growing fleets.} Every result here is one round with a fixed fleet; admitting an agent later, with its own map or value, against the merged model of the others is an admission problem whose cost and safety we have not measured. \textbf{Channels for objects.} The scene task fails because the private skill does not carry over a configuration channel (\cref{app:scene}); a channel for distinct objects over which body-local skills do carry is open. \textbf{When do lessons beat data?} The 4x4 result and the 3x3 result together bound a coverage condition: composition wins when the pooled data does not cover the goals and the channel has an invariance the server can use, and is level with the data centre where the pooled one-hop table is more accurate (the 3x3 puzzle, where the greedy readout lost by 0.07 and the search does not). A statement of that condition, with the glued-pseudometric chain as the object, is the first theorem to attempt, and \cref{app:theory} shows the style in which we would state it until a person has checked it.

@@ -1,0 +1,13 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth pad honest 1 random_half --robust', 'commit': '60f4dec', 'seed': 1, 'start': '2026-12-14T12:58:51', 'lr': 0.2, 'R1': 1500, 'device': 'cuda'}
+[random_half] nI 12 nG 12 | err central 0.004 M1 0.050 noA 0.040 | noise worse 0.08 [4352s]
+   plain           worse 0.33 mean +0.54pt worst +7.1pt | newcomer err 0.059 (before 0.288) gain kept 1.0
+   blend           worse 0.25 mean +0.12pt worst +4.3pt | newcomer err 0.141 (before 0.288) gain kept 0.645535010813266
+   penalty_weak    worse 0.25 mean +1.07pt worst +8.8pt | newcomer err 0.126 (before 0.288) gain kept 0.7094919632443267
+   penalty_strong  worse 0.42 mean +0.96pt worst +3.8pt | newcomer err 0.206 (before 0.288) gain kept 0.36046386782628603
+   guard           worse 0.00 mean -0.73pt worst +0.8pt | newcomer err 0.079 (before 0.288) gain kept 0.912990159346359
+   guard_clip      worse 0.08 mean -0.46pt worst +1.9pt | newcomer err 0.104 (before 0.288) gain kept 0.8063090113968313
+   median          worse 0.75 mean +11.51pt worst +22.6pt | newcomer err 0.190 (before 0.288) gain kept 0.42831626121235855
+   trimmed         worse 0.58 mean +3.49pt worst +15.3pt | newcomer err 0.109 (before 0.288) gain kept 0.7856564801508766
+   krum            worse 0.50 mean +9.71pt worst +35.4pt | newcomer err 0.300 (before 0.288) gain kept -0.05131348664236925
+   fltrust         worse 0.42 mean +0.88pt worst +7.6pt | newcomer err 0.125 (before 0.288) gain kept 0.7127816258381474
+DONE

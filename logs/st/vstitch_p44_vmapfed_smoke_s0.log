@@ -1,0 +1,46 @@
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (20s): covered per agent [9343, 11378, 12581, 13752], union 23228 of 65536, >=2 agents 15353; median light-change gap 33, reach 66
+flip basis rank 12 classes 16
+tables ready (51s): Z 1500 B 400, finite D0 0.04 Dst 0.06; centralised Dc0 0.06
+holder one-hop tables (67s): finite pairs per agent [21463, 34741, 44346, 53327], union table finite 100902
+  fedavg round 0: local losses [0.0919, 0.0805, 0.0681, 0.0693] (77s)
+  fedavg round 29: local losses [0.0571, 0.0443, 0.0354, 0.0399] (87s)
+one-hop fit {'fit': 'fedavg', 'rmse_fleet_table': 25.417553931567866, 'rmse_central_table': 42.36340650597869}
+networks fitted (119s)
+one_hop_D0 {'finite_share': 0.5970957420625154, 'spearman_cross_band': 0.5507412153878757}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.23845953392446323}
+centralised_one_hop {'finite_share': 1.0, 'spearman_cross_band': 0.7591493662216495}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.7577164615120936}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.6720931024503869}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.8395064346134413}
+goals [{'task': 1, 'start': 0, 'goal': 65535, 'goal_visited': False, 'true_presses': 4}, {'task': 2, 'start': 65535, 'goal': 63903, 'goal_visited': True, 'true_presses': 6}, {'task': 3, 'start': 32769, 'goal': 23130, 'goal_visited': False, 'true_presses': 6}, {'task': 4, 'start': 39321, 'goal': 0, 'goal_visited': False, 'true_presses': 6}, {'task': 5, 'start': 6218, 'goal': 0, 'goal_visited': False, 'true_presses': 7}] 
+goal rank [{'task': 1, 'vstitch': 0.5916765403911249, 'vcentral': 0.6283228848615284}, {'task': 2, 'vstitch': 0.5795769206580573, 'vcentral': 0.7086661705801983}, {'task': 3, 'vstitch': 0.7175433931572267, 'vcentral': 0.8105588992251023}, {'task': 4, 'vstitch': 0.7969314510510795, 'vcentral': 0.8280345324942326}, {'task': 5, 'vstitch': 0.7969314510510795, 'vcentral': 0.4904615899866376}]
+observed light-flip patterns (>=3 events): 16 singles 0
+candidate masks 16
+merged map: 22714 boards, 25162 observed transitions
+value map (126s): est value, edge masks 16 (ham 1), nodes 23228, edges 157936 (value 157936, data 0), reach 66
+trace task 1 vstitch presses to goal [4, 3, 2, 1, 0]
+trace task 1 vcentral presses to goal [4, 3, 2, 1, 0]
+trace task 1 vtable presses to goal [4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4]
+trace task 1 vmap presses to goal [4, 3, 2, 1, 0]
+trace task 2 vstitch presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 2 vcentral presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 2 vtable presses to goal [6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6]
+trace task 2 vmap presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 3 vstitch presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 3 vcentral presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 3 vtable presses to goal [6, 5, 6, 5, 6, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4]
+trace task 3 vmap presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 4 vstitch presses to goal [6, 5, 6, 5, 6, 5, 4, 3, 2, 1, 0]
+trace task 4 vcentral presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 4 vtable presses to goal [6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6]
+trace task 4 vmap presses to goal [6, 5, 4, 3, 2, 1, 0]
+trace task 5 vstitch presses to goal [7, 6, 5, 6, 5, 4, 3, 2, 1, 0]
+trace task 5 vcentral presses to goal [7, 6, 5, 4, 3, 2, 1, 0]
+trace task 5 vtable presses to goal [7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7]
+trace task 5 vmap presses to goal [7, 6, 5, 4, 3, 2, 1, 0]
+control vmap {'per_agent': [1.0, 1.0, 1.0, 1.0], 'mean': 1.0, 'worst': 1.0, 'per_task': [[1.0], [1.0], [1.0], [1.0]]} (148s)
+DONE

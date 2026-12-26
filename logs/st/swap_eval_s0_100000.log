@@ -1,0 +1,6 @@
+{'agent': 0, 'own': 0.4, 'pooled_high': 0.5, 'own_high_pooled_low': 0.52}
+{'agent': 1, 'own': 0.26, 'pooled_high': 0.28}
+{'agent': 2, 'own': 0.44, 'pooled_high': 0.52}
+{'agent': 3, 'own': 0.68, 'pooled_high': 0.46}
+pooled 0.86
+DONE

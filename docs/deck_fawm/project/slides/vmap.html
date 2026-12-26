@@ -1,0 +1,17 @@
+<section id="vmap" style="padding-bottom:160px" data-transition="fade">
+<p class="eyebrow">The value map</p>
+<h2>Construction: nodes are covered situations, edges are single controller calls</h2>
+<div class="row tight">
+<div class="col">
+<div class="card"><h3>Nodes</h3><p>Every situation some agent’s data covers. 4x4 puzzle: 23,228 boards of 65,536. Mazes: the sampled channel points.</p></div>
+<div class="card"><h3>Edges</h3><p>Puzzle: a board and the board one observed press away. Maze: two points within the hop cutoff. Cost: the minimum one-hop estimate over agents covering both ends.</p></div>
+</div>
+<div class="col">
+<div class="card"><h3>Uncovered pairs</h3><p>A network fitted to one-hop pairs only. On the puzzle its input is the board difference, so a press cost learned in one band applies in every band.</p></div>
+<div class="card ours"><h3>Readout</h3><p>The server computes Dijkstra distances to the goal. The agent chooses, among situations one call away, the one minimising its own hop estimate plus the server distance.</p></div>
+</div>
+</div>
+<p class="small" style="color:#14213D">Two choices were forced by failures: edges of two presses let the planner prefer a long hop over two short ones and left agents at the start (4x4, seed 1: 0.66); a maze edge model fitted to coordinates ignored walls (point: 0.28), so maze edges use the agents’ own estimates wherever they exist.</p>
+<p class="pagenum">8 / 15</p>
+<aside>Both failure numbers are single runs; they justify design choices, they are not results.</aside>
+</section>

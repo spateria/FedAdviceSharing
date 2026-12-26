@@ -1,0 +1,27 @@
+2026-12-24 01:29:19.161022: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 01:29:19.161126: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 01:29:19.161172: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+agents and coverage ready (30s), centralised reference found
+2026-12-24 01:29:39.229195: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 01:29:41.191692: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 01:29:56.303361: W external/xla/xla/tsl/framework/bfc_allocator.cc:501] Allocator (GPU_0_bfc) ran out of memory trying to allocate 256.00MiB (rounded to 268435456)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+2026-12-24 01:29:56.303559: W external/xla/xla/tsl/framework/bfc_allocator.cc:512] ************************************************************________________________________________
+jax.errors.SimplifiedTraceback: For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 107, in <module>
+    D0, Dst = chain()
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 87, in chain
+    D0 = local(Z, Z, CZ, CZ, central); DZB = local(Z, Bp, CZ, CB, central); DBB = local(Bp, Bp, CB, CB, central); DBZ = local(Bp, Z, CB, CZ, central); DBBS[central] = DBB
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 82, in local
+    d = d + np.concatenate([steps(ag, np.repeat(LX[a:a + 64], len(iy), 0), np.tile(LY, (len(LX[a:a + 64]), 1))) for a in range(0, len(ix), 64)]).reshape(len(ix), len(iy))
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 82, in <listcomp>
+    d = d + np.concatenate([steps(ag, np.repeat(LX[a:a + 64], len(iy), 0), np.tile(LY, (len(LX[a:a + 64]), 1))) for a in range(0, len(ix), 64)]).reshape(len(ix), len(iy))
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 42, in steps
+    v = np.clip(np.asarray(vf(ag, s_, g_), np.float64)[:k_], -1 / (1 - GAMMA) * 0.999, 0.0); out.append(np.log(1 + (1 - GAMMA) * v) / np.log(GAMMA))
+jaxlib._jax.XlaRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 268435456 bytes.

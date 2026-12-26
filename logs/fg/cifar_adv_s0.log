@@ -1,0 +1,6 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth cifar adv 0 --extra', 'commit': '45a4c66', 'seed': 0, 'start': '2026-12-14T17:42:00', 'lr': 0.05, 'R1': 600, 'device': 'cuda'}
+[random_half] nI 30 nG 7 | err central 0.310 M1 0.360 noA 0.345 | noise worse 0.07 [1709s]
+  flip     none 0.30 (+0.3pt) | blend 0.03 (-0.4pt) | penalty 0.43 (+1.5pt) | median 0.53 (+2.9pt) | trimmed 0.27 (+0.5pt) | krum 0.57 (+2.5pt) | fltrust 0.23 (+0.3pt) | guard 0.13 (-0.6pt) | guard_clip 0.03 (-0.5pt) | gem 0.07 (-0.8pt) | gem_clip 0.13 (-0.1pt) | agem 0.10 (-0.0pt) | qffl 0.50 (+1.4pt) [7267s]
+  reverse  none 0.93 (+15.8pt) | blend 0.73 (+7.4pt) | penalty 0.73 (+9.5pt) | median 0.63 (+4.1pt) | trimmed 0.57 (+2.9pt) | krum 0.60 (+2.0pt) | fltrust 0.23 (+0.3pt) | guard 0.93 (+6.5pt) | guard_clip 0.53 (+1.6pt) | gem 0.97 (+7.1pt) | gem_clip 0.40 (+1.4pt) | agem 1.00 (+11.1pt) | qffl 1.00 (+43.2pt) [12103s]
+  noise    none 0.10 (+0.1pt) | blend 0.00 (-0.3pt) | penalty 0.33 (+0.8pt) | median 0.50 (+2.2pt) | trimmed 0.10 (-0.2pt) | krum 0.40 (+1.4pt) | fltrust 0.20 (-0.3pt) | guard 0.20 (+0.6pt) | guard_clip 0.07 (+0.0pt) | gem 0.20 (+0.6pt) | gem_clip 0.07 (+0.2pt) | agem 0.23 (+0.5pt) | qffl 0.23 (+0.0pt) [16214s]
+DONE

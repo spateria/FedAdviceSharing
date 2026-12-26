@@ -1,0 +1,18 @@
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 78}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 262}
+abstract graph sizes [{'nodes': 25, 'edges': 43, 'radius': 1.8691548109054565}, {'nodes': 24, 'edges': 42, 'radius': 1.8349841833114624}, {'nodes': 69, 'edges': 142, 'radius': 1.1906377077102661}, {'nodes': 55, 'edges': 116, 'radius': 1.27882719039917}] merged {'nodes': 69, 'edges': 128}
+agent 0 agraph_local 0.20 [0.0, 0.0, 0.0, 0.0, 1.0] ep_len [1000, 1000, 1000, 1000, 114] nopath 0 (37s)
+agent 0 agraph_samebody 0.20 [0.0, 0.0, 0.0, 0.0, 1.0] ep_len [1000, 1000, 1000, 1000, 118] nopath 0 (35s)
+agent 0 agraph_merged 0.50 [1.0, 0.0, 0.0, 0.5, 1.0] ep_len [163, 1000, 1000, 570, 119] nopath 0 (25s)
+agent 1 agraph_local 0.44 [1.0, 1.0, 0.2, 0.0, 0.0] ep_len [148, 165, 832, 1000, 1000] nopath 0 (27s)
+agent 1 agraph_samebody 0.80 [1.0, 1.0, 1.0, 0.0, 1.0] ep_len [150, 158, 134, 1000, 126] nopath 0 (14s)
+agent 1 agraph_merged 0.76 [1.0, 1.0, 0.1, 0.7, 1.0] ep_len [155, 154, 913, 428, 124] nopath 0 (14s)
+Traceback (most recent call last):
+  File "/home/shubhamp/next_work/subgoal_teaching/st/graph_eval.py", line 81, in <module>
+    t0 = time.time(); r[arm], (r[arm + '_nopath_steps'], r[arm + '_ep_len']) = evaluate(B['env'], ag, M, plan)
+  File "/home/shubhamp/next_work/subgoal_teaching/st/graph_eval.py", line 69, in evaluate
+    w, ok = plan(ob, g); nopath += (not ok); a = low_act(ag, ob, np.asarray(w, np.float32), sk)
+  File "/home/shubhamp/next_work/subgoal_teaching/st/abstract_graph.py", line 62, in plan
+    gk = self.assign(np.asarray(goal_z, np.float32), create=False); k = self.assign(np.asarray(z, np.float32), create=False); D = dist_from(gk)
+  File "/home/shubhamp/next_work/subgoal_teaching/st/abstract_graph.py", line 17, in assign
+    d = np.linalg.norm(self.C - z, axis=1); k = int(d.argmin())
+ValueError: operands could not be broadcast together with shapes (69,2) (29,) 

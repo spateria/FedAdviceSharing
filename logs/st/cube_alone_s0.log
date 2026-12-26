@@ -1,0 +1,53 @@
+start 2026-12-18T00:33:36+08:00 commit 732b491 gpu 2: pilot.py alone 0 --domain cube --env cube-single-play-v0 --split region --regions strips --n_traj 1000 --margin 0.3 --rel_low --steps 200000 --eval_every 50000 --episodes 10 --save  --out subgoal_teaching/results/cube_rel
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+{'cmd': 'subgoal_teaching/st/pilot.py alone 0 --domain cube --env cube-single-play-v0 --split region --regions strips --n_traj 1000 --margin 0.3 --rel_low --steps 200000 --eval_every 50000 --episodes 10 --save --out subgoal_teaching/results/cube_rel', 'ogbench_commit': '6eda274', 'start': '2026-12-18T00:33:40', 'args': {'arm': 'alone', 'seed': 0, 'env': 'cube-single-play-v0', 'n_agents': 4, 'n_traj': 1000, 'steps': 200000, 'eval_every': 50000, 'episodes': 10, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 0.3, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'cube', 'regions': 'strips', 'chan': 'objects', 'event_eps': 0.0, 'event_max': 50, 'rep_dim': 0, 'out': 'subgoal_teaching/results/cube_rel'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0]], [[0.0, 0.0, 0.0, 0.0, 1.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [-1.0, -0.0, -0.0, -0.0, -0.0]], [[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [-0.0, -0.0, -0.0, -0.0, -1.0], [0.0, 1.0, 0.0, 0.0, 0.0]], [[-0.0, -0.0, -0.0, -1.0, -0.0], [-0.0, -0.0, -1.0, -0.0, -0.0], [0.0, 0.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0]]]}
+transitions per agent [355069, 268199, 271263, 367628]
+step 5000 141s value_loss 0.373
+step 10000 220s value_loss 1.284
+step 15000 299s value_loss 1.736
+step 20000 377s value_loss 1.469
+step 25000 455s value_loss 2.055
+step 30000 533s value_loss 1.809
+step 35000 611s value_loss 2.064
+step 40000 690s value_loss 2.047
+step 45000 769s value_loss 1.771
+step 50000 847s value_loss 2.487
+EVAL step 50000 per-agent success [0.06, 0.32, 0.3, 0.02] (eval 109s)
+step 55000 1035s value_loss 1.991
+step 60000 1113s value_loss 1.928
+step 65000 1191s value_loss 2.000
+step 70000 1268s value_loss 2.077
+step 75000 1341s value_loss 1.662
+step 80000 1414s value_loss 2.066
+step 85000 1488s value_loss 1.837
+step 90000 1563s value_loss 1.990
+step 95000 1636s value_loss 1.895
+step 100000 1709s value_loss 1.519
+EVAL step 100000 per-agent success [0.02, 0.34, 0.32, 0.02] (eval 106s)
+step 105000 1889s value_loss 1.503
+step 110000 1963s value_loss 1.357
+step 115000 2036s value_loss 1.645
+step 120000 2108s value_loss 1.491
+step 125000 2180s value_loss 1.502
+step 130000 2252s value_loss 1.356
+step 135000 2322s value_loss 1.266
+step 140000 2392s value_loss 1.664
+step 145000 2464s value_loss 1.476
+step 150000 2536s value_loss 1.464
+EVAL step 150000 per-agent success [0.04, 0.3, 0.26, 0.06] (eval 102s)
+step 155000 2710s value_loss 1.582
+step 160000 2781s value_loss 1.521
+step 165000 2851s value_loss 1.479
+step 170000 2921s value_loss 1.416
+step 175000 2991s value_loss 1.810
+step 180000 3061s value_loss 1.124
+step 185000 3131s value_loss 1.299
+step 190000 3201s value_loss 1.167
+step 195000 3270s value_loss 1.431
+step 200000 3340s value_loss 1.223
+EVAL step 200000 per-agent success [0.04, 0.16, 0.2, 0.02] (eval 102s)
+DONE
+end 2026-12-18T01:31:13+08:00

@@ -1,0 +1,11 @@
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 266}
+abstract graph sizes [{'nodes': 25, 'edges': 43, 'radius': 1.8691548109054565}, {'nodes': 25, 'edges': 42, 'radius': 1.8349841833114624}, {'nodes': 25, 'edges': 45, 'radius': 1.8570828437805176}, {'nodes': 23, 'edges': 34, 'radius': 1.8642146587371826}] merged {'nodes': 35, 'edges': 51}
+agent 0 agraph_local 0.20 [0.0, 0.0, 0.0, 0.0, 1.0] ep_len [1000, 1000, 1000, 1000, 125] nopath 0 (23s)
+agent 0 agraph_merged 0.50 [0.5, 0.0, 0.0, 1.0, 1.0] ep_len [587, 1000, 1000, 139, 112] nopath 0 (16s)
+agent 1 agraph_local 0.42 [1.0, 1.0, 0.1, 0.0, 0.0] ep_len [147, 169, 913, 1000, 1000] nopath 0 (20s)
+agent 1 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [145, 146, 128, 164, 122] nopath 0 (4s)
+agent 2 agraph_local 0.60 [1.0, 0.0, 1.0, 0.0, 1.0] ep_len [155, 1000, 106, 1000, 120] nopath 0 (13s)
+agent 2 agraph_merged 0.66 [1.0, 1.0, 0.3, 0.0, 1.0] ep_len [159, 144, 736, 1000, 120] nopath 0 (12s)
+agent 3 agraph_local 0.50 [1.0, 0.5, 0.0, 1.0, 0.0] ep_len [166, 562, 1000, 163, 1000] nopath 0 (16s)
+agent 3 agraph_merged 0.58 [0.9, 1.0, 0.0, 0.0, 1.0] ep_len [250, 158, 1000, 1000, 115] nopath 0 (13s)
+DONE

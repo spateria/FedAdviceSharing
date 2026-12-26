@@ -1,0 +1,317 @@
+\section{Per-seed values and statistics}
+\label{app:perseed}
+\cref{tab:perseed} lists every seed behind \cref{tab:main}, the standard deviation over seeds, the worst agent over agents and seeds, and a two-sided paired Wilcoxon signed-rank test of each method against the merged map over the per-seed fleet means (the ALPS protocol \citep{shehmar2026alps}). With 8 seeds the smallest attainable $p$ is 0.0078.
+
+\begin{table*}[h]
+\caption{Per-seed fleet means (seeds 0 to 7), mean $\pm$ sd over seeds, worst agent, and Wilcoxon $p$ against the merged map. 50 episodes per task.}
+\label{tab:perseed}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcccccccc c c c}
+\toprule
+Setting & Method & s0 & s1 & s2 & s3 & s4 & s5 & s6 & s7 & mean $\pm$ sd & worst & $p$ \\
+\midrule
+\inputrows{gen/table_perseed}%
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Stock OGBench references}
+\label{app:stock}
+Stock OGBench implementations (public code, default hyperparameters, 1M steps, 50 episodes per task) on the pooled puzzle data: HIQL 0.16 (OGBench reports 0.17) and GCIQL 0.88 (OGBench reports about 0.86). GCIQL on the full data is therefore the strongest centralised flat number on the puzzle, above our centralised HIQL-based agent's own policy (0.62 unmasked), and below the merged-map fleet (1.00). Stock GCIQL trained on each band agent's own region data (the same split as the fleet, seed 0, 1M steps) reaches \PuzzleStockBand: the fair flat baseline for the fleet row. On the scene task our stock HIQL reference gave 0.55 at 100k steps decaying to 0.29 at 1M (OGBench reports about 0.5); on the cube task the stock references are in the technical report.
+
+\section{Merge rules and unequal data}
+\label{app:merge}
+Mixed fleet (point agents in quadrants 0 and 1 at 100k, ant agents in quadrants 2 and 3 at 300k), merged learned map, 3 seeds, 10 episodes; worst agent per seed in brackets. Reference: alone 0.12; own map 0.40 (0.22 to 0.34); merge at the mean radius 0.86 (0.58, 0.76, 0.80). Radius rule: min 0.87 (0.64, 0.78, 0.60); max 0.86 (0.62, 0.78, 0.80); per receiver 0.87 (0.70, 0.72, 0.80). Cost rule: hops 0.90 (0.60, 0.78, 0.78); per-body calibrated 0.88 (0.56, 0.80, 0.78); point-only control: min 0.89, hops 0.82, calibrated 0.89. Both bodies take 5.4 to 5.9 steps per unit of channel along edges, which is why the cost rule does not matter. Unequal data: agent 3 with 100 instead of 400 trajectories, own 0.41, merged 0.88. Localisation fault: agent 2 reports its nodes shifted by 3 units in $x$, merged 0.72 (0.40, 0.54, 0.40). Grid-cell maps (a hand-made abstraction with 2-unit cells in place of the learned cover) give 0.93 on the medium point maze, 0.72 on the medium ant maze and 0.52 on the large ant maze against 0.89, 0.94 and 0.87 for the learned cover: the per-body radius matters for the ant.
+
+\section{Reliability rule: details}
+\label{app:reliability}
+\paragraph{Setup.} Each maze has 4 receivers (the quadrant agents of \cref{tab:main}) and 6 map-only senders (3, 3, 2, 2 per quadrant, disjoint slices of the region data). Faults are applied to senders' messages: \emph{false edges} (as many invented edges between the sender's own nodes as real ones, with plausible costs), \emph{node jitter} (Gaussian noise of 1.5 units on node centres), \emph{costs scaled} by 0.2. Violation rates over all seeds: with false-edge senders, clean senders 0.20 to 0.26 at most on the mazes and 0.01 on the puzzle, false-edge senders 0.49 or more; with a shifted sender, clean senders up to 0.34 against $\tauthr = 0.35$; with node jitter, clean senders up to 0.40 (point) and 0.50 (ant) and jittered senders from 0.26 (point) and 0.38 (ant), so the two overlap.
+\paragraph{First version and its defect.} The first rule dropped only the untrusted senders' unconfirmed edges and trusted an edge once two senders reported it. With three faulty senders (one in each of quadrants 0, 1 and 2) it gave 0.58 (point) and 0.31 (ant) against 0.94 and 0.96 for the strict rule. We did not log which false edges it kept, so we do not claim a mechanism; the strict rule, which counts an untrusted sender's edge only if a trusted sender confirms it, removed the failure.
+\paragraph{Baselines (reimplemented).} \emph{Majority vote}: keep an edge only if more than half of its holders report it. \emph{Multi-Krum}: score each sender by the sum of its distances (symmetric difference of edge sets over merged nodes) to its $n - f - 2$ nearest senders, drop the $f$ highest and the edges only they report; $f$ is given. \emph{Credibility weight}: multiply each edge's cost by holders over reporters, drop nothing. Audit on the point maze with three faulty senders: vote drops 66 to 82 false and 7 to 12 real edges per seed and keeps 10 to 11 false edges; Krum flags senders (6, 7, 8), (5, 7, 8), (4, 8, 9) in seeds 0 to 2 against the faulty (4, 6, 8); the strict rule drops 580 to 2417 false edges on the puzzle and keeps one.
+\paragraph{Other faults.} Node jitter: plain 0.70 / strict 0.83 (point), 0.73 / 0.93 (ant); jittered senders flagged 3, 2, 2 of 3 on point (seeds 0 to 2) and 3, 3, 3 on ant; one clean sender also flagged in one seed of each maze. Costs scaled: plain 0.88 / strict 0.83 (point), 0.94 / 0.93 (ant), nobody flagged. Duplicate senders (the same data twice): no effect.
+
+\section{Informal remarks on the audit rule}
+\label{app:theory}
+These remarks state what the rule needs and what no rule can do. They are informal: the arguments are short and have not been checked by an independent reader, and the paper's claims do not rest on them. \emph{Setting.} $n$ senders, $f$ faulty, one channel, merge radius $r$; a sender holds an edge when it has nodes at both ends after the merge; an edge is confirmed when two senders report it; a sender's violation rate is the share of its reported edges that are unconfirmed while another sender holds them, plus those touching nodes no other sender has; senders above $\tauthr$ are untrusted; the strict rule keeps an edge if a trusted sender reports it and takes the median cost over reporters.
+
+\begin{remark}[Sufficient condition]
+\label{prop:suff}
+Assume (A1) every true edge is held by at least two honest senders and reported by at least one; (A2) each honest sender's violation rate is at most $\tauthr$; (A3) each faulty sender's false edges exceed a $\tauthr$ share of its reports and each is held by an honest sender; (A4) no false edge is reported by two senders. Then the strict rule flags exactly the faulty senders, drops every false edge, keeps every true edge, and every multi-reporter cost lies within the honest range when honest reporters are the majority.
+\end{remark}
+\begin{remark}[Limit]
+\label{prop:imp}
+(a) If the faulty senders are at least half of the holders of an edge, no deterministic function of the messages can tell a false edge they report from a true edge the honest holders report. (b) A true edge with a single holder is indistinguishable from a false edge of that holder. Hence (A1) is necessary for exact recovery of the true edge set, and no rule is correct when $f$ is at or above the honest count among an edge's holders.
+\end{remark}
+\begin{remark}[Clean-case cost]
+\label{prop:clean}
+With no faulty sender and (A2), the strict rule flags no sender and drops no edge; the only change from the plain union is the median cost. Measured: 0.89 against 0.93 (point), 0.93 against 0.94 (ant), 0.98 against 0.98 (puzzle).
+\end{remark}
+What the remarks do not say: (A1) to (A4) cannot be checked by the server; a sender whose false edges are few stays below $\tauthr$ (\cref{tab:rev}); Remark~\ref{prop:imp}(b) concerns exact recovery, and a planner can survive a dropped edge when another path exists. Remark~\ref{prop:imp}(a) is about one edge in the worst case. In our runs a faulty sender in a quadrant with two senders was still flagged, because its rate is computed over all its reported edges, and other senders in neighbouring regions hold most of them.
+\paragraph{Argument for Remark 1.} (i) An honest sender's violations are its unconfirmed held edges, at most $\tauthr$ by (A2), so it is trusted. A faulty sender's false edges are each unconfirmed by (A4) and held by an honest sender by (A3), so they count as violations and its rate exceeds $\tauthr$. (ii) A false edge is reported only by its faulty sender, which is untrusted, so the strict rule drops it. (iii) A true edge is reported by an honest, hence trusted, sender by (A1), and the strict rule keeps every edge with a trusted reporter. (iv) The median over reporters lies in the honest range when honest reporters are the majority.
+\paragraph{Argument for Remark 2.} (a) Let $S$ hold $e$, split into honest $H$ and faulty $F$ with $|F| \geq |H|$. World 1: $e$ is true, the senders in $H$ report it, those in $F$ do not. World 2: $e$ is false; a subset $F' \subseteq F$ with $|F'| = |H|$ reports it and nobody else does. Give the senders in $F'$ the names of those in $H$ and conversely: since honesty is not part of a message and the two groups now send identical maps, the two worlds produce identical message multisets with identical sender names. A deterministic function of the messages outputs the same set in both; keeping $e$ is right in World 1 and wrong in World 2. (b) World 1: $e$ is true and its single holder reports it. World 2: the holder is faulty and $e$ is false; it reports it. Identical messages.
+\paragraph{Argument for Remark 3.} Every sender is honest, so by (A2) every rate is at most $\tauthr$ and every sender is trusted; the strict rule keeps every edge with a trusted reporter, which is every reported edge.
+
+\section{Two ways to fail: the argument}
+\label{app:condition}
+\emph{Unchecked.} Written on 25 December 2026. No independent person has read the arguments; the predictions are tested in \cref{sec:twofail}. This section replaces an earlier sufficient condition that asked for precise one-hop costs. Precision turns out not to be needed.
+
+\paragraph{Setting.} $(P, E)$ is a finite graph of channel points. An edge is one controller call. Edge $e$ has a true cost $n^*(e) \geq n_{\min} > 0$ and an estimate $\hat{c}(e) > 0$. $d^*$ is the shortest-path cost under $n^*$ and $C$ the shortest-path cost under $\hat{c}$. At $z$ with goal $g$ the readout moves to the neighbour $w$ that minimises $\hat{c}(z, w) + F(w, g)$, where $F$ is the estimate it was given. An edge is \emph{false} if it is in the graph and the controller cannot execute it. A point $z \neq g$ is a \emph{dead end} of $F$ if the readout started there never reaches $g$ although every edge executes.
+
+\begin{proposition}[A composed cost has no dead ends]
+\label{prop:nodeadfull}
+Let $F = C$ and $C(z, g) < \infty$. Every move satisfies $C(w, g) = C(z, g) - \hat{c}(z, w)$. If no edge on the route is false, the agent reaches $g$, whatever the errors in $\hat{c}$. If also $(1 - \varepsilon) n^* \leq \hat{c} \leq (1 + \varepsilon) n^*$, the route costs at most $\frac{1 + \varepsilon}{1 - \varepsilon}\, d^*(z, g)$.
+\end{proposition}
+\emph{Argument.} Shortest-path costs satisfy $C(z, g) = \min_w [\hat{c}(z, w) + C(w, g)]$, and the readout takes that minimum. So $C$ falls strictly at every move, no point repeats, and the graph is finite. The route $R$ taken is a shortest route under $\hat{c}$. With $R^*$ a shortest route under $n^*$, $(1 - \varepsilon)\, n^*(R) \leq \hat{c}(R) \leq \hat{c}(R^*) \leq (1 + \varepsilon)\, n^*(R^*)$.
+
+\begin{proposition}[A learned value has none only if it is accurate to half a hop, everywhere]
+\label{prop:dead}
+Let $F$ be any estimate with $|F(w, g) - d^*(w, g)| \leq e$ for all $w$, and let the hop costs be exact. If $2e < n_{\min}$, there is no dead end. For every $e > n_{\min} / 2$ there is a graph and an $F$ within $e$ of $d^*$ that has one.
+\end{proposition}
+\emph{Argument.} Let $w^*$ be the next point on a shortest route. The pick $w$ satisfies $n^*(z, w) + d^*(w, g) - e \leq n^*(z, w^*) + d^*(w^*, g) + e = d^*(z, g) + e$, so $d^*(w, g) \leq d^*(z, g) + 2e - n_{\min} < d^*(z, g)$. For the converse take unit costs and two adjacent points $z, z'$, both at distance $d$, each with its own next point $u, u'$ at distance $d - 1$. Set $F(z) = F(z') = d - e$ and $F(u) = F(u') = d - 1 + e$. From $z$, moving to $z'$ scores $1 + d - e$ and moving to $u$ scores $d + e$, so the agent moves to $z'$ whenever $2e > 1$, and from $z'$ back to $z$.
+
+\begin{remark}[A false edge traps the composed cost]
+\label{rem:false}
+Add a false edge $(a, b)$ with estimate $\hat{c}$. The new route from $z$ uses it exactly when $C(z, a) + \hat{c} + C(b, g) < C(z, g)$. Every agent on such a route goes to $a$ and stays there. The minimum looks for cheap edges, so the more a false edge promises, the more starts it captures. A value trained on the pooled data does not inherit it.
+\end{remark}
+
+\begin{remark}[The condition]
+\label{cor:cond}
+On a task, the composed readout fails if and only if its route crosses a false edge, or is too long for the time limit. The greedy readout of a learned value fails if and only if its descent meets a dead end, or is too long. So composition beats pooling where the pooled value has a dead end and the route is clean, and pooling beats composition where the route is false and the descent is clean. The size of the one-hop error enters neither case, only the length of the route.
+\end{remark}
+
+\paragraph{Where the idealisation is loose.} The agent in the experiments stands between named points and picks among sampled candidates, so the identity of Proposition~\ref{prop:nodeadfull} holds on the graph and only nearly at the agent. The learned values are read without the hop term (\cref{app:stitch}); \cref{sec:twofail} reports the control with it. A potential without local minima is the classical requirement on a navigation function \citep{rimon1992navigation}; what is used here is that a shortest-path cost over anyone's edge estimates has the property by construction and a regressed value does not.
+
+\paragraph{Controlled check.} An exact controller moves on a graph and only the estimates are wrong (\cref{tab:sim}). Each learned-value estimate and each edge estimate carries a relative error drawn from the same law, $1 + \varepsilon u$ with $u$ uniform on $[-1, 1]$. The errors of the learned value are independent across points, which is harsher than the errors of a trained network, so the table shows the mechanism and not a comparison of trained methods.
+\begin{table}[h]
+\caption{Two failures under control. Share of start and goal pairs reached, 300 pairs per cell. Left: one-hop error grows, no false edges. Right: error fixed at $\varepsilon = 0.1$, false edges added as a share of the true edges, each reported at the cost of one hop.}
+\label{tab:sim}
+\centering\small
+\inputrows{gen/table_sim}
+\end{table}
+\paragraph{Two rules that did not predict failures.} We tried to predict, from the server's route alone, which tasks the value map fails (success below 0.5), before looking at the routes. \emph{Rule 1}: the route contains a hop whose way around the walls is more than twice its straight length and more than one cell longer. It flagged none of the first 43 routes, three of which failed. \emph{Rule 2} was chosen on those 43 routes, where it separates failures from successes perfectly: the route contains a hop longer than four controller reaches. We then froze it and applied it to three further seeds of the mixed fleet. It flagged one of seven failures there and none of the seven successes. So the long network hops are what we find at the places where agents stop, and hop length alone does not say which routes will fail. The code and both rules are in \texttt{st/two\_failures.py}.
+
+\paragraph{Puzzle 4x5.} Every edge there is a real press, so no edge is false. The routes are 14 to 15 presses where 3 to 12 suffice (\cref{fig:hops}), and no agent solves a task alone. This is the third way to fail, a route too long for the controller and the time limit, and capping the route restores the greedy level (\cref{app:stitch}).
+
+\section{Learned latent spaces do not replace the channel}
+\label{app:latent}
+Medium point maze, four quadrant agents, 100k steps, 3 seeds, merged-map success (mean; worst agent per seed). Private encoders $\phi_j$ of dimension $d$ trained so that one shared abstract transition model predicts each agent's data; the encoders are averaged every 1000 steps where stated. Plain latent, private $\phi$, $d = 2$: 0.03 (0.00, 0.00, 0.00). Plain, averaged, $d = 2$: 0.42 (0.40, 0.12, 0.00); $d = 4$: 0.13 (0.00 in every seed). Metric latent ($V = -$scale $\times$ latent distance), averaged, $d = 2, 4, 8$: 0.10, 0.02, 0.09 (worst 0.00). Isometry regulariser, $d = 2, 4$: 0.02, 0.11 (worst 0.00). Action-equivariance regulariser, $d = 2$: 0.49 (0.42, 0.00, 0.60); $d = 4$: 0.28 (0.00, 0.04, 0.16). Reference, given channel: 0.89 (0.72, 0.56, 0.80). The noise controls of the same runs (alone and own map) are 0.01 to 0.21. No learned design has a worst agent above 0.60 in any seed.
+
+\section{Large point maze}
+\label{app:largepoint}
+Four point quadrant agents on \texttt{pointmaze-large-navigate}. With 400 trajectories and 200k steps: fleet merged 0.30 to 0.38, centralised own policy 0.23 to 0.35, centralised with the planner 0.75 to 1.00. With the stock budget (1000 trajectories, 1M steps, 3 seeds): centralised own 0.35 (0.46, 0.28, 0.30), centralised with the grid planner 0.87 and with the learned-map planner 0.75; fleet alone 0.01, own map 0.05, merged 0.37 (0.38, 0.23, 0.49; worst 0.08, 0.00, 0.00), merged with the bridge 0.38, single-source 0.04. The ant fleet on the same maze reaches 0.87. The point quadrant low-level actors are the weak part: the same planner on the centralised point agent's low actor reaches 0.75 to 0.87, and one quadrant agent scores 0.00 in two seeds of three. The point body's body-local input is its velocity only, so its controller cannot see walls; the large maze's corridors and corners punish that and the ant's proprioception does not have the problem.
+
+\section{Scene manipulation: the limitation with its numbers}
+\label{app:scene}
+\texttt{scene-play}, rooms defined by the drawer and window state, four room agents. Stock HIQL on the pooled data gives 0.55 at 100k and 0.29 at 1M in our hands (OGBench about 0.5). Our room agents with the hand channel score 0.00 on everything at 200k. Stock HIQL trained per room (1M) and evaluated with the planner handing node exemplar states: fleet 0.00 to 0.02 with every map, while the centralised stock agent with the same planner reaches 0.70 (seed 0) and 0.44 (seed 1) at 100k against 0.50 and 0.44 with its own policy, so the planner interface is sound. A planner reach of two radii fails and four radii works on the centralised agent. Object-local controllers (the low-level actor sees only the objects the current step names; two variants) do not change the fleet result: room agents 0.00 to 0.04, every fleet method 0.00. Path analysis: every task's shortest path on the merged map crosses rooms the executing agent never saw, and a controller whose goals all came from one object configuration does not act on goals from another.
+
+\section{Puzzle details}
+\label{app:puzzle}
+\texttt{puzzle-3x3-play}: channel = the nine light indicators; bands by the number of lights on (0--3, 4, 5, 6--9), margin one light, 1000 source trajectories, transitions per band agent 492k, 652k, 652k, 500k. Map radius 0.8 (so two configurations one light apart are distinct nodes): the merged map has 512 nodes, 1898 edges and one part; the five tasks need 4, 5, 8, 9 and 7 presses. Planner reach one press per step. Controllers are trained with event goals (goals at which the channel moves within 50 steps) and an object-local mask. Centralised agent at 200k, own policy / direct / planner: 0.00 / 0.00 / 1.00 with the mask, 0.62 / 0.00 / 0.94 to 1.00 without it. Fleet, 3 seeds, 10 episodes: alone 0.00; direct 0.00; single-source 0.00; own map 0.39 (per band about 0.00 / 0.20 / 0.50 / 0.95); merged 0.99 (worst 0.98); merged without the mask 0.86 (0.50, 0.96, 0.98, 1.00 per agent). Reliability on the puzzle (4 receivers, 6 senders, 3 seeds): no fault 0.98 / 0.98; 1, 2, 3 false-edge senders plain 0.30 / 0.01 / 0.01, strict 0.99 / 0.99 / 0.98 (worst 0.82 or above); flagged sets exact in every seed; wrong-cost sender 1.00 / 1.00.
+
+\section{TTGS reimplementation}
+\label{app:ttgs}
+TTGS \citep{opryshko2026ttgs} wraps a frozen policy with a value-weighted graph over its own dataset states (reimplemented). On each agent's own data it cannot cross regions by construction (\PointTtgs, \AntTtgs, \LargeTtgs). On the centralised agent it reaches \PointCenTtgs, \AntCenTtgs\ and \LargeCenTtgs\ against \PointCenPlanner, \AntCenPlanner\ and \LargeCenPlanner\ for the channel map: a value-weighted graph degrades with the maze size where the channel map does not.
+
+From the paper's description \citep{opryshko2026ttgs}: $M = 1000$ random dataset states as nodes (the paper uses 4000); edge weight from the frozen agent's value turned into predicted steps, $d = \log_\gamma(1 + (1 - \gamma) V(s, g))$ with $\gamma = 0.99$; a superlinear penalty $d \cdot 1000^{(d - \tau_T)/\tau_T}$ beyond the trust region $\tau_T = 25$ steps; Dijkstra; at each step the farthest waypoint on the path within the budget $T = 2\tau_T$, the goal itself when within $T$; the waypoint is recomputed every 5 steps. The published method uses 4000 nodes, runs Dijkstra once per episode by default (a replanning variant exists) and selects $\tau_T$ and $T$ per dataset; ours uses fewer nodes, replans, and uses one setting everywhere, so it is a cheaper variant and not the tuned published numbers. The graph takes 2 to 35 seconds to build. On the centralised medium point agent it gives 0.89 to 0.95, consistent with the paper's gains on mazes.
+
+\section{Planner distillation (omitted)}
+\label{app:distill}
+Distilling the planner's subgoals into each agent's private high-level actor (20k steps, 100k targets) gave 0.00 to 0.10 against 0.00 to 0.18 for the undistilled actor on the point quadrant agents; the gain is absent and the section is omitted.
+
+\section{Protocol and reproducibility}
+\label{app:protocol}
+\textsc{OGFleet} is one command-line program and one Python class. \texttt{ogfleet.py demo} runs the whole pipeline at toy size; \texttt{train}, \texttt{eval} and \texttt{report} take a setting and a seed. The class \texttt{Fleet} returns each agent's private data, its channel function and an evaluator, so a method that uses none of our code can be scored. We checked that its splits have the same size, agent by agent, as the splits behind the results. \cref{tab:ogfleet} lists the settings. The mixed fleet, the cube and the scene task are extra studies and not part of the benchmark.
+
+\begin{table}[h]
+\caption{The ten OGBench settings of \textsc{OGFleet} and the two own recordings behind the two-door tasks. Four agents each (eight in the paired door fleet). Trajectories: source trajectories, shared by the fleet and the centralised agent. Overlap: how far each region is widened.}
+\label{tab:ogfleet}
+\centering\footnotesize
+\begin{tabular}{llrlrl}
+\toprule
+Setting & OGBench dataset & Traj. & Split, overlap & Steps & Status \\
+\midrule
+\texttt{point-medium} & \texttt{pointmaze-medium-navigate-v0} & 400 & quadrants, 2 units & 100k & solved by composition \\
+\texttt{ant-medium} & \texttt{antmaze-medium-navigate-v0} & 400 & quadrants, 2 units & 300k & solved by composition \\
+\texttt{ant-medium-stitch} & \texttt{antmaze-medium-stitch-v0} & 2000 & quadrants, 2 units & 300k & open for value methods \\
+\texttt{humanoid-medium} & \texttt{humanoidmaze-medium-navigate-v0} & 400 & quadrants, 2 units & 500k & open \\
+\texttt{humanoid-medium-stitch} & \texttt{humanoidmaze-medium-stitch-v0} & 1996 & quadrants, 2 units & 500k & open for value methods \\
+\texttt{ant-large} & \texttt{antmaze-large-navigate-v0} & 400 & quadrants, 2 units & 300k & open \\
+\texttt{ant-giant} & \texttt{antmaze-giant-navigate-v0} & 400 & quadrants, 2 units & 300k & open \\
+\texttt{puzzle-3x3} & \texttt{puzzle-3x3-play-v0} & 1000 & lights on, 1 light & 200k & solved by composition \\
+\texttt{puzzle-4x4} & \texttt{puzzle-4x4-play-v0} & 1000 & lights on, 1 light & 200k & maps cannot solve it; values can \\
+\texttt{puzzle-4x5} & \texttt{puzzle-4x5-play-v0} & 1000 & lights on, 1 light & 200k & unsolved \\
+\midrule
+\texttt{ball-doors} & own recording, medium maze with two doors & 5358 & quadrants, 2 units & 100k & open (\cref{app:doors}) \\
+\texttt{ant-doors} & own recording, medium maze with two doors & 2000 & quadrants, 2 units & 300k & open (\cref{app:doors}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every run logs its command, git commit, seed, start time and results to JSON. Compute: 4 RTX A5000 GPUs; training 50 minutes (medium point, 100k) to 5 hours (ant, 300k) per agent; map construction under a second per agent; evaluation on CPU. Table 1 at 8 seeds and 50 episodes: about 40 GPU-hours of training and 30 CPU-hours of evaluation. Hyperparameters: HIQL defaults (high and low $\alpha = 3$, subgoal steps 10 on the puzzle and 25 on mazes); radius fraction 0.5 (0.4 on the puzzle); bridge $\beta = 3$; $\tauthr = 0.35$.
+
+
+\begin{table*}[t]
+\caption{What each environment supplies; everything else is shared code. Map reach: the farthest path node within the controller's median horizon displacement. Value reach and candidates: the candidates the readout considers. Declared knowledge: facts about the channel given to every method, federated and centralised alike. Adapter: the one file that differs per environment.}
+\label{tab:inputs}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+Setting & Channel $z(o)$ & Regions and overlap & Map reach & Value reach and candidates & Declared knowledge \\
+\midrule
+Mazes (point, ant, humanoid; medium, large, giant) & $x$-$y$ (2) & quadrants at the maze centre, margin 2 units; or an $R \times C$ grid & median horizon displacement & point: 0.7 of the hop radius, 30-step hop filter; ant: 1.0, no filter; candidates: sampled channel points & none \\
+Puzzle 3x3, 4x4 & light indicators (9, 16) & four bands of the light count, margin one light & one press & twice the median press time; candidates: boards reached by 1 to 5 observed press patterns & event goals with an object-local controller mask; reachability classes; network input $a \oplus b$ \\
+Cube (scope) & cube position (3) & strips of the table & median horizon displacement & -- & none \\
+Scene (negative result) & object configuration & rooms by drawer and window state & one object event & -- & none \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Methods compared on the benchmark so far. Settings: P = medium point maze, A = medium ant maze, H = medium humanoid maze, L = large ant maze, G = giant ant maze, 3 = puzzle 3x3, 4 = puzzle 4x4, M = mixed point and ant fleet; stitch and door fleets as named. Seeds and episodes as in the table cited. Reimplementations are marked (r).}
+\label{tab:methods}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.9cm}}
+\toprule
+Method & What crosses the server & Settings & Where \\
+\midrule
+\multicolumn{4}{l}{\emph{No sharing (controls)}} \\
+Alone: own hierarchical policy & nothing & P A H L G 3 4 M & \cref{tab:main} \\
+Direct goal: own controller, goal as subgoal & nothing & P A H L 3 4 & \cref{tab:main}, \cref{fig:direct} \\
+Own map: planner on the agent's own map & nothing & P A H L G 3 4 M & \cref{tab:main} \\
+Own value under the readout & nothing & P A & \cref{tab:stitch} \\
+TTGS on own data \citep{opryshko2026ttgs} (r) & nothing & P A L & \cref{tab:main}, \cref{app:ttgs} \\
+Stock GCIQL per region (OGBench code) & nothing & 3 & \cref{app:stock} \\
+\multicolumn{4}{l}{\emph{Centralised references}} \\
+Pooled agent, own policy; with our planner; with TTGS (r) & all data & P A H L G 3 4 (TTGS: P A L) & \cref{tab:main} \\
+Pooled agent, own value; chained; fitted only & all data & P A 3 4 (fitted only: P) & \cref{tab:stitch} \\
+Map from pooled channel trajectories; oracle maze map & all channel trajectories; the maze & P A & \cref{tab:rev} \\
+Stock HIQL and GCIQL (OGBench code) & all data & 3 & \cref{app:stock} \\
+\multicolumn{4}{l}{\emph{Sharing baselines}} \\
+Average the value head (QAvg-style) (r); average the high-level policy (PAvg-style) (r) \citep{jin2022qavg} & parameters & P & \cref{tab:bytes} \\
+Shared pool of (situation, goal, subgoal) triples & triples & P & \cref{tab:bytes} \\
+Share channel trajectories, state only & channel trajectories & P & \cref{tab:bytes} \\
+Average a channel-only value network (own, named, pool goals) & parameters & P A & \cref{app:fedv} \\
+One agent's map for all (single source) & one map & P A H L G 3 4 & \cref{tab:main} \\
+Planner distillation into the own policy & map, then nothing & P & \cref{app:distill} \\
+Merge by majority vote; Multi-Krum (r); credibility weight & maps & P A (faulty senders) & \cref{tab:rel} \\
+Dijkstra over the fleet's one-hop table, no network (SoRB-style) & one-hop estimates on named points & P A & \cref{tab:stitch} \\
+\multicolumn{4}{l}{\emph{This paper}} \\
+Merged map; with bridge & maps, 1 to 3 KB & P A H L G 3 4 M & \cref{tab:main} \\
+Merged map with the reliability rule & maps & P A 3 (faulty senders) & \cref{tab:rel} \\
+Merged map from private frames (alignment) & finer maps and probes & P A (L: map only) & \cref{tab:private} \\
+Value map (value estimator, planner readout) & one-hop estimates on covered situations & P A 3 4 & \cref{tab:stitch} \\
+Stitched value (global fit, greedy readout) & one-hop estimates on named points & P A 3 4 & \cref{tab:stitch} \\
+Hybrid (map by coverage test, else stitched value; ablation) & both & 3 4 & \cref{tab:stitch} \\
+Known-hop map (no gap-filling network); request version; possible-only; withholding; broken promises & one-hop costs on demand, bits, withdrawals & P A M, two doors & \cref{app:stitch}, \cref{app:doors} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Value composition: details, diagnosis and failures}
+\label{app:stitch}
+\paragraph{Ablations.} \cref{tab:stitch} repeats the value methods of \cref{tab:vmain} with three ablations of the value map, all on the same one-hop estimates. \emph{Dijkstra}: shortest paths over the fleet's one-hop table on the named points only, with no gap-filling network \citep{eysenbach2019sorb}. \emph{Stitched value}: our first value method. The server chains the one-hop tables through the bridge points, $\hat{n}(a, b) = \min_k \hat{n}_{j_1}(a, k_1) + \dots + \hat{n}_{j_m}(k_{m-1}, b)$, fits one global network $\hat{n}_\theta$ to the chained table (on the puzzle, to the one-hop table through the XOR input) and returns the network; the agent takes the candidate within reach (on the puzzle the boards reachable by one to five observed press patterns) that lowers $\hat{n}_\theta(\cdot, g)$ most, with no search at test time. It asks one network to score pairs many hops apart, which is extrapolation, and reads it out greedily, without lookahead; that is where its dead ends come from. \emph{Hybrid}: a hand-gated predecessor of the value map that follows the merged map's path when the map holds one no longer than the stitched estimate plus one press, and the stitched value otherwise. \emph{Value map, both estimators}: the value map with the observed transitions added as a second edge cost (\cref{app:vmap_more}).
+
+\begin{table}[t]
+\caption{Value methods and ablations. Success on the full task set, mean over agents and seeds (worst agent in brackets), 50 episodes per task; 8 seeds, except the value map and the 4x5 row at 3. Readouts: see Settings below. Centralised value: the agent trained on the union of the data, its own value under the readout. Centralised chaining: its one-hop table put through the same chaining and network as the fleet. Own value: each agent's own value, no server. Dijkstra: shortest paths over the fleet's one-hop table on the named points, no network. Stitched: the fleet's one-hop tables chained through bridge points and fitted by one network, greedy readout. Merged map: \cref{tab:main}. Hybrid: the map where it holds a short path, the stitched value elsewhere. Value map: \cref{sec:vmap}; a dash is a method not run on that setting. $^{a}$Point readout: reach 0.7 of the hop radius and a 30-step hop filter, chosen on two tasks of seed 0. $^{b}$Ant readout: reach 1.0, no filter; own value \AntOwnValueSeeds\ seeds. $^{c}$Puzzle: stitched and hybrid candidates reachable by one to five observed press patterns, value map one; network input $a \oplus b$. $^{d}$No observed-transition map holds a path for any 4x4 task (ceiling 0.00 by construction). $^{e}$Puzzle 4x5, 20 lights, tasks of \PfivePresses\ presses, the same recipe.}
+\label{tab:stitch}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l cc cc c c c c}
+\toprule
+& \multicolumn{2}{c}{Centralised (all data)} & \multicolumn{6}{c}{Fleet of four region agents} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-9}
+Setting & value & chaining & Own value & Dijkstra & Stitched value & Merged map & Hybrid & Value map \\
+\midrule
+\inputrows{gen/table_stitch}%
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Estimate against distance.} \cref{fig:hops} asks what each estimate says the distance to the goal is, in its own unit, as the true distance grows. On the puzzles the composed cost is the true press count all the way out (\HopsPthreeComposedFar\ at \HopsPthreeFar\ presses on 3x3, \HopsPfourComposedFar\ at \HopsPfourFar\ on 4x4), because every route the server finds has the true number of edges and a press costs the same everywhere. The centralised value saturates (\HopsPthreePooledFar\ and \HopsPfourPooledFar\ at the same distances) and the stitched network, fitted to far pairs, sits between (\HopsPthreeNetfarFar, \HopsPfourNetfarFar). This is the 4x4 result in one curve: the pooled value cannot tell six presses from four, and the composed cost can. On the mazes the three estimates track distance alike, so the value map gains nothing in ranking there.
+
+\paragraph{Settings.} Channel points $Z$: 1500 sampled positions on the mazes (300 bridge points), 1500 boards and 400 to 2000 bridge boards on the puzzles; a bridge point is one that at least two agents cover (an agent covers a position within its region's data, a board it visited at least five times). Each agent lifts a channel point to a state with one of its own exemplar states ($k = 4$ on the 4x4 puzzle) and returns one-hop step estimates for the pairs it covers. Chaining: min-plus shortest paths through the bridges. Network: a small MLP fitted for 30k steps to the one-hop table (puzzle) or the chained table (mazes); puzzle input $a \oplus b$ as $\pm 1$ bits, maze input both endpoints. Readout: point reach 0.7 of the hop radius with a 30-step hop filter (an estimate below 30 steps counts as adjacent), chosen on tasks 1 and 3 of seed 0 (the earlier readout, reach 1.0 and no filter, gave 0.69 for the stitched value and 0.55 for the centralised value); ant reach 1.0 and no filter (the point settings collapse every ant method: stitched 0.32 / 0.32 / 0.22, centralised 0.26, centralised chaining 0.12 over seeds); puzzle candidates are the boards reachable by one to five observed press patterns, reach twice the median press time, a progress threshold of half the median press time, hold 50 steps. The learned values (centralised, chained and own) are read without the hop term of \cref{eq:readout}: on the mazes the pick is the candidate with the lowest value estimate to the goal; on the puzzles it is the cheapest candidate that lowers the estimate by the progress threshold, among boards one to five presses away. The value map uses \cref{eq:readout}, with candidates one press away on the puzzles. Reach, filters and candidate sampling are the same on the mazes. Runtime: 15 to 25 minutes per seed and arm on one GPU.
+
+\paragraph{The 4x4 diagnosis.} The puzzle has 16 lights, 65\,536 boards, 16 reachability classes under the press patterns (the press matrix has rank 12) and five evaluation tasks of 4 to 7 presses. The data visits \PfourBoardsVisited\ boards; four goals and one start are never visited, so no map of observed transitions holds a path for any task (\texttt{st/p44\_map\_ceiling.py}; the simulated map evaluation is running at the time of writing and its cells in \cref{tab:main} are the ceiling). With both endpoints as the network input and the chained table as its target, the first stitched value ranked pairs at 0.31 against the true press count (Spearman, pooled table 0.74) and scored 0.00 in control. Two causes, found on dumped per-agent tables of seed 0: (a) step estimates saturate; the median federated estimate by true presses 1 to 7 is 48 / 86 / 137 / 172 / 187 / 200 / 211 steps at about 33 steps per press, so beyond six presses the estimate is flat; (b) 41 percent of the pairs have no one-hop entry at any agent and their chained value ranks at 0.20 against 0.52 where one hop exists. A grid over the chaining (bridges 400 to 2000, chain caps, class restrictions) did not pass 0.37 at full coverage. The fix is to fit the network to the one-hop table only, through the channel's invariance: in lights-out a press flips the same pattern in every board, so the cost from $a$ to $b$ depends only on $a \oplus b$. With that input the federated network ranks at 0.68 (pooled table 0.84) and the fleet scores \PfourFed\ in control; the same network with both endpoints as input, on the one-hop table, ranks at 0.38 and scores 0.00. Per task (seed 0, mean over agents) the stitched value reaches \PfourFedTasksSeedZero: task 1, from the all-off board to the all-on board, is the hard one and agent 0 fails it in two seeds.
+
+\paragraph{Statement for the paper.} We give the global network the invariance as channel knowledge, in the sense in which position is given on the mazes: it is a property of the channel the server composes in, not of any agent's body or data, and the maze channel has no counterpart (a displacement does not cost the same everywhere), so the maze network takes both endpoints. It is not learned, and \cref{sec:open} lists learning it as open.
+
+\paragraph{Point maze: control, not ranking.} On the point maze the stitched estimate and the centralised value rank pairs equally against the geodesic (both about 0.9 Spearman), yet the stitched value scores 0.16 higher. Counting dead ends (maze cells at which the estimate to a task goal is a local minimum over the four neighbouring cells), the stitched network has none on task 1 of seed 0 and the centralised value has several, where its agents stall; the gain is in the landscape the readout descends, not in the ordering.
+
+\paragraph{Failures, reported as they are.} Seed 1 fails task 2 on both puzzle sizes with the stitched value alone (3x3: the trace oscillates one to two presses from the goal; 4x4: the agents stall on the start board, all lights on); nothing was tuned on it; the hybrid repairs it on 3x3 through the map (0.92 to 1.00 across agents) and not on 4x4, where the map holds no path; the value map (\cref{sec:vmap}) lifts it to 1.00 on 3x3 and 0.95 on 4x4, and its own lowest tasks are elsewhere (4x4 seed 1 task 4 at 0.52, 3x3 seed 2 task 5 at 0.76). On the giant ant maze the stitched estimate ranks pairs at 0.89 against 0.79 for the pooled value, offline, but every value method scores 0.00 in a two-episode smoke on seed 0: the readout stalls the ant at that scale and we have not pursued it. On the 3x3 puzzle the earlier stitching script (both endpoints as input, the chained table as target, nearest readout; 4 seeds, 50 episodes) gave 0.72 for the stitched value against 0.50 for the centralised value, 0.68 for the chained table used directly and 0.44 for a network fitted without chaining; the current script and readout supersede it.
+
+\paragraph{Puzzle 4x5: the hop-capped value map.} The uncapped value map scores \PfiveVMapPerSeed\ over the three seeds: in seeds 1 and 2 no agent solves even the four-press task, where every greedy method solves it. \cref{fig:hops} measures the cause: the server's shortest route to any goal three to twelve presses away has 14 to 15 edges, and its cost is flat at about 690 steps, because the one-hop estimates carry no information (cross-band Spearman \PfiveOneHopSpearman) and the closure, a minimum over very many routes, finds the ones whose noise happens to be low. With the server distance bounded to routes of at most $K$ edges ($K$ rounds of Bellman-Ford from the goal; $K = 1$ is the direct one-hop edge only), the value map scores \PfiveVMapCapOne\ (\PfiveVMapCapOneWorst) at $K = 1$ and \PfiveVMapCapThree\ (\PfiveVMapCapThreeWorst) at $K = 3$, per seed \PfiveVMapCapOnePerSeed\ and \PfiveVMapCapThreePerSeed: the four-press task in every seed and nothing else, the level of the greedy methods. The cap removes the harm composition does with noise; it cannot add information the agents do not have. Runs: 3 seeds, 50 episodes, the \texttt{\_p45\_vmap50} recipe with \texttt{--hop\_cap}.
+
+\paragraph{Controls and ablations run on 26 December (3 seeds, 10 episodes per task; predictions were written in each launch script before any score).} The following five studies share one base, the \emph{known-hop map}: the value map restricted to hops of at most one controller reach between points that some agent covers at both ends, every such hop cost reported, no gap-filling network. It scores 0.98 (0.93) on the point maze, 0.65 (0.49) on the mixed fleet (per seed 0.65, 0.56, 0.73, against 0.86, 0.56 and 0.33 for the value map at 50 episodes) and 0.50 (0.43) on the ant maze, against 0.88 for the value map: the ant needs the table's longer hops, up to the 50-step cutoff of about 5 units, and one reach is 2.4.
+
+\paragraph{Averaged channel-only value (baseline).}
+\label{app:fedv}
+A value network $V(z, g)$ over the channel only, with HIQL's loss, trained by every agent on its own region and averaged at the server; it fits any mix of bodies, so the setting does not rule it out. Variants, fixed before any score: \emph{own}, goals from the agent's own data, averaged every 1000 steps; \emph{named}, goals are points anywhere some agent has data, so that values can spread between regions through the average, averaged every 1000 or every 10 steps; \emph{pool}, the same network on all the data (the centralised reference). Each is read like the centralised value, and once more with the hop term. Point maze: pool 0.70 (0.55), own 0.31 (0.14), named 0.16 (0.09) and 0.36 (0.29) every 10 steps. Ant maze: pool 0.73 (0.70), own 0.54 (0.49), named 0.29 (0.23) and 0.19 (0.17). The hop term changes nothing for pool and lowers own by 0.1 to 0.2. The value map scores 0.98 and 0.88. Prediction: the fast-averaged named variant would be the strongest federated one and near the pool; it is the strongest on the point maze but far from the pool, and the weakest on the ant maze. The third prediction, that the value map stays 0.1 ahead of every averaged value, holds.
+
+\paragraph{Request version.}
+\label{app:ask}
+Instead of reporting every hop cost, agents report 2000 sampled hops each, from which the server fits a cost per unit of length; it then guesses every other hop at that rate, computes the best route, asks the covering agents for the true costs of the hops on it, and repeats until the route is confirmed (lazy shortest paths, \citealp{dellin2016lazy}). Offline, on nine graphs, this finds a route whenever the full table has one, asking about at most 2 percent of the hops per task. Online, with the first hop asked at each decision, it scores 0.93 (0.76) on the point maze, 0.62 (0.49) on the mixed fleet and 0.50 (0.43) on the ant maze, against 0.98, 0.65 and 0.50 for the known-hop map it is built on. Messages: on the point maze 69 to 91 thousand hop costs against 211 to 221 thousand for the full known-hop table; on the mixed fleet 1.6 to 3.6 times the full table, and on the ant 4.4 to 5.8 times, because the first-hop queries at decision time (45 to 87 percent of all messages) are repeated and never cached. Predictions: within 0.05 of the known-hop map (holds on the mixed fleet and the ant, misses by 0.003 on the point maze); under 10 percent of the full value map's messages (fails everywhere); beats the value map's bad mixed seeds by 0.1 (seed 2: 0.72 against 0.33; seed 1: 0.52 against 0.56).
+
+\paragraph{Possible-only map.} Agents send one bit per hop, whether they can make it, and every cost is the hop's length; the control sends no bits and the server joins any two covered points within reach. Point maze 0.81 (0.71) with the bits, 0.79 (0.69) without; mixed fleet 0.54 (0.41) and 0.60 (0.49). Both predictions fail: the bits were to be within 0.05 of the full costs (0.98) and the control 0.1 below the bits. On these mazes, where every body can use every corridor, which hops are possible follows from where agents have been, and the step costs are worth 0.17 on the point maze. The two-door tasks are the case where the bit is the whole story (\cref{app:doors}).
+
+\paragraph{Withholding.} Each agent declines to answer about a share $f$ of the area it covers, one disc per agent; the readout denies the area to its owner too. Point maze, known-hop map: $f = 0$ gives 0.98 (0.95), $f = 0.1$ gives 0.94 (0.82), $f = 0.25$ gives 0.68 (0.55; per seed 0.82, 0.53, 0.69), $f = 0.5$ gives 0.46 (0.34), still above the alone agents (0.00 to 0.16). The same share withheld as scattered one-unit cells costs almost nothing, 0.95 (0.89), because the gaps are narrower than a hop. Of six predictions five hold; $f = 0.25$ was to stay at 0.75 and did not. The losses are mostly whole tasks: in seed 1 at $f = 0.25$ all four agents fail tasks 4 and 5, whose start or only corridor lies in a withheld disc; two to six other agent-task pairs per seed also drop below 0.9.
+
+\paragraph{Broken promises, mixed fleet.} Each hop is a claim. Agents act for eight rounds, one trip per agent and task per round, and a hop that fails in use is withdrawn: for its owner only (\emph{own}), for the whole fleet (\emph{fleet}), or a random hop is withdrawn instead (control). Mixed fleet, raw costs, the value map's graph. Mean success over the last four rounds, seeds 1 and 2 (the bad seeds): nothing withdrawn 0.55 and 0.57; own 0.76 and 0.61; fleet 0.62 and 0.59; random 0.23 and 0.25. Seed 0 (the good seed): 0.86, 0.86, 0.84, 0.26. Of four predictions two hold (random does not beat nothing; fleet does no harm in seed 0) and two fail: fleet was to beat own by 0.05 and nothing by 0.2, and it beats neither. An agent's own failures help where the failures are a few long network hops (seed 1, +0.21); the fleet's failures hurt in a mixed fleet, because a hop an ant cannot make a point often can. On the two-door tasks the same mechanism fails for a different reason (\cref{app:doors}).
+
+\paragraph{Hybrid picks.} 3x3: \PthreeHybridMapShare\ percent of the picks follow the map (map of 512 boards and 3792 observed transitions, union over agents). 4x4: \PfourHybridMapPicks\ map picks against \PfourHybridValuePicks\ value picks over three seeds (map of 22\,717 boards and 25\,162 transitions); the map never offered a path within the gate.
+
+\section{Two doors: results of the first run}
+\label{app:doors}
+Design, recordings and the five predictions written before training are in the repository (\texttt{docs/OGFLEET\_bodyworld\_design}). World: OGBench's medium maze with a gap at cell (3, 3), 1.2 units wide, open to a ball of radius 0.55 and closed to the ant, and a beam at cell (6, 2), 0.8 units above the floor, open to the ant and closed to the ball. Tasks 1 and 2 are short through the gap (ball 4 and 9 cells, ant 10 and 17), tasks 3 and 4 short through the beam (ball 8 and 7, ant 4 and 5), task 5 has no door on the way (5 and 5). Recordings follow OGBench's stitch recipe; the ball's end on arrival (13\,600 episodes, mean 75 steps), the ant's run 201 steps (5000 episodes); about one million steps per body, 402\,000 source steps used per body. Agents: 100k steps for the ball, 300k for the ant, the medium-maze recipe otherwise. Readout: ball reach 0.7 with the 30-step filter, ant reach 1.0 without; raw costs. 10 episodes per task; seeds as stated. All numbers are provisional screening values and will be rerun at 50 episodes.
+
+\begin{table}[h]
+\caption{Two-door tasks, success, mean over agents (worst agent in brackets), 10 episodes per task. Known hops: the value map without the gap-filling network. Single fleet: ball, ant, ant, ball in quadrants 0 to 3. Dashes: not run or not applicable.}
+\label{tab:doors}
+\centering\footnotesize
+\begin{tabular}{l c cc cc}
+\toprule
+Fleet & Seeds & Centralised value & Own value & Value map & Known hops \\
+\midrule
+Four balls & 3 & \DoorsBallCen & \DoorsBallOwn & \DoorsBallVMap & \DoorsBallNode \\
+Four ants & \DoorsAntSeeds & \DoorsAntCen & \DoorsAntOwn & \DoorsAntVMap & \DoorsAntNode \\
+Single (ball, ant, ant, ball) & \DoorsSingleSeeds & -- & -- & \DoorsSingleVMap & \DoorsSingleNode \\
+Paired (four balls and four ants) & \DoorsPairedSeeds & -- & -- & \DoorsPairedVMap & \DoorsPairedNode \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Own-body fleets.} \cref{tab:doors}. Ant fleet, 3 seeds, per task (mean over the four ants and the seeds): value map 0.00, 0.00, 0.96, 0.96, 1.00; known hops 0.72, 0.65, 0.91, 0.93, 0.99; centralised value 0.30, 0.00, 0.98, 0.92, 0.97. The centralised value has no gap-filling network and still fails the gap tasks; the ways round the wall are 10 and 17 cells, and we have not traced the cause. The value map's failed episodes on tasks 1 and 2 (every episode, 80 per seed) end near the gap, a median of 4.1, 6.1 and 5.3 units from it in the three seeds, and no ant recording crosses it; the hop was added by the gap-filling network, whose rule (a cost of at least one step and a displacement no larger than some hop in the fleet's table) cannot see a door. Ball fleet, 3 seeds, per task: value map 0.78, 0.21, 0.50, 0.81, 0.68; known hops 1.00, 0.47, 0.99, 0.97, 0.98. The ball's hard task is 2, the nine-cell route; its centralised value is weak (0.44, 0.59 and 0.55), which we have not traced.
+
+\paragraph{Single fleet, seeds 0 to 2.} Seed 0, per agent and task, value map: ball 1.00, 0.10, 0.00, 0.80, 0.90; ant 0.00, 0.00, 0.90, 0.10, 0.50; ant 0.00, 0.00, 0.70, 0.00, 0.80; ball 1.00, 0.00, 0.00, 0.80, 0.80. Known hops: ball 1.00, 0.30, 0.00, 1.00, 1.00; ant 0.00, 0.00, 1.00, 0.10, 1.00; ant 0.00, 0.00, 1.00, 0.30, 1.00; ball 1.00, 0.20, 0.00, 1.00, 0.20. Seed 1, value map: ball 1.00, 0.00, 0.20, 1.00, 0.60; ant 0.00, 0.00, 0.90, 0.00, 0.90; ant 0.00, 0.00, 1.00, 0.00, 0.90; ball 1.00, 0.10, 0.00, 1.00, 0.80. Known hops: ball 1.00, 0.30, 0.10, 0.90, 0.20; ant 0.10, 0.10, 0.80, 0.10, 0.80; ant 0.10, 0.00, 0.90, 0.10, 0.50; ball 1.00, 0.40, 0.00, 1.00, 1.00. Seed 2, value map: ball 1.00, 0.30, 0.00, 0.80, 0.70; ant 0.00, 0.00, 0.90, 0.20, 0.80; ant 0.10, 0.00, 1.00, 0.10, 0.70; ball 1.00, 0.40, 0.00, 0.90, 0.50. Known hops: ball 1.00, 0.70, 0.10, 1.00, 1.00; ant 0.00, 0.00, 0.90, 0.20, 0.90; ant 0.00, 0.00, 1.00, 0.00, 1.00; ball 1.00, 0.60, 0.00, 0.90, 1.00. In all three seeds the ants fail both gap tasks and the balls the beam task 3 (at most 0.10 each); on the beam task 4 the balls succeed because their own route is only two cells longer. The ants also fail the beam task 4 (0.00 to 0.20), their open door, which the ant-only fleet passes at 0.96: their failed episodes end at the gap, a median of 0.9 to 1.4 units from it in the three seeds, not at the beam. The balls' hops through the gap are true for the balls and cheaper per unit (about 6 steps against 10 for the ant, from the fleet's step counts), and the merged map sends the ant there; we infer the cost comparison from the step counts and have not traced it hop by hop. The known-hop map does the same, so this is not the gap-filling network but a true record that is wrong for its receiver.
+
+\paragraph{Paired fleet, 3 seeds.} Eight agents, four balls and four ants in quadrants 0 to 3, 7.3 to 7.7 hours per seed. Per body and task (mean over its four agents and the seeds), value map: balls 0.89, 0.93, 0.08, 0.98, 0.96; ants 0.02, 0.05, 0.89, 0.08, 0.97. Known hops: balls 0.98, 0.98, 0.26, 0.97, 0.98; ants 0.03, 0.07, 0.72, 0.04, 0.97. Fleet means 0.58 (worst agent 0.32) and 0.60 (0.30); with the value map the balls score 0.74 to 0.80 each (mean over seeds) and the ants 0.38 to 0.43, with known hops 0.81 to 0.85 and 0.33 to 0.39. The ants' failed episodes on tasks 1, 2 and 4 end a median of 1.1, 1.2 and 1.1 units from the gap in the three seeds.
+
+\paragraph{Broken promises on the single fleet, 3 seeds.} Five rounds, one trip per agent and task per round, 100 trips per mode and seed; mean success over the five rounds and three seeds (per seed in brackets): nothing withdrawn 0.49 (0.49, 0.45, 0.52); own failures withdrawn 0.53 (0.51, 0.53, 0.56); failures shared within a body 0.54 (0.49, 0.53, 0.59); shared with everyone 0.35 (0.31, 0.40, 0.34); random hops withdrawn 0.23 (0.17, 0.19, 0.33). Per round, mean over seeds: nothing 0.48, 0.52, 0.45, 0.50, 0.48; own 0.52, 0.58, 0.53, 0.52, 0.52; fleet 0.38, 0.35, 0.33, 0.33, 0.35. The ants withdrew 42 to 71 hops each in 25 trips and scored at most 0.02 on tasks 1 and 2 in every mode and seed: the hops through the gap number in the hundreds (1500 points, one reach), and withdrawing one per failure does not close the door. With everyone's failures the balls fall on tasks 1 and 2 from 0.67 to 0.27.
+
+\paragraph{Predictions.} (1) Paired fleet, merging everybody's advice scores at most 0.3 on tasks 1 to 4 for the body whose door is closed and at least 0.8 on task 5: \DoorsPredOne, with the balls' beam task 4 at 0.98 as in the single fleet and the other three closed tasks at most 0.08. (2) Same-body advice only scores at least 0.7 on tasks 1 to 4: fails for the value map (ball 0.58, ant 0.48 over those tasks) and holds in the main for the known-hop map (ball 0.86, ant 0.80). (3) Single fleet, every method without trips scores at most 0.3 on the tasks whose short way is closed: holds on three of the four closed tasks in all three seeds, fails on task 4 for the balls (0.80 to 1.00). (4) Fleet-shared failures beat own-only by 0.1 after five rounds: fails, reversed by 0.18 (0.35 against 0.53). (5) An ant's failures given to a ball lower its tasks 1 and 2 by at least 0.3: holds (0.40, from 0.67 to 0.27).
+
+\section{Where the gain lands: goals inside and outside the agent's own region}
+\label{app:split}
+\cref{tab:split} splits every (agent, task) pair of the main tables by where the task's goal and start lie relative to the agent's own region (its maze quadrant; its light-count band). Goal inside: the goal is in the agent's region. Goal outside: it is in another region. Both inside: start and goal are in the agent's region; on the medium mazes this is one task (task 3) whose whole shortest route stays inside quadrant 2 (checked on the dataset's cell graph), on the puzzles it is two or three tasks. Neither: start and goal are both outside. Numbers are means of the per-task success in the logged JSON (\texttt{st/region\_split.py}); no new episodes were run.
+
+\begin{table}[t]
+\caption{Success by where the goal and start lie relative to the agent's own region. Same runs as \cref{tab:main} and \cref{tab:stitch}; 50 episodes per task. Point value and the puzzle values have no own-value run under the final readout, so the centralised value stands as the reference there.}
+\label{tab:split}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l l c cc cc}
+\toprule
+& & & \multicolumn{2}{c}{Goal} & \multicolumn{2}{c}{Start and goal} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Setting & Method & Seeds & inside & outside & both inside & neither \\
+\midrule
+\inputrows{gen/table_split}%
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading.} Map lessons are place-bound. An agent's own map serves goals inside its region (point 0.75, 3x3 puzzle 0.85, and 1.00 when the start is inside too; humanoid 0.14, and 0.69 when the start is inside too) and fails outside (0.40; 0.21; 0.01 on the humanoid maze; 0.00 on the large and giant mazes). The merged map lifts both columns on the mazes because four of the five tasks cross regions somewhere on the route, so even a goal inside the agent's region is usually reached from a start outside it. On the one route that stays inside one region the merge changes little: ant 0.95 to 0.97, giant 0.86 to 0.89, 3x3 puzzle 1.00 to 1.00, humanoid 0.69 to 0.79; the point maze's 0.76 to 1.00 comes from two of eight seeds in which agent 2's own map failed that task (0.00 and 0.12) while the merged map did not; the task starts two units from the quadrant border, inside the neighbours' overlap, and we did not trace the cause further. A map lesson from region $b$ is used when the route enters $b$, and before that, when the agent in $a$ chooses which way to leave $a$.
+
+Value lessons can carry across regions when the channel has a shared rule. On the 4x4 puzzle the stitched value is above the centralised value for goals inside the band (0.93 against 0.74) and outside it (0.91 against 0.71): a press flips the same pattern on every board, the global network takes the board difference as input, so one agent's observed transitions inform estimates in bands it never saw. On the ant maze the stitched value lifts both columns over the own value (0.30 to 0.67 inside, 0.23 to 0.71 outside) through chaining alone, and loses on the within-region route (0.89 to 0.75), where the own value was already good and the chained estimate adds noise. Whether a lesson transfers across regions is therefore a property of the channel, not of the method: position has no such rule, lights do. The split is part of the benchmark's reporting.

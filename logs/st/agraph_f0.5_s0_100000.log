@@ -1,0 +1,19 @@
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 265}
+abstract graph sizes [{'nodes': 27, 'edges': 47, 'radius': 1.8662526607513428}, {'nodes': 25, 'edges': 44, 'radius': 1.8447502851486206}, {'nodes': 26, 'edges': 38, 'radius': 1.8582106828689575}, {'nodes': 27, 'edges': 45, 'radius': 1.8593266010284424}] merged {'nodes': 65, 'edges': 116}
+agent 0 own_high 0.36 [0.0, 0.0, 0.9, 0.0, 0.9] ep_len [1000, 1000, 215, 1000, 222] nopath 0 (45s)
+agent 0 agraph_local 0.50 [1.0, 0.5, 0.0, 0.0, 1.0] ep_len [162, 567, 1000, 1000, 128] nopath 0 (25s)
+agent 0 agraph_merged 0.80 [1.0, 0.0, 1.0, 1.0, 1.0] ep_len [172, 1000, 98, 165, 123] nopath 0 (13s)
+agent 0 graph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [189, 152, 90, 150, 119] nopath 0 (5s)
+agent 1 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (67s)
+agent 1 agraph_local 0.40 [1.0, 1.0, 0.0, 0.0, 0.0] ep_len [135, 143, 1000, 1000, 1000] nopath 0 (27s)
+agent 1 agraph_merged 0.60 [1.0, 1.0, 0.0, 0.0, 1.0] ep_len [152, 141, 1000, 1000, 131] nopath 0 (17s)
+agent 1 graph_merged 0.84 [1.0, 1.0, 0.2, 1.0, 1.0] ep_len [156, 145, 819, 166, 127] nopath 0 (10s)
+agent 2 own_high 0.22 [0.0, 0.3, 0.8, 0.0, 0.0] ep_len [1000, 736, 312, 1000, 1000] nopath 0 (47s)
+agent 2 agraph_local 0.40 [1.0, 0.0, 1.0, 0.0, 0.0] ep_len [158, 1000, 110, 1000, 1000] nopath 0 (24s)
+agent 2 agraph_merged 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [192, 147, 108, 155, 131] nopath 0 (5s)
+agent 2 graph_merged 0.80 [1.0, 1.0, 1.0, 1.0, 0.0] ep_len [174, 160, 103, 159, 1000] nopath 0 (11s)
+agent 3 own_high 0.00 [0.0, 0.0, 0.0, 0.0, 0.0] ep_len [1000, 1000, 1000, 1000, 1000] nopath 0 (52s)
+agent 3 agraph_local 0.40 [1.0, 0.0, 0.0, 1.0, 0.0] ep_len [150, 1000, 1000, 155, 1000] nopath 0 (24s)
+agent 3 agraph_merged 0.86 [1.0, 1.0, 0.3, 1.0, 1.0] ep_len [178, 149, 730, 155, 139] nopath 0 (10s)
+agent 3 graph_merged 0.90 [1.0, 1.0, 0.5, 1.0, 1.0] ep_len [175, 236, 558, 152, 126] nopath 0 (8s)
+DONE

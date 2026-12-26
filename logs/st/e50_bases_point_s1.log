@@ -1,0 +1,28 @@
+start 2026-12-20T18:28:55+08:00 commit 30dc09f: region_rel 1 100000 --env pointmaze-medium-navigate-v0 --arms agraph_pooledmap,oracle
+ERROR:2026-12-20 18:28:59,228:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 33, 'edges': 74}, {'nodes': 32, 'edges': 72}, {'nodes': 37, 'edges': 82}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 265}
+abstract graph sizes [{'nodes': 24, 'edges': 41, 'radius': 1.867881178855896, 'scale': 6.6920744967602435}, {'nodes': 22, 'edges': 36, 'radius': 1.8436894416809082, 'scale': 6.77988370351768}, {'nodes': 23, 'edges': 37, 'radius': 1.8552720546722412, 'scale': 6.737556343028243}, {'nodes': 24, 'edges': 37, 'radius': 1.8553991317749023, 'scale': 6.737094884830691}] merged [{'nodes': 37, 'edges': 52}, {'nodes': 37, 'edges': 52}, {'nodes': 37, 'edges': 52}, {'nodes': 37, 'edges': 52}] parts before/after bridge [1, 1, 1, 1] [1, 1, 1, 1] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 15 of which folds (>4 units apart) 0
+pooled-channel map for pointmaze-medium-navigate-v0: 59 nodes, 115 edges from 400 trajectories
+agent 0 agraph_pooledmap 0.99 [1.0, 1.0, 0.94, 1.0, 1.0] ep_len [209, 164, 160, 159, 129] nopath 0 (26s)
+oracle map for pointmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 0 oracle 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [225, 176, 100, 171, 139] nopath 0 (26s)
+agent 1 agraph_pooledmap 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [172, 164, 105, 189, 146] nopath 0 (25s)
+oracle map for pointmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 1 oracle 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [185, 180, 107, 196, 157] nopath 0 (26s)
+agent 2 agraph_pooledmap 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [176, 175, 101, 176, 142] nopath 0 (24s)
+oracle map for pointmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 2 oracle 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [188, 193, 103, 175, 150] nopath 0 (25s)
+agent 3 agraph_pooledmap 0.97 [1.0, 1.0, 0.86, 1.0, 1.0] ep_len [197, 254, 232, 170, 135] nopath 0 (31s)
+oracle map for pointmaze-medium-navigate-v0: 54 nodes, 56 edges, 26 free cells
+agent 3 oracle 0.79 [1.0, 0.0, 0.96, 1.0, 1.0] ep_len [214, 1000, 145, 184, 155] nopath 0 (53s)
+DONE
+end 2026-12-20T18:33:20+08:00

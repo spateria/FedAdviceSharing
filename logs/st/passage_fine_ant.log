@@ -1,0 +1,9 @@
+ant gap 1.1 0.0 (20s)
+ant gap 1.2 0.0 (38s)
+ant gap 1.3 0.03333333333333333 (56s)
+ant gap 1.4 0.43333333333333335 (72s)
+ant beam 0.7 1.0 (76s)
+ant beam 0.75 1.0 (79s)
+ant beam 0.8 1.0 (81s)
+ant beam 0.9 1.0 (83s)
+DONE

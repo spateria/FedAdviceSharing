@@ -1,0 +1,27 @@
+start 2026-12-25T23:19:33+08:00 commit 113ad62 gpu 1: pilot.py pooled 0 --env balldoors-medium-stitch-v0 --split region --n_traj 5358 --rel_low --steps 100000 --eval_every 50000 --episodes 5 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rel_balldoors
+{'cmd': 'ogfleet/st/pilot.py pooled 0 --env balldoors-medium-stitch-v0 --split region --n_traj 5358 --rel_low --steps 100000 --eval_every 50000 --episodes 5 --save --out /home/shubhamp/next_work/subgoal_teaching/results/region_rel_balldoors', 'ogbench_commit': '6eda274', 'start': '2026-12-25T23:19:36', 'args': {'arm': 'pooled', 'seed': 0, 'env': 'balldoors-medium-stitch-v0', 'n_agents': 4, 'n_traj': 5358, 'steps': 100000, 'eval_every': 50000, 'episodes': 5, 'sync_every': 1000, 'pool_per_agent': 2048, 'pool_batch': 512, 'save': True, 'split': 'region', 'obj_local': '', 'rel_low': True, 'high_xy': False, 'quadrants': '', 'margin': 2.0, 'min_run': 20, 'equi': 0.0, 'iso': 0.0, 'metric': False, 'domain': 'maze', 'regions': 'strips', 'chan': 'objects', 'event_eps': 0.0, 'event_max': 50, 'rep_dim': 0, 'grid': '', 'private_frame': 'none', 'out': '/home/shubhamp/next_work/subgoal_teaching/results/region_rel_balldoors'}, 'quadrants': [0, 1, 2, 3], 'maps': [[[1.0, 0.0], [0.0, 1.0]], [[0.0, -1.0], [1.0, 0.0]], [[-1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]}
+transitions per agent [402031]
+step 5000 55s value_loss 0.072
+step 10000 87s value_loss 0.144
+step 15000 118s value_loss 0.176
+step 20000 149s value_loss 0.292
+step 25000 179s value_loss 0.454
+step 30000 210s value_loss 0.665
+step 35000 241s value_loss 0.406
+step 40000 271s value_loss 0.355
+step 45000 302s value_loss 1.119
+step 50000 333s value_loss 1.483
+EVAL step 50000 per-agent success [0.44] (eval 124s)
+step 55000 487s value_loss 0.764
+step 60000 518s value_loss 0.739
+step 65000 549s value_loss 0.894
+step 70000 579s value_loss 0.480
+step 75000 610s value_loss 0.938
+step 80000 641s value_loss 0.618
+step 85000 671s value_loss 0.636
+step 90000 702s value_loss 3.394
+step 95000 733s value_loss 0.699
+step 100000 763s value_loss 1.581
+EVAL step 100000 per-agent success [0.44] (eval 125s)
+DONE
+end 2026-12-25T23:34:35+08:00

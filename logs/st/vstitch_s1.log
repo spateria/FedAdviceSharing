@@ -1,0 +1,11 @@
+2026-12-20 23:05:53.322881: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-20 23:05:53.322970: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-20 23:05:53.323002: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+agents and coverage ready (28s)
+2026-12-20 23:06:12.195860: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-20 23:06:14.183973: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+tables ready (112s): Z 1500 B 300, finite D0 0.44 Dst 1.00
+one_hop_D0 {'finite_share': 0.23016016650076915, 'spearman': 0.8124656840297655}
+chained_table {'finite_share': 1.0, 'spearman': 0.8927549184835089}
+chained_network {'finite_share': 1.0, 'spearman': 0.8939334247390676}
+DONE

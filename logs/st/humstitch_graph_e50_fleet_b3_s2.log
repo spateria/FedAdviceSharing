@@ -1,0 +1,39 @@
+start 2026-12-24T19:14:03+08:00 commit ae0d27e seed 2: graph_eval.py /home/shubhamp/next_work/subgoal_teaching/results/region_rel_humstitch 2 500000 --rel_low --episodes 50 --n_traj 1996 --arms agraph_merged --bridge 3.0 --tag _e50_humstitch_b3
+ERROR:2026-12-24 19:14:05,490:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 33, 'edges': 57}, {'nodes': 32, 'edges': 52}, {'nodes': 37, 'edges': 61}, {'nodes': 35, 'edges': 63}] merged {'nodes': 104, 'edges': 194}
+abstract graph sizes [{'nodes': 283, 'edges': 747, 'radius': 0.5531774163246155, 'scale': 22.596728700624958}, {'nodes': 261, 'edges': 676, 'radius': 0.5646796822547913, 'scale': 22.136443709267066}, {'nodes': 340, 'edges': 916, 'radius': 0.5395574569702148, 'scale': 23.16713417360857}, {'nodes': 275, 'edges': 712, 'radius': 0.5713772177696228, 'scale': 21.876966058944188}] merged [{'nodes': 717, 'edges': 1976}, {'nodes': 717, 'edges': 1976}, {'nodes': 717, 'edges': 1976}, {'nodes': 717, 'edges': 1976}] parts before/after bridge [8, 8, 8, 8] [1, 1, 1, 1] bridge edges [7, 7, 7, 7]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 200 of which folds (>4 units apart) 0
+  agent 0 task 1 0.76 (50 episodes)
+  agent 0 task 2 0.78 (50 episodes)
+  agent 0 task 3 0.84 (50 episodes)
+  agent 0 task 4 0.70 (50 episodes)
+  agent 0 task 5 0.90 (50 episodes)
+agent 0 agraph_merged 0.80 [0.76, 0.78, 0.84, 0.7, 0.9] ep_len [1356, 1411, 1166, 1652, 1241] nopath 0 (360s)
+  agent 1 task 1 0.62 (50 episodes)
+  agent 1 task 2 0.56 (50 episodes)
+  agent 1 task 3 0.82 (50 episodes)
+  agent 1 task 4 0.74 (50 episodes)
+  agent 1 task 5 0.70 (50 episodes)
+agent 1 agraph_merged 0.69 [0.62, 0.56, 0.82, 0.74, 0.7] ep_len [1599, 1702, 1141, 1545, 1267] nopath 0 (380s)
+  agent 2 task 1 0.80 (50 episodes)
+  agent 2 task 2 0.92 (50 episodes)
+  agent 2 task 3 0.88 (50 episodes)
+  agent 2 task 4 0.66 (50 episodes)
+  agent 2 task 5 0.78 (50 episodes)
+agent 2 agraph_merged 0.81 [0.8, 0.92, 0.88, 0.66, 0.78] ep_len [1487, 1166, 1033, 1700, 1331] nopath 0 (346s)
+  agent 3 task 1 0.72 (50 episodes)
+  agent 3 task 2 0.92 (50 episodes)
+  agent 3 task 3 0.86 (50 episodes)
+  agent 3 task 4 0.72 (50 episodes)
+  agent 3 task 5 0.86 (50 episodes)
+agent 3 agraph_merged 0.82 [0.72, 0.92, 0.86, 0.72, 0.86] ep_len [1623, 1225, 1150, 1568, 1202] nopath 0 (355s)
+DONE
+end 2026-12-24T19:39:16+08:00

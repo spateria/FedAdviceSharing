@@ -1,0 +1,36 @@
+start 2026-12-20T13:51:49+08:00 commit b26b73d: region_rel_ant 4 300000 --env antmaze-medium-navigate-v0 --private similarity --map_margin 6 --arms agraph_privlocal,agraph_private,agraph_aligned,agraph_truealign,agraph_merged
+ERROR:2026-12-20 13:51:53,059:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+private frames: similarity | fleet {'score': 208.0, 'explained': 212, 'probes': 224, 'conflicts': 2} | alignment error per agent (maze units) [0.0, 0.17, 0.22, 0.54] | merged 78 nodes 158 edges 1 parts (502.8s)
+graph sizes [{'nodes': 33, 'edges': 72}, {'nodes': 32, 'edges': 71}, {'nodes': 37, 'edges': 79}, {'nodes': 35, 'edges': 78}] merged {'nodes': 104, 'edges': 258}
+abstract graph sizes [{'nodes': 52, 'edges': 123, 'radius': 1.3075894117355347, 'scale': 9.559575725998748}, {'nodes': 59, 'edges': 147, 'radius': 1.2342945337295532, 'scale': 10.127242451791398}, {'nodes': 62, 'edges': 135, 'radius': 1.2436020374298096, 'scale': 10.051447025476199}, {'nodes': 50, 'edges': 120, 'radius': 1.3312031030654907, 'scale': 9.390002150096432}] merged [{'nodes': 80, 'edges': 152}, {'nodes': 80, 'edges': 152}, {'nodes': 80, 'edges': 152}, {'nodes': 80, 'edges': 152}] parts before/after bridge [2, 2, 2, 2] [2, 2, 2, 2] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 29 of which folds (>4 units apart) 0
+agent 0 agraph_privlocal 0.65 [0.36, 0.94, 0.98, 0.0, 0.96] ep_len [826, 318, 202, 1000, 288] nopath 0 (141s)
+agent 0 agraph_private 0.48 [0.64, 0.76, 0.0, 0.0, 0.98] ep_len [716, 508, 1000, 1000, 252] nopath 0 (187s)
+agent 0 agraph_aligned 0.96 [0.98, 0.98, 0.92, 0.92, 0.98] ep_len [341, 277, 264, 338, 265] nopath 0 (79s)
+agent 0 agraph_truealign 0.95 [0.98, 0.88, 0.96, 0.98, 0.96] ep_len [337, 370, 221, 382, 275] nopath 2 (85s)
+agent 0 agraph_merged 0.94 [1.0, 0.88, 0.96, 0.9, 0.96] ep_len [329, 361, 232, 357, 276] nopath 347 (84s)
+agent 1 agraph_privlocal 0.76 [0.96, 0.8, 0.9, 0.16, 0.96] ep_len [368, 472, 270, 928, 268] nopath 0 (124s)
+agent 1 agraph_private 0.56 [0.94, 0.0, 0.92, 0.0, 0.94] ep_len [362, 1000, 261, 1000, 289] nopath 100128 (150s)
+agent 1 agraph_aligned 0.95 [1.0, 0.92, 0.96, 0.94, 0.94] ep_len [346, 364, 220, 330, 295] nopath 0 (82s)
+agent 1 agraph_truealign 0.96 [0.98, 0.96, 0.98, 0.9, 0.98] ep_len [351, 329, 210, 429, 262] nopath 53 (80s)
+agent 1 agraph_merged 0.92 [0.92, 0.92, 0.98, 0.82, 0.98] ep_len [403, 343, 220, 422, 267] nopath 1314 (85s)
+agent 2 agraph_privlocal 0.58 [0.0, 0.92, 0.98, 0.0, 0.98] ep_len [1000, 346, 208, 1000, 284] nopath 100000 (148s)
+agent 2 agraph_private 0.18 [0.0, 0.0, 0.8, 0.0, 0.08] ep_len [1000, 1000, 369, 1000, 979] nopath 581 (233s)
+agent 2 agraph_aligned 0.90 [0.88, 0.92, 0.96, 0.78, 0.98] ep_len [427, 322, 227, 462, 269] nopath 0 (92s)
+agent 2 agraph_truealign 0.94 [0.96, 0.92, 0.98, 0.9, 0.94] ep_len [356, 346, 212, 440, 296] nopath 5 (89s)
+agent 2 agraph_merged 0.95 [0.9, 0.96, 0.96, 0.96, 0.98] ep_len [402, 311, 231, 334, 262] nopath 3 (79s)
+agent 3 agraph_privlocal 0.90 [0.64, 0.96, 0.96, 0.98, 0.96] ep_len [580, 312, 230, 291, 264] nopath 0 (90s)
+agent 3 agraph_private 0.47 [0.02, 0.6, 0.98, 0.54, 0.2] ep_len [988, 636, 195, 693, 902] nopath 0 (185s)
+agent 3 agraph_aligned 0.96 [0.9, 0.94, 0.98, 0.98, 0.98] ep_len [412, 352, 210, 317, 283] nopath 0 (84s)
+agent 3 agraph_truealign 0.94 [0.92, 0.98, 0.9, 0.92, 0.98] ep_len [392, 304, 267, 414, 262] nopath 11 (88s)
+agent 3 agraph_merged 0.91 [0.86, 0.9, 0.88, 0.92, 1.0] ep_len [445, 358, 306, 348, 252] nopath 1441 (92s)
+DONE
+end 2026-12-20T14:38:37+08:00

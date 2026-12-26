@@ -1,0 +1,14 @@
+<section id="next-step" class="alt" data-transition="fade">
+<h2>Current step: learning the subgoal graph, then its space</h2>
+<p>The shared object is learned in stages. Each stage removes one hand-set or given part, and each has a test that can fail.</p>
+<table>
+<tr class="head"><th style="width:17%">Stage</th><th style="width:31%">What is learned</th><th style="width:22%">Status</th><th style="width:30%">Known defect or open test</th></tr>
+<tr><td>1. Given space, fixed grid</td><td>Nothing in the shared object. Cells of 2 units in x-y.</td><td>Done. 0.93 mean, four point agents.</td><td>The scale is hand-set. Cells of 1 or 4 units fall to 0.74 to 0.85.</td></tr>
+<tr><td>2. Given space, learned graph</td><td>Nodes by greedy cover with a radius from the controller's own reach. Edges and costs from observed moves.</td><td>Done. 0.89 point; 0.94 four ants at 300k steps.</td><td>Some point seeds lose whole tasks through an edge that crosses a wall.</td></tr>
+<tr class="ours"><td>3. Learned graph, joined regions</td><td>A stated rule for joining regions that share no node: bridge the closest nodes of two islands, cost from the fleet's speed.</td><td>Rule tested 16 Dec. Touching regions 0.40 to 0.71; 2-unit gap 0.38 to 0.81.</td><td>Bridges through walls. Fix: the receiver tries the edge once and reports failure. Edges from observed traversals only: not yet.</td></tr>
+<tr><td>4. Learned space</td><td>Private encoders zᵢ into Z, aligned through the shared model, from a small overlap or a few anchor situations.</td><td>Four designs tried on the point fleet. Best 0.49 of 0.89, one seed in three fails.</td><td>Condition written: no alignment without overlap, anchors or a shared sensor. Decision: stop here on mazes, or continue.</td></tr>
+</table>
+<p class="small">Stage 4 then moves to the factored and parametric forms on slide 4, on the OGBench manipulation scene.</p>
+<p class="pnum">12 / 15</p>
+<aside>Where the exploration stands. Stages 1 and 2 are measured. Stage 3 now has a joining rule and a test: the union alone splits into islands once regions only touch, and the bridge rule reconnects them; what is left is a check that a bridge is not through a wall. Stage 4 tried four learned spaces in one day; the best recovers half of the given frame, and the theory note says why zero overlap cannot work. The gridworld toy numbers of the earlier CPU study pointed the same way.</aside>
+</section>

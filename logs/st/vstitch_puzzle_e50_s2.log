@@ -1,0 +1,33 @@
+start 2026-12-21T16:13:29+08:00 commit db325ea seed 2 gpu 2
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+agents ready (20s): covered configurations per agent [256, 336, 336, 256], union 512, >=2 agents 420; median steps between light changes 32, reach 64
+tables ready (59s): Z 512 B 420, finite D0 0.78 Dst 1.00; centralised Dc0 1.00
+networks fitted (121s)
+one_hop_D0 {'finite_share': 0.7101407992186864, 'spearman_cross_band': 0.9337988591324343}
+chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.905859285059755}
+centralised_value {'finite_share': 1.0, 'spearman_cross_band': 0.9457694748839353}
+centralised_chained_table {'finite_share': 1.0, 'spearman_cross_band': 0.949895152262068}
+vstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9217001366341905}
+vcfit_network {'finite_share': 1.0, 'spearman_cross_band': 0.9587485819867916}
+vcstitch_network {'finite_share': 1.0, 'spearman_cross_band': 0.9638452287688285}
+2026-12-21 16:16:29.624971: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 16:17:28.579072: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 16:18:09.328408: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-21 16:18:20.974601: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+pick check _candidates {'n_cand': 10.239583333333334, 'one_press_share': 0.7196242483007188, 'true_one_press': 9.0}
+pick check vstitch {'one_press': 0.9427083333333334, 'closer': 0.984375, 'mean_presses': 1.0572916666666667}
+pick check vtable {'one_press': 0.9322916666666666, 'closer': 0.96875, 'mean_presses': 1.0677083333333333}
+pick check vcentral {'one_press': 0.921875, 'closer': 0.9739583333333334, 'mean_presses': 1.078125}
+pick check vcstitch {'one_press': 0.90625, 'closer': 0.9791666666666666, 'mean_presses': 1.09375}
+2026-12-21 16:22:50.581535: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vstitch {'per_agent': [0.796, 0.58, 0.604, 0.624], 'mean': 0.651, 'worst': 0.58, 'per_task': [[0.0, 1.0, 1.0, 1.0, 0.98], [0.0, 1.0, 1.0, 0.9, 0.0], [0.0, 1.0, 1.0, 1.0, 0.02], [0.0, 1.0, 1.0, 1.0, 0.12]]} (2604s)
+control vtable {'per_agent': [0.78, 0.604, 0.404, 0.616], 'mean': 0.601, 'worst': 0.404, 'per_task': [[0.0, 1.0, 1.0, 1.0, 0.9], [0.0, 1.0, 1.0, 1.0, 0.02], [0.0, 1.0, 1.0, 0.02, 0.0], [0.0, 1.0, 1.0, 0.98, 0.1]]} (5637s)
+control vcentral {'per_agent': [0.608, 0.8, 0.6, 0.704], 'mean': 0.6779999999999999, 'worst': 0.6, 'per_task': [[1.0, 1.0, 0.0, 1.0, 0.04], [1.0, 1.0, 0.0, 1.0, 1.0], [1.0, 1.0, 0.0, 1.0, 0.0], [1.0, 1.0, 0.0, 1.0, 0.52]]} (7451s)
+control vcstitch {'per_agent': [0.456, 0.4, 0.46, 0.4], 'mean': 0.42900000000000005, 'worst': 0.4, 'per_task': [[1.0, 0.0, 0.24, 1.0, 0.04], [1.0, 0.0, 0.0, 1.0, 0.0], [1.0, 0.0, 0.0, 1.0, 0.3], [1.0, 0.0, 0.0, 1.0, 0.0]]} (9196s)
+2026-12-21 18:52:20.088817: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+control vcfit {'per_agent': [0.716, 0.444, 0.504, 0.612], 'mean': 0.569, 'worst': 0.444, 'per_task': [[0.58, 1.0, 0.0, 1.0, 1.0], [0.24, 0.98, 0.0, 0.0, 1.0], [0.5, 1.0, 0.0, 0.02, 1.0], [0.18, 0.9, 0.0, 0.98, 1.0]]} (10727s)
+control vlocal {'per_agent': [0.0, 0.2, 0.2, 0.44], 'mean': 0.21000000000000002, 'worst': 0.0, 'per_task': [[0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 1.0, 0.0, 1.0, 0.2]]} (16232s)
+DONE

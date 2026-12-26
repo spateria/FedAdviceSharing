@@ -1,0 +1,17 @@
+room 0: runs 901 steps 144588 median 25-step move all 2.66 moving 2.66 radius 2.66 nodes 58 edges 177
+room 1: runs 866 steps 143713 median 25-step move all 2.62 moving 2.62 radius 2.62 nodes 56 edges 174
+room 2: runs 843 steps 120691 median 25-step move all 2.73 moving 2.73 radius 2.73 nodes 51 edges 166
+room 3: runs 819 steps 119209 median 25-step move all 2.66 moving 2.66 radius 2.66 nodes 54 edges 164
+merged: nodes 51 edges 130 parts 1
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: [33mWARN: Box low's precision lowered by casting to float32, current low.dtype=float64[0m
+  gym.logger.warn(
+/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: [33mWARN: Box high's precision lowered by casting to float32, current high.dtype=float64[0m
+  gym.logger.warn(
+fraction of merged nodes within an own node radius, agents 0..3: [0.69, 0.71, 0.73, 0.69]
+task | start room -> goal room | own graph reaches goal (agents 0..3) | merged reaches | merged cost (steps) | goal within radius of an own node (agents 0..3)
+1 task1_open 1->1 ['-', 5, '-', '-'] - [False, True, True, True]
+2 task2_unlock_and_lock 0->0 ['-', '-', '-', '-'] 10 [True, True, False, False]
+3 task3_rearrange_medium 1->1 ['-', '-', '-', '-'] - [False, False, True, False]
+4 task4_put_in_drawer 0->1 [59, '-', '-', '-'] 32 [True, False, False, False]
+5 task5_rearrange_hard 0->0 ['-', '-', '-', '-'] 50 [False, True, False, False]
+DONE

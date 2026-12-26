@@ -1,0 +1,7 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth cifar honest 0 skewed_join --extra', 'commit': '285dc6b', 'seed': 0, 'start': '2026-12-15T11:34:55', 'lr': 0.05, 'R1': 600, 'device': 'cuda', 'arms': ['guard_clip', 'gem_clip', 'vgate'], 'vtau': 0.0, 'vrel': 1.0}
+[skewed_join] nI 40 nG 20 | err central 0.270 M1 0.348 noA 0.327 | noise worse 0.07 [1563s]
+   plain           worse 0.03 mean -0.71pt worst +3.0pt | newcomer err 0.305 (before 0.353) gain kept 1.0
+   guard_clip      worse 0.03 mean -0.93pt worst +2.3pt | newcomer err 0.318 (before 0.353) gain kept 0.7277765366126229
+   gem_clip        worse 0.00 mean -1.29pt worst +1.0pt | newcomer err 0.313 (before 0.353) gain kept 0.825318874819865
+   vgate           worse 0.05 mean -0.01pt worst +2.3pt | newcomer err 0.325 (before 0.353) gain kept 0.5928969121473483
+DONE

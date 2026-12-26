@@ -1,0 +1,7 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth pad honest 0 new_machines --quick --extra', 'commit': '45a4c66', 'seed': 0, 'start': '2026-12-15T11:03:50', 'lr': 0.2, 'R1': 1500, 'device': 'cuda', 'arms': ['guard_clip', 'gem_clip', 'vgate'], 'vtau': 0.0}
+[new_machines] nI 12 nG 12 | err central 0.000 M1 0.152 noA 0.141 | noise worse 0.25 [5s]
+   plain           worse 0.50 mean +8.01pt worst +36.8pt | newcomer err 0.215 (before 0.582) gain kept 1.0
+   guard_clip      worse 0.08 mean -1.80pt worst +2.0pt | newcomer err 0.491 (before 0.582) gain kept 0.24708980069575423
+   gem_clip        worse 0.08 mean -4.18pt worst +3.7pt | newcomer err 0.455 (before 0.582) gain kept 0.3473667674518752
+   vgate           worse 0.00 mean -1.24pt worst +0.6pt | newcomer err 0.569 (before 0.582) gain kept 0.03422657179647483
+DONE

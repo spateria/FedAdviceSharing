@@ -1,0 +1,22 @@
+start 2026-12-25T14:22:53+08:00 commit bdff56c gpu 2: vstitch.py 1 --nz 1500 --nb 300 --episodes 50 --hop_max 30 --reach_mult 0.7 --cutoff 30 --skip_diag --arms vmap
+2026-12-25 14:23:10.612648: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:23:10.612711: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:23:10.612753: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+bodies: ['pointmaze', 'pointmaze', 'pointmaze', 'pointmaze'], steps per channel unit [6.69, 6.78, 6.74, 6.74], cost scale none
+agents and coverage ready (40s), centralised reference found
+2026-12-25 14:23:39.407532: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-25 14:23:42.152141: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.87 of pairs
+tables ready (120s): Z 1500 B 300, finite D0 0.44 Dst 1.00
+one-hop network (server) fitted; fleet table has 623862 pairs <= 90 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 3.2770127759272425}
+networks fitted (222s)
+one_hop_D0 {'finite_share': 0.23016016650076915, 'spearman': 0.8124657736446622, 'by_goal_quadrant': [0.8263283546110691, 0.7493275181094368, 0.8578731597409878, 0.8792323138965528]}
+chained_table {'finite_share': 1.0, 'spearman': 0.8927568640997572, 'by_goal_quadrant': [0.8539470458672863, 0.9070181946902752, 0.9171132698379098, 0.9382973351236006]}
+chained_network {'finite_share': 1.0, 'spearman': 0.8924612937757727, 'by_goal_quadrant': [0.8524448695466974, 0.9131740255996675, 0.9158795902912046, 0.9375932458154602]}
+centralised_value {'finite_share': 1.0, 'spearman': 0.9009522204051812, 'by_goal_quadrant': [0.9000683212390148, 0.9013781012700652, 0.9063798984591509, 0.9295249667627541]}
+centralised_chained_table {'finite_share': 1.0, 'spearman': 0.921948773426816, 'by_goal_quadrant': [0.9092386826214084, 0.9229179477371894, 0.9269153562172776, 0.9503496691627608]}
+centralised_vcfit_network {'finite_share': 1.0, 'spearman': 0.9013181462324398, 'by_goal_quadrant': [0.9006534087037973, 0.9030787346982716, 0.9038744289479016, 0.9287669043904458]}
+centralised_vcstitch_network {'finite_share': 1.0, 'spearman': 0.92413537292165, 'by_goal_quadrant': [0.9099362217870451, 0.9250916582133681, 0.930349167219669, 0.9510188212624522]}
+VMAP_DUMP written subgoal_teaching/results/vmap_dumps/point_ro_vmap_s1.npz
+end 2026-12-25T14:26:52+08:00 rc 0

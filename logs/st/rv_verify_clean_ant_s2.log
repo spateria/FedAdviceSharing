@@ -1,0 +1,23 @@
+start 2026-12-19T16:09:28+08:00 commit 54ec5d6: region_rel_ant 2 300000 --env antmaze-medium-navigate-v0 --arms agraph_verify
+ERROR:2026-12-19 16:09:31,137:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 33, 'edges': 73}, {'nodes': 32, 'edges': 73}, {'nodes': 37, 'edges': 78}, {'nodes': 35, 'edges': 79}] merged {'nodes': 104, 'edges': 261}
+abstract graph sizes [{'nodes': 53, 'edges': 123, 'radius': 1.2925245761871338, 'scale': 9.67099599519741}, {'nodes': 53, 'edges': 126, 'radius': 1.2594244480133057, 'scale': 9.925168611517964}, {'nodes': 66, 'edges': 149, 'radius': 1.1906377077102661, 'scale': 10.49857561124865}, {'nodes': 48, 'edges': 105, 'radius': 1.27882719039917, 'scale': 9.774581033187355}] merged [{'nodes': 84, 'edges': 164}, {'nodes': 84, 'edges': 164}, {'nodes': 84, 'edges': 164}, {'nodes': 84, 'edges': 164}] parts before/after bridge [2, 2, 2, 2] [2, 2, 2, 2] bridge edges [0, 0, 0, 0]
+local fold nodes per agent [0, 0, 0, 0] | merged nodes shared by >=2 agents 32 of which folds (>4 units apart) 0
+agent 0 pruned 22 segments: [[32, 41], [32, 73], [32, 42], [25, 32], [15, 32], [32, 47], [0, 32], [6, 11], [62, 66], [62, 63], [62, 64], [56, 62]]
+agent 0 agraph_verify 0.84 [0.9, 1.0, 0.9, 0.9, 0.5] ep_len [406, 272, 277, 447, 683] nopath 7353 (35s)
+agent 1 pruned 11 segments: [[6, 11], [32, 41], [32, 73], [32, 42], [25, 32], [15, 32], [32, 47], [0, 32], [39, 40], [39, 43], [1, 9]]
+agent 1 agraph_verify 0.94 [0.8, 1.0, 1.0, 0.9, 1.0] ep_len [464, 297, 186, 398, 264] nopath 2441 (28s)
+agent 2 pruned 26 segments: [[6, 11], [12, 19], [1, 23], [10, 26], [8, 9], [0, 8], [8, 50], [1, 8], [8, 20], [31, 74], [74, 75], [53, 54]]
+agent 2 agraph_verify 0.82 [1.0, 0.9, 0.9, 0.6, 0.7] ep_len [360, 338, 283, 631, 582] nopath 6385 (37s)
+agent 3 pruned 16 segments: [[6, 11], [0, 9], [75, 76], [10, 17], [1, 10], [10, 20], [10, 23], [2, 10], [10, 16], [10, 26], [55, 56], [13, 17]]
+agent 3 agraph_verify 0.72 [1.0, 0.9, 1.0, 0.0, 0.7] ep_len [366, 362, 199, 1000, 483] nopath 12819 (40s)
+DONE
+end 2026-12-19T16:12:25+08:00

@@ -1,0 +1,19 @@
+dataset ready 2026-12-24T11:25:01+08:00
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/numpy/lib/_npyio_impl.py", line 468, in load
+    ret = NpzFile(fid, own_fid=own_fid, allow_pickle=allow_pickle,
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/numpy/lib/_npyio_impl.py", line 188, in __init__
+    _zip = zipfile_factory(fid)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/numpy/lib/_npyio_impl.py", line 103, in zipfile_factory
+    return zipfile.ZipFile(file, *args, **kwargs)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/zipfile.py", line 1314, in __init__
+    self._RealGetContents()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/zipfile.py", line 1381, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+ALL DONE 2026-12-24T11:25:06+08:00
+TRAINING DONE 2026-12-24T11:25:06+08:00
+MAP EVALS DONE 2026-12-24T11:25:12+08:00
+ALL DONE 2026-12-24T11:25:29+08:00
+ALL DONE 2026-12-24T11:25:29+08:00

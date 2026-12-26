@@ -1,0 +1,20 @@
+<section id="puzzles" style="padding-bottom:160px" class="alt" data-transition="fade">
+<p class="eyebrow">Main result</p>
+<h2>Value map: best or level with every centralised method; above the data centre where the data holds no path</h2>
+<table class="compact">
+<tr><th>Setting</th><th class="n">Centralised value</th><th class="n">Centralised chaining</th><th class="n">Alone</th><th class="n">Own value</th><th class="n">Merged map</th><th class="n">Value map</th></tr>
+<tr><td style="white-space:nowrap">Point maze</td><td class="n">0.71 (0.42)</td><td class="n">0.86 (0.61)</td><td class="n">0.08 (0.00)</td><td class="n">0.23 (0.00)</td><td class="n">0.93 (0.60)</td><td class="n"><strong>0.97 (0.74)</strong></td></tr>
+<tr><td style="white-space:nowrap">Ant maze</td><td class="n">0.73 (0.65)</td><td class="n">0.67 (0.55)</td><td class="n">0.16 (0.00)</td><td class="n">0.24 (0.00)</td><td class="n">0.92 (0.84)</td><td class="n"><strong>0.88 (0.84)</strong></td></tr>
+<tr><td style="white-space:nowrap">Puzzle 3x3</td><td class="n">0.79 (0.67)</td><td class="n">0.97 (0.92)</td><td class="n">0.00 (0.00)</td><td class="n">&ndash;</td><td class="n">1.00 (0.98)</td><td class="n"><strong>0.98 (0.81)</strong></td></tr>
+<tr class="hi"><td style="white-space:nowrap">Puzzle 4x4</td><td class="n">0.74 (0.65)</td><td class="n">0.75 (0.64)</td><td class="n">0.00 (0.00)</td><td class="n">&ndash;</td><td class="n">0.00</td><td class="n"><strong>0.96 (0.77)</strong></td></tr>
+<tr><td style="white-space:nowrap">Puzzle 4x5</td><td class="n">0.19 (0.18)</td><td class="n">0.20 (0.18)</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">0.07 (0.00)</td></tr>
+</table>
+<div class="cards tight">
+<div class="card ours"><h3>4x4: the federation beats its own data centre</h3><p>The data visits a third of the 65,536 boards and never four of the five goals, so every map scores 0.00. The pooled value saturates beyond six presses. The value map sums near estimates, which each agent gets right, through points two agents cover: 0.96 against 0.74.</p></div>
+<div class="card"><h3>Mazes and 3x3: nothing lost</h3><p>Above the merged map on the point maze, 0.04 below it on the ant with the same worst agent, level on 3x3. The gain over the centralised value is not better distances. On the ant it is one dead end: task 4, 0.02 against 0.89; the other four tasks average no difference.</p></div>
+<div class="card"><h3>4x5: an explained failure</h3><p>The agents learn no usable value (one-hop table at chance). The server&rsquo;s route to any goal is 15 edges long whatever the distance; capping routes to 1 or 3 edges returns the value map to 0.20, the greedy level, and no higher.</p></div>
+</div>
+<p class="small">Worst agent in brackets. 8 seeds; value map and 4x5 row 3 seeds. Learned values are read without the hop cost. 50 episodes per task. Stitched value, Dijkstra and hybrid ablations are in the appendix.</p>
+<p class="pagenum">10 / 15</p>
+<aside>The 4x5 cap runs (24 Dec): 0.20 / 0.20 / 0.20 at cap 1, 0.20 / 0.20 / 0.19 at cap 3; uncapped 0.20 / 0.00 / 0.00.</aside>
+</section>

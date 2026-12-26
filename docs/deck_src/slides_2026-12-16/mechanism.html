@@ -1,0 +1,28 @@
+<section id="mechanism" data-transition="fade">
+<h2>What is predefined, what is learned, and where</h2>
+<div class="row" style="gap:56px">
+<div style="width:1000px; flex:none; display:flex; flex-direction:column; gap:16px">
+<h3>Today, in the navigation test environment</h3>
+<table>
+<tr class="head"><th style="width:23%">Part</th><th style="width:47%">How it is obtained</th><th style="width:13%">Where</th><th style="width:17%">Shared</th></tr>
+<tr><td><b>Features of Z</b></td><td>Predefined: x-y position. Nothing is learned here.</td><td>given</td><td>same for all</td></tr>
+<tr><td><b>Abstract states</b></td><td>Learned. Greedy cover of the positions visited. Radius: half the controller's median reach in 25 steps.</td><td>agent</td><td class="ok">yes</td></tr>
+<tr><td><b>Transitions T</b></td><td>Learned. An edge joins two abstract states that a run visits in a row. Kept if seen twice.</td><td>agent</td><td class="ok">yes</td></tr>
+<tr><td><b>Costs c</b></td><td>Learned. Median number of steps along the edge.</td><td>agent</td><td class="ok">yes</td></tr>
+<tr><td><b>Merge</b></td><td>Fixed rule. Union; states within the radius become one; cheapest edge kept.</td><td>server</td><td>result to all</td></tr>
+<tr><td><b>Value, high level, low level</b></td><td>Learned by HIQL on the agent's own runs.</td><td>agent</td><td class="no">never</td></tr>
+</table>
+</div>
+<div class="col" style="gap:16px">
+<h3>Next: learning which features are shared</h3>
+<ul>
+<li>Each agent encodes its state into a shared part z and a private part u.</li>
+<li>z is trained so that one common transition model T predicts every agent's next z. The server aggregates T over rounds. u keeps what only that agent needs.</li>
+<li>Disjoint experience leaves the coordinates of z free. A few anchor situations or a small overlap fix them.</li>
+</ul>
+<p class="small">Run on the point fleet on 16 Dec (same sensor, encoder averaged): merged success 0.42 plain, 0.49 with an action-equivariant latent, against 0.89 in the given frame. Alignment condition on slide 14.</p>
+</div>
+</div>
+<p class="pnum">5 / 15</p>
+<aside>Answer three questions here. Are the features of Z predefined? Today yes: position. What is learned with predefined features? The abstract states, the transitions between them and their costs, each on the agent, plus the private networks. The server applies a fixed merge rule. How would shared and agent-specific features be learned? A feature is shared when one common transition model explains it for every agent. Each agent trains its encoder against that common model, and the server aggregates the model. This is iterative federated learning with the roles reversed from the usual split: the transition model is common and the encoders are private. The known obstacle is that agents with disjoint experience can settle on different coordinate systems, so anchors or a small overlap are needed.</aside>
+</section>

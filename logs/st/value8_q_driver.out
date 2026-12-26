@@ -1,0 +1,18 @@
+skip p44_alone_s3 (log exists)
+skip p44_pooled_s3 (log exists)
+skip p44_alone_s4 (log exists)
+skip p44_pooled_s4 (log exists)
+skip p44_alone_s5 (log exists)
+skip p44_pooled_s5 (log exists)
+skip p44_alone_s6 (log exists)
+skip p44_pooled_s6 (log exists)
+skip p44_alone_s7 (log exists)
+skip p44_pooled_s7 (log exists)
+skip p33_e50_s3 (log exists)
+attach 3175903 (p44_alone_s4) ended 2026-12-23T00:16:35+08:00
+attach 3175877 (p44_alone_s3) ended 2026-12-23T00:28:35+08:00
+attach 3175906 (p44_alone_s5) ended 2026-12-23T00:31:35+08:00
+attach 3199691 (p44_alone_s6) ended 2026-12-23T00:46:35+08:00
+attach 3204440 (p44_alone_s7) ended 2026-12-23T00:59:36+08:00
+attach 3245719 (p33_e50_s3) ended 2026-12-23T01:16:36+08:00
+ALL DONE 2026-12-24T08:09:09+08:00

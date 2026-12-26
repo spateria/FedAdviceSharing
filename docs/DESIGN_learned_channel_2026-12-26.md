@@ -1,0 +1,50 @@
+# Learning the channel: design note and gate (2026-12-26)
+
+Owner decision, 26 Dec evening: the learned channel goes into paper 1 ("otherwise the method is too obvious for an ICML paper"). This note fixes the design, the gate, the predictions and the pass mark before the first run. Nothing here has run at full scale; the smoke tests of 26 Dec are listed at the end. Launch: `scripts/st_chan_gate.sh`, Monday 28 Dec after the IITS reboot.
+
+## 1. What is to be learned
+
+The channel is the abstract state space in which goals arrive. Agents in the same abstract state share a point whatever their body or location. So far it is given: x-y on the mazes, the light pattern on the puzzle. The paper's Limits section calls learning it the open problem behind the paper, and the four learned spaces of 16 Dec (`app:latent`) reached 0.49 against 0.89 with one seed in three at 0.00.
+
+The learned channel is a private projection per agent, psi_j: own observation -> Z = R^d, with three properties.
+
+1. **Sufficient for the fleet.** One shared hop-cost head f(z, z') reproduces every agent's own hop costs, the costs it would publish. Z is then a statistic of the private state that is sufficient for the fleet's one-hop costs, which is all the composition operator ever reads.
+2. **Aligned.** Agents in the same abstract state get the same z. Within one body the anchor is a shared encoder on a shared sensor: the server averages psi among agents of a body every round (the strongest anchor of `docs/NOTES_subgoal_theory.md`, which is also why encoder averaging was the one design that gave a fold-free latent on 16 Dec). Across bodies the encoders cannot be averaged, and the theory note says alignment is then not identifiable without anchors; stage 2 adds public anchors (states both bodies are told coincide: task goals, overlap landmarks), in the spirit of FedQHD's anchor states and SemBridge's identity from public perception.
+3. **Minimal: only what others want to know.** Gaussian noise is added to z in training and the squared norm of z is penalised (a fixed-variance information bottleneck). What survives is what f needs to predict costs; the body's own state should not. Measured by a probe: R^2 of a ridge regression from z to position and from z to the body state (joint angles and velocities on the ant; the point has no body state, its observation is x-y alone).
+
+Teacher for (1): the agent's own trained value V_j inverted to steps and clipped at the cutoff (50), on pairs of its own region data, half within one run (gap 1 to 50 steps), half random pairs of the region. This is the same quantity the value map publishes, so psi is learned for exactly the use the server makes of it.
+
+## 2. Why this should work where the 16 Dec designs failed
+
+The 16 Dec reading was that the controller consumed latent displacements phi(w) - phi(s), which do not mean the same move in a region the controller never saw. Here the controllers and values are the trained HIQL agents, untouched. Z is used only by the server: to name points, to index hop costs and to pick candidates. The controller is handed a raw state. Each agent keeps a private decoder from Z to its controller's goal interface (x-y on mazes), fitted on its own data and never shared; the named point is turned into a raw state by taking the agent's own state nearest in Z and setting its goal interface from the decoder. This is the hypothesis the gate tests; it is not established.
+
+What the maze gate does and does not show. On the point maze the observation is x-y itself, so co-located states have identical observations and averaging psi aligns them by construction; the point tests sufficiency (does f over a learned 2-d index compose into working routes) and nothing about alignment. On the ant the observation is 29-d and co-located states differ in the joints, so averaging psi is a real alignment test and the probe is a real bottleneck test. The controller's own goal interface stays x-y on both: the test is whether the server can discover the shared index from costs alone, not whether an agent can navigate without odometry. The strong test, bodies that only share a camera (OGBench visual mazes, not on disk; agents would need retraining from pixels, about 15 wall-hours on 4 GPUs), is stage 3 if the gate passes and time remains before 22 Jan.
+
+## 3. Pipeline (code)
+
+- `ogfleet/st/learn_channel.py <seed> --env --dir --step [--d 2 --align avg|none --noise 1.0 --beta 1e-3 --rounds 200 --local 50]`. Loads the four alone agents, builds region runs as vstitch does, trains psi_j and f for 200 rounds of 50 local Adam steps, averages f across the fleet and psi within a body each round (`--align none`: psi private, the negative control). Then: probe R^2 (x-y, body), reach in Z (median 25-step displacement, the unit of every radius), alignment error on overlap pairs (median Z-distance of co-located states in reach units; a diagnostic that uses the true position, which the method never sees), private decoders. Output `results/chan/chan<tag>_s<seed>.{msgpack,json}`.
+- `ogfleet/st/vchan.py <seed> --chan <msgpack>|xy --arms map,mapnet,vlocal,vcentral`. The value map in Z: each agent publishes a greedy cover of its own z's (centres only, radius 0.1 reach), a coverage bit per named point (within 0.3 reach of its own z's) and one-hop costs between points it covers (its value on the lifted states, min over covering agents, cutoff 50). `map`: known hops only, shortest paths at the server, readout = named points within reach, argmin of first hop plus route, walk the route past points under the agent's feet, clip to the reach, lift. `mapnet`: gaps filled by a network fitted to the table, trusted only inside the table's support (cost at least one step, Z-displacement no longer than the longest table edge), the value map proper. `vlocal`: own value on the same candidates (noise control). `vcentral`: pooled value on the same candidates (centralised reference, reported first). `--chan xy` runs the identical code in the given channel: it is the control that ties this script to `vstitch.py`'s known-hop map.
+
+## 4. Gate, predictions, pass mark (declared before the run)
+
+Stage 1: point medium, 4 quadrant agents at 100k, seeds 0 to 2, 10 episodes per task. Stage 2: ant medium at 300k, seeds 0 to 2. Arms per seed: xy control, learned aligned (map, mapnet, vlocal, vcentral), learned unaligned (map).
+
+Pass: learned aligned known-hop map at least 0.75 of the xy-control known-hop map of the same seed, mean over agents, with worst agent at least 0.50, in every seed. Point reference (vstitch vmap_node, 3 seeds): 0.98 each, worst 0.92 to 0.94, so pass needs 0.73. Ant: the known-hop map is weak in the given channel (0.43, 0.55, 0.52), the value map with the network is 0.88; the ant pass is judged on mapnet against 0.66.
+
+Predictions. P1 aligned psi passes on the point. P2 unaligned psi fails (below 0.30): a shared f does not align four private encoders. P3 on the ant at d = 2 the probe gives R^2 above 0.9 for position and below 0.3 for the body state. P4 the ant is lower than the point and mapnet beats map there, as in the given channel.
+
+If the gate fails: first suspect the decoder's extrapolation past the agent's data (check `dec_mse` and the trace), then the bottleneck strength (beta, noise), then d. Two redesigns at most, then the result is reported as it is. Owner, 26 Dec 21:00: whatever the gate gives, the paper is on the learned channel. The given x-y channel is an oracle reference (it assumes prior knowledge of what to share, an ad hoc setting), reported as a column next to the centralised value, never the headline. A gate fail therefore changes the design, not the framing.
+
+## 5. What it changes in the paper
+
+Owner decision, 26 Dec 21:00: the method of the paper is the learned channel plus the learned hop-cost map read by shortest paths. Everything handcrafted is a reference. Main table: columns centralised value (reference, first), given channel (oracle), learned channel (the method), own value (noise control), per fleet with the worst agent. Every OGFleet setting and the two-door fleets therefore need a learned-channel run, not only the gate's point and ant medium. The value map was already learned (private HIQL values give the hop costs, the gap network is fitted); the channel was the one handcrafted input, and that is what changes.
+
+A third contribution bullet (the channel can be learned as the minimal statistic of the fleet's hop costs, with the anchor condition that makes it identifiable), a section after the method with the gate's numbers and the probe table (what z carries), `app:latent` becomes the record of the earlier designs, Limits rewritten (learning the channel across bodies needs anchors; pixels untested), FedQHD and FedLPD cited for anchors in a federation. Related work: Watahiki 2024 and relative representations on alignment needing parallel anchors.
+
+## 6. Smoke tests, 26 Dec, GPU 0, point seed 0
+
+- `vchan.py --chan xy --episodes 1 --tasks 1,3 --arms map`: 1387 named points, 422k table edges, 1.00 on both tasks for all four agents. Two bugs found and fixed on the way: the readout handed the point under the agent's feet (fixed with the route walk of vstitch's known-hop readout), and an agent at the edge of its data was handed a point outside it, whose nearest own state was where it stood (fixed with the private decoder and the clip to the reach).
+- `learn_channel.py --rounds 2 --local 5`: runs end to end; a per-run encode recompiled the jitted encoder thousands of times and was replaced by one call per agent.
+- `vchan.py` with the 2-round channel, 1 episode, task 1, arms map, mapnet, vlocal: runs end to end (737 named points, 542k table edges), 0.00 everywhere, as expected for an untrained channel. Pipeline check only. The same per-run encoder call had to be fixed here too.
+
+Compute for the gate: about 10 GPU-minutes per channel, 30 minutes per point evaluation, hours per ant evaluation; under 12 GPU-hours in all. Everything in the gate uses existing agents; no training of controllers.

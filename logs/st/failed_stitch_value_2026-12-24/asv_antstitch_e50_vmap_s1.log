@@ -1,0 +1,17 @@
+start 2026-12-24T17:19:28+08:00 commit ec5586e gpu 3: vstitch.py 1 --env antmaze-medium-stitch-v0 --dir /home/shubhamp/next_work/subgoal_teaching/results/region_rel_antstitch --step 300000 --n_traj 2000 --nz 1500 --nb 300 --fourier 256 --fsig 12 --lift_k 4 --fit_steps 60000 --episodes 50 --cutoff 50 --skip_diag --arms vmap --tag _antstitch_e50_vmap
+2026-12-24 17:19:43.699167: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 17:19:43.699245: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 17:19:43.699277: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+agents and coverage ready (29s), centralised reference found
+2026-12-24 17:20:01.155559: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+2026-12-24 17:20:03.059401: W external/xla/xla/service/gpu/autotuning/dot_search_space.cc:200] All configs were filtered out because none of them sufficiently match the hints. Maybe the hints set does not contain a good representative set of valid configs?Working around this by using the full hints set instead.
+centralised tables: finite Dc0 1.00, chaining shortens 0.64 of pairs
+tables ready (73s): Z 1500 B 300, finite D0 0.43 Dst 1.00
+one-hop network (server) fitted; fleet table has 709863 pairs <= 150 steps
+one-hop fit {'fit': 'server', 'rmse_fleet_table': 4.388681701829278}
+networks fitted (268s)
+Traceback (most recent call last):
+  File "/home/shubhamp/next_work/subgoal_teaching/st/vstitch.py", line 166, in <module>
+    cells = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json')))[ENV if ENV in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maze_cells.json'))) else ENV.replace('antmaze', 'pointmaze')]; u = cells['unit']  # medium point and medium ant share one layout; large ant has its own entry
+KeyError: 'pointmaze-medium-stitch-v0'
+end 2026-12-24T17:24:00+08:00

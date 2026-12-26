@@ -1,0 +1,9 @@
+{'cmd': 'fgt/exp_join.py /home/shubhamp/fl_work/fed_growth ptb honest 0 two_new_devices_join --quick', 'commit': '1f0f2c0', 'seed': 0, 'start': '2026-12-14T01:30:39', 'lr': 0.05, 'device': 'cuda'}
+[two_new_devices_join] nI 44 nG 11 | err central 0.166 M1 0.177 noA 0.173 | noise worse 0.02 [54s]
+   plain           worse 0.02 mean +0.12pt worst +2.1pt | newcomer err 0.124 (before 0.139) gain kept 1.0
+   blend           worse 0.00 mean +0.10pt worst +1.4pt | newcomer err 0.130 (before 0.139) gain kept 0.5523114297964681
+   penalty_weak    worse 0.00 mean +0.04pt worst +1.7pt | newcomer err 0.126 (before 0.139) gain kept 0.8652236372653171
+   penalty_strong  worse 0.02 mean -0.02pt worst +2.3pt | newcomer err 0.134 (before 0.139) gain kept 0.31977547868915107
+   guard           worse 0.00 mean +0.04pt worst +1.6pt | newcomer err 0.132 (before 0.139) gain kept 0.4179751415805225
+   guard_clip      worse 0.00 mean +0.08pt worst +1.6pt | newcomer err 0.132 (before 0.139) gain kept 0.4179751415805225
+DONE

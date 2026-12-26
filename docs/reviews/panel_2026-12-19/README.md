@@ -1,0 +1,1 @@
+Review panel of 2026-12-19 (20 agents, Workflow wf_d12a6d63-f1e). Rounds 1 and 2 finished, round 3 cut off by the usage limit. Per-reviewer round-2 positions and a digest. Follow-up question on the reframing: see reframing_answers.md once written.

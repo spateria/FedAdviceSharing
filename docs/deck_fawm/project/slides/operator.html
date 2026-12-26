@@ -1,0 +1,17 @@
+<section id="operator" style="padding-bottom:160px" class="alt" data-transition="fade">
+<p class="eyebrow">Method</p>
+<h2>A composition operator over local cost models</h2>
+<div class="row">
+<div class="col" style="flex:1.25">
+<img src="/_blob/36b8878afbdecc350610927b391f6a63" alt="Four agents each publish one-hop costs between named channel points; the server takes the min-plus closure of their union with bridges; each agent reads out the result through its own controller. A table on the right lists the estimators and the instance each produces." width="1000" height="430" style="object-fit:contain; background:#FFFFFF; border-radius:12px; border:1px solid #D9D4C7">
+</div>
+<div class="col">
+<p class="eq">C = cl<sub>(min,+)</sub>( min<sub>j</sub> c<sub>j</sub> ∪ bridges )</p>
+<p class="eq">w* = argmin<sub>w ∈ ρ<sub>j</sub></sub> [ c(z(s), w) + C(w, g) ]</p>
+<p>Agent j publishes a local cost model c<sub>j</sub>: estimated one-hop costs between named channel points, finite on its reach ρ<sub>j</sub>. The server takes the min-plus closure of the union, after adding bridge edges between parts no agent connects. Agent j then selects the next point w* and hands it to its controller.</p>
+</div>
+</div>
+<p class="small">Claimed properties, not yet checked by a second person: the operator is commutative and idempotent in the agents and monotone in coverage; with observed transitions as c<sub>j</sub> it reduces to the merged map; with a value estimate as c<sub>j</sub> it is value iteration on the abstract graph.</p>
+<p class="pagenum">6 / 15</p>
+<aside>The cost c_j is the agent's own value read as a step count. With observed step counts instead, the closure is the merged map: the ablation, and the instance taken to scale.</aside>
+</section>

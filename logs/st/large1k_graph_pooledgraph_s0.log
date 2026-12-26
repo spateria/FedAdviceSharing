@@ -1,0 +1,18 @@
+start 2026-12-18T00:21:17+08:00 commit 6ef6ae3 seed 0: subgoal_teaching/results/large_rel_point_1k 0 1000000 --env pointmaze-large-navigate-v0 --agents subgoal_teaching/results/large_rel_point_1k:pointmaze-large-navigate-v0:0:1000000 --arm_prefix pooled --n_agents 1 --margin 100 --arms own_high,graph_local,agraph_local
+ERROR:2026-12-18 00:21:19,614:jax._src.xla_bridge:444: Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax/_src/xla_bridge.py", line 442, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 324, in initialize
+    _check_cuda_versions(raise_on_first_error=True)
+  File "/home/shubhamp/anaconda3/envs/fst/lib/python3.10/site-packages/jax_plugins/xla_cuda12/__init__.py", line 281, in _check_cuda_versions
+    local_device_count = cuda_versions.cuda_device_count()
+RuntimeError: jaxlib/cuda/versions_helpers.cc:113: operation cuInit(0) failed: CUDA_ERROR_NO_DEVICE
+graph sizes [{'nodes': 184, 'edges': 464}] merged {'nodes': 184, 'edges': 464}
+abstract graph sizes [{'nodes': 89, 'edges': 133, 'radius': 1.921238899230957, 'scale': 6.50621846403566}] merged [{'nodes': 66, 'edges': 85}] parts before/after bridge [1] [1] bridge edges [0]
+local fold nodes per agent [0] | merged nodes shared by >=2 agents 0 of which folds (>4 units apart) 0
+agent 0 own_high 0.46 [1.0, 0.0, 0.6, 0.3, 0.4] ep_len [309, 1000, 568, 797, 749] nopath 0 (25s)
+agent 0 graph_local 1.00 [1.0, 1.0, 1.0, 1.0, 1.0] ep_len [286, 356, 255, 263, 288] nopath 0 (8s)
+agent 0 agraph_local 0.60 [0.0, 1.0, 1.0, 1.0, 0.0] ep_len [1000, 373, 265, 280, 1000] nopath 0 (17s)
+DONE
+end 2026-12-18T00:22:26+08:00

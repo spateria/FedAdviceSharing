@@ -1,0 +1,25 @@
+<section id="bytes" style="padding-bottom:160px" data-transition="fade">
+<p class="eyebrow">Controls</p>
+<h2>Message size, the direct-goal control and the single-sender control</h2>
+<div class="row">
+<div class="col" style="flex:1.3">
+<table>
+<tr><th>Method</th><th class="n">Bytes per agent</th><th class="n">Fleet</th><th class="n">Worst</th></tr>
+<tr><td>Alone</td><td class="n">0</td><td class="n">0.10</td><td class="n">0.00</td></tr>
+<tr><td>Average the value head (reimpl.)</td><td class="n">4.2 MB</td><td class="n">0.07</td><td class="n">0.00</td></tr>
+<tr><td>Average the high-level policy (reimpl.)</td><td class="n">2.1 MB</td><td class="n">0.25</td><td class="n">0.08</td></tr>
+<tr><td>Share channel trajectories</td><td class="n">800 KB</td><td class="n">0.41</td><td class="n">0.20</td></tr>
+<tr><td>Shared subgoal pool</td><td class="n">100 KB</td><td class="n">0.30</td><td class="n">0.00</td></tr>
+<tr class="hi"><td>Merged map</td><td class="n">0.8 to 1.0 KB</td><td class="n">0.89</td><td class="n">0.56</td></tr>
+<tr><td>Centralised + planner</td><td class="n">all data</td><td class="n">1.00</td><td class="n"></td></tr>
+</table>
+</div>
+<div class="col">
+<div class="card"><h3>Direct goal, no map</h3><p>The controller is given the final goal as its subgoal: point 0.25, ant 0.00, humanoid 0.00, 3x3 0.00. The private skill reaches nearby subgoals, not far goals, so the composed model is doing the long-horizon part.</p></div>
+<div class="card"><h3>One sender’s map for all</h3><p>0.41 on the point maze against 0.89 merged. The gain is from the merge, not from any one map.</p></div>
+</div>
+</div>
+<p class="small">Medium point maze, 3 seeds, 10 episodes per task. Trajectory bytes computed, the rest measured.</p>
+<p class="pagenum">12 / 15</p>
+<aside>This slide is at 10 episodes and 3 seeds; the main table is at 50 and 8.</aside>
+</section>
