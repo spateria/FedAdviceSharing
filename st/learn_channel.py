@@ -51,6 +51,8 @@ if __name__ == '__main__':
     ap.add_argument('--align', default='avg', choices=['avg', 'none'], help='avg: the server averages psi among agents of one body every round (the within-body anchor); none: psi private (negative control). f is averaged in both')
     ap.add_argument('--noise', type=float, default=1.0, help='bottleneck: std of the Gaussian noise added to z in training (0 = none)'); ap.add_argument('--beta', type=float, default=1e-3, help='bottleneck: weight of mean ||z||^2 (with the noise this is a fixed-variance information bottleneck)')
     ap.add_argument('--same_run', type=float, default=0.5, help='share of training pairs taken within one run of the agent (the rest random pairs of its region)')
+    ap.add_argument('--anchor', default='none', choices=['none', 'dec'], help='dec (redesign 2, 26 Dec 23:50): one decoder per body, z -> the agent\'s private goal interface (x-y), trained with psi and averaged like it; two places cannot share a code (forbids the folds that failed the 26 Dec gate). none: costs only')
+    ap.add_argument('--lam', type=float, default=1.0, help='weight of the anchor decoder loss (normalised x-y units)')
     ap.add_argument('--dec_steps', type=int, default=3000, help='training steps of each agent\'s private decoder z -> goal interface'); ap.add_argument('--tag', default=''); ap.add_argument('--out', default=os.path.join(ROOT, 'results/chan'))
     A = ap.parse_args(); t0 = time.time(); rng = np.random.default_rng(A.seed)
     SPEC = [(d_, e_, int(i_), int(s_)) for d_, e_, i_, s_ in (x.split(':') for x in A.agents.split(','))] if A.agents else [(A.dir, A.env, q, A.step) for q in range(4)]
@@ -70,12 +72,16 @@ if __name__ == '__main__':
     k0 = jax.random.PRNGKey(A.seed); od = {e_: OS[e_].shape[1] for e_ in OS}
     PSI = [psi_net.init(jax.random.fold_in(k0, q), jnp.zeros((1, od[SPEC[q][1]])))['params'] for q in range(len(SPEC))]
     f0 = f_net.init(jax.random.fold_in(k0, 999), jnp.zeros((1, 2 * A.d)))['params']; F = [f0 for _ in SPEC]  # every agent starts from the same f
-    opt = optax.adam(A.lr); OPT = [opt.init((PSI[q], F[q])) for q in range(len(SPEC))]
+    da_net = MLP((128, 128, 2)); DA = [da_net.init(jax.random.fold_in(k0, 7000 + q), jnp.zeros((1, A.d)))['params'] for q in range(len(SPEC))]  # anchor decoder (redesign 2), averaged within a body like psi
+    opt = optax.adam(A.lr); OPT = [opt.init((PSI[q], F[q], DA[q])) for q in range(len(SPEC))]
     def loss_fn(params, key, S, G, c, mu, sd):
-        pp, fp = params; zs = psi_net.apply({'params': pp}, (S - mu) / sd); zg = psi_net.apply({'params': pp}, (G - mu) / sd)
+        pp, fp, dp = params; zs = psi_net.apply({'params': pp}, (S - mu) / sd); zg = psi_net.apply({'params': pp}, (G - mu) / sd)
         k1, k2 = jax.random.split(key); zs_n = zs + A.noise * jax.random.normal(k1, zs.shape); zg_n = zg + A.noise * jax.random.normal(k2, zg.shape)
         pred = f_net.apply({'params': fp}, jnp.concatenate([zs_n, zg_n], -1))[:, 0]
         mse = jnp.mean((pred - c / A.cutoff) ** 2); bott = jnp.mean(jnp.sum(zs ** 2, -1) + jnp.sum(zg ** 2, -1)) / 2
+        if A.anchor == 'dec':  # the agent's private goal interface decoded from the clean code; the decoder is shared within the body, so one code cannot mean two places
+            anc = (jnp.mean((da_net.apply({'params': dp}, zs) - (S[:, :2] - mu[:2]) / sd[:2]) ** 2) + jnp.mean((da_net.apply({'params': dp}, zg) - (G[:, :2] - mu[:2]) / sd[:2]) ** 2)) / 2
+            return mse + A.beta * bott + A.lam * anc, (mse, bott)
         return mse + A.beta * bott, (mse, bott)
     @jax.jit
     def update(params, ost, key, S, G, c, mu, sd):
@@ -93,15 +99,15 @@ if __name__ == '__main__':
     for r in range(A.rounds):
         L = []
         for q in range(len(SPEC)):
-            mu, sd = NORM[q]; params, ost = (PSI[q], F[q]), OPT[q]
+            mu, sd = NORM[q]; params, ost = (PSI[q], F[q], DA[q]), OPT[q]
             for it in range(A.local):
                 S, G, c = batch(q); k0, k1 = jax.random.split(k0); params, ost, l, aux = update(params, ost, k1, S, G, c, mu, sd)
-            PSI[q], F[q] = params; OPT[q] = ost; L.append((float(l), float(aux[0]), float(aux[1])))
+            PSI[q], F[q], DA[q] = params; OPT[q] = ost; L.append((float(l), float(aux[0]), float(aux[1])))
         F = [average(F)] * len(SPEC)  # the fleet's one hop-cost head
         if A.align == 'avg':  # the within-body anchor: one psi per body
             for e_ in od:
-                ids = [q for q in range(len(SPEC)) if SPEC[q][1] == e_]; avg = average([PSI[q] for q in ids])
-                for q in ids: PSI[q] = avg
+                ids = [q for q in range(len(SPEC)) if SPEC[q][1] == e_]; avg = average([PSI[q] for q in ids]); avg_d = average([DA[q] for q in ids])
+                for q in ids: PSI[q] = avg; DA[q] = avg_d
         hist.append(dict(round=r, loss=[x[0] for x in L], mse=[x[1] for x in L], bott=[x[2] for x in L]))
         if r % 20 == 0 or r == A.rounds - 1: print(f'round {r}: mse {np.round([x[1] for x in L], 4).tolist()} bott {np.round([x[2] for x in L], 2).tolist()} ({time.time()-t0:.0f}s)', flush=True)
     # ---- diagnostics (use the true x-y, which the method never sees): what z carries, and whether the agents' z agree where their regions overlap
@@ -146,6 +152,6 @@ if __name__ == '__main__':
     print('probe', probe, flush=True); print('reach in Z', np.round(REACH, 3).tolist(), flush=True); print('alignment (overlap pairs, Z-distance / reach)', [(a['pair'], a['n'], None if a['err'] is None else round(a['err'], 2)) for a in align], flush=True)
     os.makedirs(A.out, exist_ok=True); base = os.path.join(A.out, f'chan{A.tag}_s{A.seed}')
     open(base + '.msgpack', 'wb').write(flax.serialization.msgpack_serialize({**{f'psi_{q}': PSI[q] for q in range(len(SPEC))}, **{f'dec_{q}': DEC[q] for q in range(len(SPEC))}, 'f': F[0]}))
-    meta = dict(cmd=' '.join(sys.argv), seed=A.seed, agents=A.agents, spec=[list(s) for s in SPEC], n_agents=len(SPEC), d=A.d, psi_dims=list(psi_dims), f_dims=list(f_dims), dec_dims=list(dec_dims), cutoff=A.cutoff, align=A.align, noise=A.noise, beta=A.beta,
+    meta = dict(cmd=' '.join(sys.argv), seed=A.seed, agents=A.agents, spec=[list(s) for s in SPEC], n_agents=len(SPEC), d=A.d, psi_dims=list(psi_dims), f_dims=list(f_dims), dec_dims=list(dec_dims), cutoff=A.cutoff, align=A.align, anchor=A.anchor, lam=A.lam, noise=A.noise, beta=A.beta,
                 norm_mean=[n[0].tolist() for n in NORM], norm_std=[n[1].tolist() for n in NORM], reach_z=REACH, probe=probe, alignment=align, history=hist[-5:], final_mse=[x[1] for x in L], seconds=round(time.time() - t0))
     json.dump(meta, open(base + '.json', 'w'), indent=1); print('CHAN DONE', base, flush=True)
